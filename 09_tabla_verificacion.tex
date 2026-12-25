@@ -3,57 +3,59 @@
 \usepackage[landscape,margin=1.5cm]{geometry}\usepackage{longtable,array,hyperref}
 \begin{document}
 \section*{Tabla de verificaci\'on del reparto en tres repositorios}
-Generada desde \texttt{TABLA\_VERIFICACION.txt} (agentes verificadores, clon limpio desde GitHub en una carpeta nueva por proyecto). Cada fila: proyecto, repositorios \texttt{src\_}, \texttt{doc\_} y \texttt{test\_} (privados, un commit cada uno, autor \texttt{nava}), resultado de \texttt{ctest} en la l\'inea base (original) y en el clon limpio. Las diferencias y lo no comprobado est\'an en la segunda y tercera parte; no se oculta ninguna.
+Generada con \texttt{tools/tabla\_a\_tex.py} desde \texttt{TABLA\_VERIFICACION.txt} (agentes verificadores, clon limpio desde GitHub en una carpeta nueva por proyecto). Cuando un proyecto tiene varias filas (reverificaci\'on tras un commit extra) vale la \'ultima. Cada fila: repositorios \texttt{src\_}, \texttt{doc\_} y \texttt{test\_} (privados, autor \texttt{nava}), \texttt{ctest} en la l\'inea base (original) y en el clon limpio. Diferencias y lo no comprobado: secci\'on 3.
 \bigskip
 \section*{1. Resumen}
 \small
 \begin{longtable}{@{}p{2.8cm}p{1.5cm}p{1.5cm}p{1.5cm}p{1.8cm}p{6cm}p{8cm}@{}}
 \textbf{Proyecto}&\textbf{src}&\textbf{doc}&\textbf{test}&\textbf{commits}&\textbf{ctest l\'inea base}&\textbf{ctest clon limpio}\\\hline\endhead
-AudioEngine&7ade2e05&3e2faa48&331ceca5&1/1/1 (autor nava)&sin NAVA 7/7, dsp\_null\_test 20498565 checks&sin NAVA 7/7 Passed (124 pasos Ninja, 18 s), dsp\_null\_test 20498565 checks; submodulos flac 1507800d y libusb d52e355d clonados OK desde GitHub; initialize\_files.py descargo mpg123/lame (sha256 OK). Con NAVA (-DAE\_NAVA\_DIR=musicAudioCreator) 8/8 Passed (582.7 s totales, incluye nava\_decoder\_test; linea base 8/8)\\\hline
+AudioEngine&7ade2e05&3e2faa48&e578122f&1/1/2 (autor nava <nava@noreply.com>)&sin NAVA 7/7; con NAVA 8/8 (nava\_decoder\_test \~{}205-211 s)&sin NAVA 7/7 x3 Passed (95 pasos, 29 warnings; dsp\_null\_test 20498565 checks; mismos 7 nombres; mpg123/lame no descargados). Con -DAE\_NAVA\_DIR=src\_MusicAudioCreator (f9b28d48) y AE\_NAVA\_EXAMPLES\_DIR=test\_MusicAudioCreator (f2e9eb9c): 8/8 en pasadas 2 y 3 (nava\_decoder\_test 526 s y 284 s); pasada 1 con TIMEOUT de nava\_decoder\_test a 600 s (7/8, carga de CPU por otras compilaciones en paralelo); re-ejecucion aislada: Passed 242 s\\\hline
 GitWrapper&cd8641d0&38e9241f&e735872e&1/1/1 (autor nava)&2 tests (git\_wrapper\_tests + builder\_pytest 112 passed)&2/2 Passed x3 (pytest 112 passed, venv en verif/GitWrapper/venv)\\\hline
 GalaxyAppsDownloader&f7798992&50b68eca&974fec20&1/1/1 (autor nava)&galaxyapps\_unittest (46 tests OK) x3&1/1 Passed x3; ctest -V: Ran 46 tests OK\\\hline
 AudioRecorder&4ba20a86&cab55d58&dc647970&1/1/1 (autor nava)&4/4 (reparto; 11/11 original, 7 tests pasaron a test\_AudioEngine)&4/4 Passed x3 (204 pasos Ninja; submodulo audioengine 7ade2e05; hermanos VkCanvasLbLaw/VulkanFontEngine/VkCompute clonados de GitHub)\\\hline
-ImgDito&c87c51d1&6a281176&afe12936&1/1/1 (autor nava)&7/7&7/7 Passed x3 (86 pasos, build rc=0); submodulos archive\_engine af4fa594 y libjpeg-turbo 8c8cbedb OK\\\hline
+ImgDito&2e03b64b&6a281176&afe12936&2/1/1 (autor nava <nava@noreply.com>)&7/7&7/7 x3 Passed (Debug Ninja -j4; 349 pasos, 0 warnings); mismos 7 nombres (export, export\_worker, harness, image\_io, pdf\_writer, simple\_picker, watermark); submodulos archive\_engine af4fa594 y libjpeg-turbo OK\\\hline
 SimpleClock&418cead5&dc935f20&d6d99a8b&1/1/1 (autor nava)&8/8&8/8 Passed x3 (27 pasos); submodulos fonts 0bb1f804, archive\_engine af4fa594, audio\_engine 7ade2e05 OK\\\hline
-VideoPlayer&8709711b&62a84a93&4ecd4259&1/1/1 (autor nava)&3/3 core y 3/3 desktop&core 3/3 Passed x3 (23 pasos); -DVP\_BUILD\_DESKTOP=ON 3/3 Passed x3 (206 pasos); submodulos fonts 0bb1f804, audio\_engine 7ade2e05 OK\\\hline
-KlendArio&0944d8e8&e3d618ef&64fa480c&1/1/1 (autor nava)&37/37&37/37 Passed x3 (216 pasos, GUI por defecto OFF)\\\hline
+VideoPlayer&8709711b&ee954883&5b2c122b&1/2/2 (autor nava <nava@noreply.com>)&3/3 core y 3/3 con -DVP\_BUILD\_DESKTOP=ON&core 3/3 x3 Passed (23 pasos); -DVP\_BUILD\_DESKTOP=ON 3/3 x3 Passed (206 pasos, 30 warnings, rc=0); nombres mkv\_test, clock\_test, frame\_period\_test; submodulos fonts 0bb1f804, audio\_engine 7ade2e05 (+flac, libusb) OK\\\hline
+KlendArio&1d75774c&1d79d86c&9feed9ee&src 2 / doc 2 / test 2 (autor nava <nava@noreply.com> en todos)&37/37 x3&37/37 x3 Passed (-DPEH\_TEST\_DIR=test\_PeHolidayCalc clonado de GitHub; 216 pasos; incluye las 7 suites de la biblioteca: date, easter, holiday, registry, custom\_provider, pe, pe\_official\_calendar)\\\hline
 WhisperUiCpp&1d10983c&093dfb4e&27e300c6&1/1/1 (autor nava)&1/1 (whisper\_tests, 56 casos 0 fallos; el original tenia 8/8 por tests del motor audio, ya declarado)&1/1 x3 Passed; whisper\_tests 56 test(s), 0 failure(s); 515 pasos, 5 warnings\\\hline
-Streamer&a7ab24fd&a2729d5a&e48502b6&1/1/1 (autor nava)&1/1 streamer\_gui\_selftest&1/1 x3 Passed; 532 pasos, 2 warnings\\\hline
+Streamer&f0245e8d&f443316e&e48502b6&src 2 / doc 2 / test 1 (autor nava <nava@noreply.com>)&1/1 (streamer\_gui\_selftest) x3&1/1 x3 Passed: streamer\_gui\_selftest (Debug, build 584 pasos; motores src\_VkCanvasLbLaw/src\_VulkanFontEngine/src\_VkCompute clonados como hermanos; submodulos curl, taglib(+utfcpp), first\_party/KawusapiCC -> e710610 (+engine af4fa594), assets/fonts poblados por clone recursivo)\\\hline
 Manito&5dca7ace&5a87c132&fc17a863&1/1/1 (autor nava)&25/25&25/25 x3 Passed (GPU Vulkan real, -j1); mismos 25 nombres; 186 pasos, 25 warnings\\\hline
 InteractiveMap&d0ced536&2818352e&9e663564&1/1/1 (autor nava)&6/6&6/6 x3 Passed (GPU real, -j1); mismos 6 nombres; 135 pasos, 0 warnings\\\hline
-CalibreEngine&35f3dc30&ae4262ea&d2c12afc&1/1/1 (autor nava)&206/206 (ASan+UBSan, Debug)&206/206 x3 Passed (ASan+UBSan, -DCE\_WARNINGS\_AS\_ERRORS=ON); lista nombre/resultado IDENTICA (cmp) a log\_ce\_orig; 417 pasos, 0 warnings\\\hline
+CalibreEngine&d7e5dc8c&ae4262ea&77cd6437&2/1/2 (autor nava <nava@noreply.com>)&206/206 (Debug + ASan/UBSan, -DCE\_WARNINGS\_AS\_ERRORS=ON)&206/206 x3 Passed (ctest -N = 206; ASan/UBSan Debug; 417 pasos, 0 warnings). Ademas 'uv run --project scripts pytest test\_CalibreEngine/scripts/tests' (como check-all.sh, desde src\_): 12 passed in 0.14s. Submodulos src\_ (miniz, pugixml, lexbor, zlib-ng) y catch2 de test\_ OK\\\hline
 VulkanFontEngine&2e2cc1bc&7a34f7c8&8dc64ed4&1/1/1 (autor nava)&28/28 Passed (split local, 1 pasada)&28/28 Passed, mismos 28 nombres (1778 s; vfe\_lean\_proofs\_real 1423 s sin .lake, red usada; los 2 tests label gpu repetidos x3 sin fallos; no existe ningun vfe\_realtime). Submodulos FreeType 5336c0d4 (+dlg 395ccad2) clonados OK; src\_VkCompute (0bb3ecdd, hermano necesario) clonado de GitHub\\\hline
-VkCanvasLbLaw&d90c43f4&d9d812a2&e6bb1474&1/1/1 (autor nava)&38 tests: 37 Passed, 1 Failed (canvas\_scene\_hash)&38 tests x3 pasadas: 37 Passed, 1 Failed (canvas\_scene\_hash, Intel UHD 1920x1080 DIFFERENT) en las 3; 0 skipped; sin vkc\_realtime en el catalogo; hermanos clonados: src\_VkCompute 0bb3ecdd, src\_VulkanFontEngine 2e2cc1bc (FreeType+dlg OK), test\_VulkanFontEngine 8dc64ed4\\\hline
-TeleprompterVk&744b1872&a1e5da1b&9bdc37f9&1/1/1 (autor nava)&17 tests: 7 Passed + 10 Skipped (vfe\_*, faltan fuentes de prueba); reparto declarado 3/3&3/3 x3 Passed (Debug Ninja -j4): teleprompter\_core\_tests, builder\_py\_tests (Ran 20 OK), prototype\_py\_tests (Ran 73 OK); 0 warnings; 131 pasos\\\hline
+VkCanvasLbLaw&d90c43f4&d9d812a2&f5137b4b&1/1/2 (autor nava <nava@noreply.com>)&38 tests: 37 Passed, 1 Failed (canvas\_scene\_hash); esperado ahora 38/38&38/38 Passed x3 (ctest -j4 Debug Ninja, 0 warnings de build); canvas\_scene\_hash Passed: 'hash check (Intel(R) UHD Graphics (TGL GT1) 1920x1080): identical'; hermanos de GitHub: src\_VkCompute 0bb3ecdd3a4378181373d5e0b2beb42869d94ed2, src\_VulkanFontEngine 2e2cc1bcd9c8696126f1f817668bd109b71efa83, test\_VulkanFontEngine 8dc64ed47b4def187632935c1b6e8edf41ce3ca3 (1 commit c/u, autor nava)\\\hline
+TeleprompterVk&0a7289f8&a1e5da1b&9bdc37f9&2/1/1 (autor nava <nava@noreply.com>)&17 tests originales (7 Passed + 10 Skipped vfe\_*); reparto declarado 3/3 (python: builder 20 + prototype 73)&3/3 x3 Passed: teleprompter\_core\_tests, builder\_py\_tests (Ran 20 OK), prototype\_py\_tests (Ran 73 OK); 131 pasos, 0 warnings\\\hline
 Teleprompter&be186e82&e282c631&ddf4fd3e&1/1/1 (autor nava)&73 unittest OK (original); reparto declarado 3/3&3/3 x3 Passed: teleprompter\_compile, teleprompter\_unittest (Ran 73 tests OK), teleprompter\_smoke\\\hline
-MatrixPlayer&61df86c4&0e57af31&6822fe9e&1/1/1 (autor nava)&19 ejecutables assert() a mano, 19/19 (original sin ctest); reparto 19/19&19/19 x3 Passed (Debug Ninja -j4); mismos 19 nombres; 408 pasos, 32 warnings\\\hline
+MatrixPlayer&5f45dd19&0e57af31&6822fe9e&2/1/1 (autor nava <nava@noreply.com>)&19/19 (19 ejecutables assert(); original sin ctest)&19/19 x3 Passed (Debug Ninja -j4); mismos 19 nombres; 722 pasos, 32 warnings (=32 de la base); 8 submodulos recursivos de src\_ OK incl. xboom -> src\_ReapjLgSpeaker 2ae31864, audio\_engine 7ade2e05 (+flac 1507800d, libusb d52e355d), archive\_engine af4fa594, fonts 0bb1f804, libjpeg-turbo, soxr\\\hline
 Clipforge&507417ef&6c5b3fb8&f273e3fa&1/1/1 (autor nava)&8/8 (original listaba 19 con los 11 de audio\_recorder); reparto 8/8&8/8 x3 Passed; mismos 8 nombres; 'built-in engine (audio\_recorder): ON' sin pasar -DCLIPFORGE\_RECORDER\_DIR (el hermano src\_AudioRecorder 4ba20a86 se detecto solo); 30 warnings\\\hline
-CameraWithoutBlood&8ed47f1f&0eea58ed&f3a53bd5&1/1/1 (autor nava)&0 tests (original sin ctest); reparto 3 nuevos 3/3 (con libonnxruntime.so local)&Sin libonnxruntime.so (clon limpio puro): 2/3, cwb\_native\_arm64\_build FALLA (ninja: libs/thirdparty/onnxruntime/lib/arm64-v8a/libonnxruntime.so missing); cwb\_static\_check y cwb\_gradle\_java\_compile Passed. Con .so copiada a mano (arm64-v8a y x86\_64, desde src\_ local, NO versionada): 3/3 x3 Passed (native 56.7/58.3/59.8 s, libcamera\_recorder.so 121899776 bytes; gradle 0.7 s; static 0.5 s)\\\hline
-CameraPhoneDesktop&c721a9ee&81503e70&92f555db&1/1/1 (autor nava)&0 tests (original sin CMake); reparto 8 nuevos 8/8&8/8 x3 Passed (6 cpd\_bash\_syntax\_*, cpd\_static\_check, cpd\_build\_script\_reports\_missing\_cmakelists)\\\hline
+CameraWithoutBlood&741e30ff&f855371a&3f4a6f3c&src 2 / doc 2 / test 2 (autor nava <nava@noreply.com>)&3 tests nuevos (0 en el original): cwb\_static\_check, cwb\_native\_arm64\_build, cwb\_gradle\_java\_compile; 3/3 Passed x3&Con ANDROID\_HOME=\~{}/Android/Sdk y -DCWB\_GRADLE=gradle9.5: clon limpio SIN libonnxruntime.so: 3 registrados, 2 Passed + cwb\_native\_arm64\_build SKIPPED (77) x3, ctest rc=0 ('100\% passed', 1 skipped). Con la .so copiada (solo a mi clon, fuera de git): 3/3 Passed (nativo 202 s) en 1 corrida. Sin ANDROID\_HOME solo se registra cwb\_static\_check (1 test).\\\hline
+CameraPhoneDesktop&c09140ad&81503e70&d7a98fdd&src 2 / doc 1 / test 2 (autor nava <nava@noreply.com>)&0 en el original; reparto 8 nuevos&9/9 x3 Passed (8 previos + cpd\_phone\_cam\_behavior); gitlink libs/camera\_without\_blood = 741e30ff7d70... (coincide)\\\hline
 ReposTool&f008b299&e3cbac36&cdb64d35&1/1/1 (autor nava)&1/1 (26 checks ok)&1/1 x3 Passed (probar\_repos); 26 lineas ok\\\hline
-SdkNdkAndroidInstaller&ea66f029&f239de87&2f760e39&1/1/1 (autor nava)&0 tests ctest (original solo py\_compile/--self-test); reparto 3 nuevos&3/3 x3 Passed: sdk\_installer\_compile, sdk\_installer\_gui\_self\_test, sdk\_installer\_cli\_help\\\hline
-CameraAndroidPC&bf29959f&4d66ccc7&7e0d62d9&1/1/1 (autor nava)&0 tests (original); reparto 1 camera\_placeholder&1/1 x3 Passed: camera\_placeholder\\\hline
-OwnAurRepos&91993268&14816a99&cac71169&1/1/1 (autor nava)&1 (aur\_recipes\_srcinfo)&1/1 x3 Passed: aur\_recipes\_srcinfo (\textasciitilde{}1 s)\\\hline
-VkCompute&0bb3ecdd&03f28449&b1320835&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&16/16 (vkc\_realtime\_test intermitente: 15/16 en la 1a pasada del original)&16/16 x3 en ctest; vkc\_realtime\_test ademas 3 corridas sueltas = 6/6 pass (CPU compartida con otras compilaciones)\\\hline
-ArchiveEngine&af4fa594&da082e9b&2732e79b&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&4/4 (binarios directos, el original no usaba ctest)&4/4 x3 (arc\_paths/walk/media\_index/list\_test); libarchive bajado por red\\\hline
-AdbExplorer&5850a391&a29a2a4b&b244d79d&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&sin tests en el original; 2 nuevos esperados (adbnav\_syntax, adbnav\_unit)&2/2 x3\\\hline
-ClangdReady&f6938468&f449bf2c&659c2bae&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&sin tests en el original; 2 nuevos esperados (clangd\_ready\_compile, clangd\_ready\_smoke)&2/2 x3\\\hline
-Animations&6ed51e32&8ed4f434&f7f4b878&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&sin tests en el original; 2 nuevos (animations\_static Passed, animations\_import\_scene Skipped sin manim)&animations\_static Passed x3; animations\_import\_scene Skipped x3 (manim no instalado, ctest cuenta 2/2 'passed')\\\hline
-ClockSamsungReversed&95d85eef&86f6f63b&0e1cbbe3&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&sin tests; assembleDebug OK; nuevos csr\_layout\_smoke 3/3 y csr\_gradle\_assemble 3/3&2/2 x3 (con -DCSR\_GRADLE\_OFFLINE=ON, SDK \textasciitilde{}/Android/Sdk; gradle assemble 8-28 s/pasada)\\\hline
-InkcapePulgin&0411c357&600d50d1&7b665ea8&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&inkcape\_unittest 1/1 (17 unittest OK)&1/1 x3\\\hline
-ArchIsoCreation&774a7cd9&e16627f3&349e1d78&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&archiso\_unittest 1/1 (21 unittest OK con toolchain+badged+fuente)&1/1 x3, ctest -V: Ran 21 tests OK\\\hline
+SdkNdkAndroidInstaller&a8077e50&f239de87&2f760e39&2/1/1 (autor nava <nava@noreply.com>)&3 (sdk\_installer\_compile, sdk\_installer\_gui\_self\_test, sdk\_installer\_cli\_help)&3/3 x3 Passed, mismos 3 nombres\\\hline
+CameraAndroidPC&bf29959f&2702b9e2&7e0d62d9&1/2/1 (autor nava <nava@noreply.com>)&1 (camera\_placeholder)&1/1 x3 Passed: camera\_placeholder\\\hline
+OwnAurRepos&91993268&14816a99&cac71169&1/1/1 (autor nava)&1 (aur\_recipes\_srcinfo)&1/1 x3 Passed: aur\_recipes\_srcinfo (\~{}1 s)\\\hline
+VkCompute&0bb3ecdd&03f28449&b1320835&1/1/1 (autor nava <nava@noreply.com>)&16/16 (vkc\_realtime\_test intermitente: 15/16 en la 1a pasada del original)&16/16 x3 en ctest; vkc\_realtime\_test ademas 3 corridas sueltas = 6/6 pass (CPU compartida con otras compilaciones)\\\hline
+ArchiveEngine&af4fa594&da082e9b&2732e79b&1/1/1 (autor nava <nava@noreply.com>)&4/4 (binarios directos, el original no usaba ctest)&4/4 x3 (arc\_paths/walk/media\_index/list\_test); libarchive bajado por red\\\hline
+AdbExplorer&5850a391&a29a2a4b&8aab0d78&1/1/2 (autor nava <nava@noreply.com>)&2 tests (adbnav\_syntax, adbnav\_unit) + 3 casos de comportamiento nuevos&2/2 x3 Passed; adbnav\_unit corre 9 unittest (6 test\_adbnav + 3 test\_adbnav\_behavior: name\_with\_spaces\_and\_symlink\_to\_folder, permission\_denied\_is\_reported\_not\_listed, unauthorized\_phone\_is\_not\_picked) OK\\\hline
+ClangdReady&f6938468&f449bf2c&ea474e92&1/1/2 (autor nava <nava@noreply.com>)&3 tests&3/3 x3 Passed (clangd\_ready\_compile, clangd\_ready\_smoke, clangd\_ready\_behavior)\\\hline
+Animations&6ed51e32&8ed4f434&1cdbd5a9&1/1/2 (autor nava <nava@noreply.com>)&3 tests; animations\_import\_scene Skipped si falta manim&3 tests x3: animations\_static Passed, animations\_render\_script Passed, animations\_import\_scene Skipped (manim no instalado; ctest 100\% passed out of 3)\\\hline
+ClockSamsungReversed&95d85eef&86f6f63b&0e1cbbe3&1/1/1 (autor nava <nava@noreply.com>)&sin tests; assembleDebug OK; nuevos csr\_layout\_smoke 3/3 y csr\_gradle\_assemble 3/3&2/2 x3 (con -DCSR\_GRADLE\_OFFLINE=ON, SDK \~{}/Android/Sdk; gradle assemble 8-28 s/pasada)\\\hline
+InkcapePulgin&0411c357&600d50d1&7b665ea8&1/1/1 (autor nava <nava@noreply.com>)&inkcape\_unittest 1/1 (17 unittest OK)&1/1 x3\\\hline
+ArchIsoCreation&774a7cd9&e16627f3&b6035201&1/1/2 (autor nava <nava@noreply.com>)&1 test ctest (archiso\_unittest) = 21 unittest&1/1 x3 con -DAIC\_TOOLCHAIN=/home/nerio/code/minervarr/archIsoCreation/build/toolchain y binario badged-x86\_64-unknown-linux-gnu copiado del original local a ArchIsoCreation/ownAurRepos/badged-bin/ (ctest -V: Ran 21 tests OK). Sin ellos: configura con los 2 CMake Warning nuevos (toolchain /usr/share/archiso ausente; badged no encontrado) y archiso\_unittest FALLA, como se esperaba\\\hline
 RegenAtlas&d8ed6579&022fce8e&ef6189b5&1/1/1 (autor nava)&0 tests (original); reparto 5 nuevos&5/5 x3 Passed: atlas\_gen\_build, atlas\_gen\_usage, atlas\_gen\_smoke (fuente /usr/share/fonts/OTF/FiraSansCondensed-Thin.otf presente, NO saltado), test\_ab\_build, dump\_build (Debug, CARGO\_HOME propio, red usada)\\\hline
 ReapjLgSpeaker&2ae31864&9ccdacd4&8fc3dcc5&1/1/1 (autor nava)&xboom\_tests 1/1; py\_prototype\_unittest Ran 180 OK; py\_gtk\_unittest Ran 84 OK (3/3 x3)&3/3 x3 Passed (Debug): xboom\_tests, py\_prototype\_unittest (Ran 180 OK), py\_gtk\_unittest (Ran 84 OK)\\\hline
-LatexApaSevenTemplate&8cbdbe8a&bc69e0a2&3f1222ce&1/1/1 (autor nava)&original 422 tests (tests/run.py), 0 fallos; reparto 36/37 con examples Failed (defecto original: templates/types)&37/37 x3 Passed (examples marcado WILL\_FAIL cuenta como pasado = fallo esperado confirmado; 33 group.* + stage\_setup + smoke\_compile\_examples + lint); 1292 s / 1625 s / 1619 s (corridas 2 y 3 en paralelo)\\\hline
-MusicAudioCreator&f9b28d48&a2e15b8a&f2e9eb9c&1/1/1 (autor nava \textless{}nava@noreply.com\textgreater{})&19/19 (rc=0 los 19, una pasada; dsd \textasciitilde{}2995 s)&19/19 en UNA sola pasada ctest -j4 Debug (dsd 2905 s, reference\_pcm 1384 s, brava 612 s, comunidad 381 s); NO 3 pasadas por duracion\\\hline
+LatexApaSevenTemplate&01019348&bc69e0a2&0977d6fe&2/1/2 (autor nava <nava@noreply.com>)&37/37 contando examples como fallo esperado (WILL\_FAIL)&Corrida completa ctest -j4 Debug: 37/37 Passed en 1288 s (21m27s reales; examples cuenta Passed por WILL\_FAIL, 409 s). Repeticiones SOLO del subconjunto -R 'stage\_setup|smoke|lint|group.smoke' x2: 4/4 Passed (55 s y 63 s); DECLARADO: no son 3 corridas completas por duracion. make build en src\_: genera 1 solo PDF (build/stu-en/main.pdf), 15 s, repo con solo build/ ignorado\\\hline
+MusicAudioCreator&f9b28d48&a2e15b8a&f2e9eb9c&1/1/1 (autor nava <nava@noreply.com>)&17/17 con ctest -E 'nava\_dsd\_test|reference\_pcm' -j4&17/17 Passed x3 (843 s, 475 s, 368 s; Debug Ninja -j4 0 warnings). nava\_dsd\_test y reference\_pcm NO se ejecutaron (excluidos por duracion)\\\hline
+KawusapiCC&e710610b&ab67fe75&180ca2d3&1/1/1 (autor nava <nava@noreply.com>)&0 tests (original); reparto 7 nuevos&7/7 x3 Passed (kobuzapi\_core\_build, kobuzapi\_headers\_selfcontained, kc\_signing\_test, kc\_performers\_test, kc\_errors\_config\_test, kc\_json\_test, kc\_env\_test); build 46 pasos; submodulo engine/archive\_engine -> src\_ArchiveEngine af4fa594 poblado por clone --recurse-submodules (real, no copiado)\\\hline
+PeHolidayCalc&09a78dac&2be12b89&02a4ff26&1/1/1 (autor nava <nava@noreply.com>)&7/7 x3 (date, easter, holiday, registry, custom\_provider, pe, pe\_official\_calendar)&7/7 x3 Passed, mismos 7 nombres y orden; build 20 pasos; 0 submodulos\\\hline
 \end{longtable}
 \newpage\section*{2. URLs y SHA completos}
-\footnotesize
+\small
 \begin{longtable}{@{}p{2.6cm}p{11cm}p{12cm}@{}}
 \textbf{Proyecto}&\textbf{Repositorio (URL)}&\textbf{SHA del commit}\\\hline\endhead
 AudioEngine&\texttt{https://github.com/minervarr/src\_AudioEngine.git}&\texttt{7ade2e05a481da70ace16ccdb38c6b4bdab715d9}\\
 &\texttt{https://github.com/minervarr/doc\_AudioEngine.git}&\texttt{3e2faa480582078d99f92c1c783ecab74d7d065d}\\
-&\texttt{https://github.com/minervarr/test\_AudioEngine.git}&\texttt{331ceca5a310e591508d26df834a53e364bbe1bf}\\
+&\texttt{https://github.com/minervarr/test\_AudioEngine.git}&\texttt{e578122fb032ab9c45e705fce683ca09a08c4e9a}\\
 \hline
 GitWrapper&\texttt{https://github.com/minervarr/src\_GitWrapper.git}&\texttt{cd8641d0590fe46bcb9b80216795db9f2a0ae032}\\
 &\texttt{https://github.com/minervarr/doc\_GitWrapper.git}&\texttt{38e9241f5d7b5673eaa9d1a424b0548936a87b0d}\\
@@ -67,7 +69,7 @@ AudioRecorder&\texttt{https://github.com/minervarr/src\_AudioRecorder.git}&\text
 &\texttt{https://github.com/minervarr/doc\_AudioRecorder.git}&\texttt{cab55d58eaa7d5b106936a23091f6e120ce5f3a5}\\
 &\texttt{https://github.com/minervarr/test\_AudioRecorder.git}&\texttt{dc6479708e38324418a6dfbe0386d310cee76c9e}\\
 \hline
-ImgDito&\texttt{https://github.com/minervarr/src\_ImgDito.git}&\texttt{c87c51d19cc62c1b1397d080ca1f594304aaa1b8}\\
+ImgDito&\texttt{https://github.com/minervarr/src\_ImgDito.git}&\texttt{2e03b64b8760cf380d3b7f9863de746553c12508}\\
 &\texttt{https://github.com/minervarr/doc\_ImgDito.git}&\texttt{6a2811765fabce78f6e803aeff5b08dc9009dcef}\\
 &\texttt{https://github.com/minervarr/test\_ImgDito.git}&\texttt{afe12936a9d87b5619750035c978b7519671b7d1}\\
 \hline
@@ -76,19 +78,19 @@ SimpleClock&\texttt{https://github.com/minervarr/src\_SimpleClock.git}&\texttt{4
 &\texttt{https://github.com/minervarr/test\_SimpleClock.git}&\texttt{d6d99a8bf9386e930e431d60429df9e249416cb6}\\
 \hline
 VideoPlayer&\texttt{https://github.com/minervarr/src\_VideoPlayer.git}&\texttt{8709711be4e2572d454e206d646674cee4ad36b2}\\
-&\texttt{https://github.com/minervarr/doc\_VideoPlayer.git}&\texttt{62a84a93cb3d95f7a531ff1fad226f73a94db704}\\
-&\texttt{https://github.com/minervarr/test\_VideoPlayer.git}&\texttt{4ecd4259b1aa2fa2b93d438ae224e9f047553964}\\
+&\texttt{https://github.com/minervarr/doc\_VideoPlayer.git}&\texttt{ee954883fafc942795a8f37971e552ac885bd87a}\\
+&\texttt{https://github.com/minervarr/test\_VideoPlayer.git}&\texttt{5b2c122b84efd2fb49c01ee7f10d6abeaa1ae483}\\
 \hline
-KlendArio&\texttt{https://github.com/minervarr/src\_KlendArio.git}&\texttt{0944d8e8cfe50aaf0200c6624ccca731083839e7}\\
-&\texttt{https://github.com/minervarr/doc\_KlendArio.git}&\texttt{e3d618ef613804dc80f74a4d6bf30369902b24f5}\\
-&\texttt{https://github.com/minervarr/test\_KlendArio.git}&\texttt{64fa480ca5b813666dd016db1fbae7eb96b7c5df}\\
+KlendArio&\texttt{https://github.com/minervarr/src\_KlendArio.git}&\texttt{1d75774c5d1da4a2c656b34c7f13c6321fe5abc3}\\
+&\texttt{https://github.com/minervarr/doc\_KlendArio.git}&\texttt{1d79d86c7aeaf9c8eb8f961fc33644938fbcacda}\\
+&\texttt{https://github.com/minervarr/test\_KlendArio.git}&\texttt{9feed9ee89310c030e9ff79ea95f67412a521f47}\\
 \hline
 WhisperUiCpp&\texttt{https://github.com/minervarr/src\_WhisperUiCpp.git}&\texttt{1d10983c47c187d2b3fd0a35da7eee3b59559640}\\
 &\texttt{https://github.com/minervarr/doc\_WhisperUiCpp.git}&\texttt{093dfb4e547199040cb66be1b9527dd37db8f5c8}\\
 &\texttt{https://github.com/minervarr/test\_WhisperUiCpp.git}&\texttt{27e300c68ebf8439c9a1deec06e4fa8edae94bd7}\\
 \hline
-Streamer&\texttt{https://github.com/minervarr/src\_Streamer.git}&\texttt{a7ab24fd20601ed376c8e3393813c885e562090b}\\
-&\texttt{https://github.com/minervarr/doc\_Streamer.git}&\texttt{a2729d5ab909f31a3a5777b741047082f40aed41}\\
+Streamer&\texttt{https://github.com/minervarr/src\_Streamer.git}&\texttt{f0245e8d9443e8fb6c2fa3e68d051280a4f5d687}\\
+&\texttt{https://github.com/minervarr/doc\_Streamer.git}&\texttt{f443316ed66c24cbf39b2affa508bd494fc1ba92}\\
 &\texttt{https://github.com/minervarr/test\_Streamer.git}&\texttt{e48502b6bb40652641e37c2569b6de535098d34a}\\
 \hline
 Manito&\texttt{https://github.com/minervarr/src\_Manito.git}&\texttt{5dca7ace9ad3c33921583cdc131f23c3073201cd}\\
@@ -99,9 +101,9 @@ InteractiveMap&\texttt{https://github.com/minervarr/src\_InteractiveMap.git}&\te
 &\texttt{https://github.com/minervarr/doc\_InteractiveMap.git}&\texttt{2818352ee22a923fa6cb9c931b616525da949e62}\\
 &\texttt{https://github.com/minervarr/test\_InteractiveMap.git}&\texttt{9e66356473c409c2f21d14af80ad9ec9680887cc}\\
 \hline
-CalibreEngine&\texttt{https://github.com/minervarr/src\_CalibreEngine.git}&\texttt{35f3dc303d83a6084d63e5eb4966cbe5e96d4220}\\
+CalibreEngine&\texttt{https://github.com/minervarr/src\_CalibreEngine.git}&\texttt{d7e5dc8ca32131c96bf7dd65adad3c96953bca71}\\
 &\texttt{https://github.com/minervarr/doc\_CalibreEngine.git}&\texttt{ae4262ea37c17c8b2c95c61f863f7ab3ac4ca148}\\
-&\texttt{https://github.com/minervarr/test\_CalibreEngine.git}&\texttt{d2c12afc90cd35204732f3c67777d40d48db21c7}\\
+&\texttt{https://github.com/minervarr/test\_CalibreEngine.git}&\texttt{77cd64376bd91a33fd8ee7e823ceb6b0f6a6dc2c}\\
 \hline
 VulkanFontEngine&\texttt{https://github.com/minervarr/src\_VulkanFontEngine.git}&\texttt{2e2cc1bcd9c8696126f1f817668bd109b71efa83}\\
 &\texttt{https://github.com/minervarr/doc\_VulkanFontEngine.git}&\texttt{7a34f7c82fda0b465cc04e930dc6f84695f2a6fd}\\
@@ -109,9 +111,9 @@ VulkanFontEngine&\texttt{https://github.com/minervarr/src\_VulkanFontEngine.git}
 \hline
 VkCanvasLbLaw&\texttt{https://github.com/minervarr/src\_VkCanvasLbLaw.git}&\texttt{d90c43f42bbea6a812e227918cd7e864c7535d3e}\\
 &\texttt{https://github.com/minervarr/doc\_VkCanvasLbLaw.git}&\texttt{d9d812a2b289f8c5309159042055910430e2da5d}\\
-&\texttt{https://github.com/minervarr/test\_VkCanvasLbLaw.git}&\texttt{e6bb14743d1274acbb0c87fcd7a78206ea3d5f27}\\
+&\texttt{https://github.com/minervarr/test\_VkCanvasLbLaw.git}&\texttt{f5137b4b0b976746b37a98ca2cfaad0d26de8d0f}\\
 \hline
-TeleprompterVk&\texttt{https://github.com/minervarr/src\_TeleprompterVk.git}&\texttt{744b1872ef42d319b565ec1b926b9f54d9c06bc4}\\
+TeleprompterVk&\texttt{https://github.com/minervarr/src\_TeleprompterVk.git}&\texttt{0a7289f82a748ee43b04739e4cfabb523d5251ad}\\
 &\texttt{https://github.com/minervarr/doc\_TeleprompterVk.git}&\texttt{a1e5da1b29f435cba196a00156e65a7046a8c3fc}\\
 &\texttt{https://github.com/minervarr/test\_TeleprompterVk.git}&\texttt{9bdc37f9f8bd8853b5e2f19e155ae2e12e5b63e1}\\
 \hline
@@ -119,7 +121,7 @@ Teleprompter&\texttt{https://github.com/minervarr/src\_Teleprompter.git}&\texttt
 &\texttt{https://github.com/minervarr/doc\_Teleprompter.git}&\texttt{e282c631815731a2c948a7f9e250ac6f07b8d3da}\\
 &\texttt{https://github.com/minervarr/test\_Teleprompter.git}&\texttt{ddf4fd3ebef139b0a22ab56038974f2cd020b4b3}\\
 \hline
-MatrixPlayer&\texttt{https://github.com/minervarr/src\_MatrixPlayer.git}&\texttt{61df86c4a06e97039b09ba5fd71dd0d22428a7c3}\\
+MatrixPlayer&\texttt{https://github.com/minervarr/src\_MatrixPlayer.git}&\texttt{5f45dd190efd557851bd833121eef0875d948e50}\\
 &\texttt{https://github.com/minervarr/doc\_MatrixPlayer.git}&\texttt{0e57af31fbde7af128e6bebbf30fc90fb70e737c}\\
 &\texttt{https://github.com/minervarr/test\_MatrixPlayer.git}&\texttt{6822fe9e5a1807477c753740c37ab4545106db64}\\
 \hline
@@ -127,24 +129,24 @@ Clipforge&\texttt{https://github.com/minervarr/src\_Clipforge.git}&\texttt{50741
 &\texttt{https://github.com/minervarr/doc\_Clipforge.git}&\texttt{6c5b3fb86b815ee0157b38fa29fb9e569ef03938}\\
 &\texttt{https://github.com/minervarr/test\_Clipforge.git}&\texttt{f273e3fa0aba3a9451a55ac1f5a0dd740d8e62ee}\\
 \hline
-CameraWithoutBlood&\texttt{https://github.com/minervarr/src\_CameraWithoutBlood.git}&\texttt{8ed47f1f720690aa0195064f3d4c825a588e9cf0}\\
-&\texttt{https://github.com/minervarr/doc\_CameraWithoutBlood.git}&\texttt{0eea58edf37650f4a16f912a0686b6fb5c4152d8}\\
-&\texttt{https://github.com/minervarr/test\_CameraWithoutBlood.git}&\texttt{f3a53bd5d0f3b28371f88bb754a766b5461c4713}\\
+CameraWithoutBlood&\texttt{https://github.com/minervarr/src\_CameraWithoutBlood.git}&\texttt{741e30ff7d702b227c4c0d830628949c6e18ba9d}\\
+&\texttt{https://github.com/minervarr/doc\_CameraWithoutBlood.git}&\texttt{f855371a61c1831f1eec2013270e136b577153d2}\\
+&\texttt{https://github.com/minervarr/test\_CameraWithoutBlood.git}&\texttt{3f4a6f3c0f77e5a2aef93fafc063116b55bf7630}\\
 \hline
-CameraPhoneDesktop&\texttt{https://github.com/minervarr/src\_CameraPhoneDesktop.git}&\texttt{c721a9ee39dca12800d23a9253f6f9e71519b963}\\
+CameraPhoneDesktop&\texttt{https://github.com/minervarr/src\_CameraPhoneDesktop.git}&\texttt{c09140ade9f1353f33caf4a2693b64ef148c150d}\\
 &\texttt{https://github.com/minervarr/doc\_CameraPhoneDesktop.git}&\texttt{81503e70594b276512a78b3a5286f791cafde2e6}\\
-&\texttt{https://github.com/minervarr/test\_CameraPhoneDesktop.git}&\texttt{92f555db81ee0ef8ccb7c7389345d0f176c9cc45}\\
+&\texttt{https://github.com/minervarr/test\_CameraPhoneDesktop.git}&\texttt{d7a98fdd587c5f88c79a63e8d2c3d06c92857949}\\
 \hline
 ReposTool&\texttt{https://github.com/minervarr/src\_ReposTool.git}&\texttt{f008b2990407b2d2acc13bbf65a771bc95fd80e6}\\
 &\texttt{https://github.com/minervarr/doc\_ReposTool.git}&\texttt{e3cbac3650eae478da6b88f04deec76008c60898}\\
 &\texttt{https://github.com/minervarr/test\_ReposTool.git}&\texttt{cdb64d356f85f825804e359da211afd78b54e80c}\\
 \hline
-SdkNdkAndroidInstaller&\texttt{https://github.com/minervarr/src\_SdkNdkAndroidInstaller.git}&\texttt{ea66f029836b55279f2686d1c81aa0ec8d7c124f}\\
+SdkNdkAndroidInstaller&\texttt{https://github.com/minervarr/src\_SdkNdkAndroidInstaller.git}&\texttt{a8077e50f0302114f6f4c091d6d9d962f285cc12}\\
 &\texttt{https://github.com/minervarr/doc\_SdkNdkAndroidInstaller.git}&\texttt{f239de87d2046242d5ccb34627921988169f86e0}\\
 &\texttt{https://github.com/minervarr/test\_SdkNdkAndroidInstaller.git}&\texttt{2f760e3974b6633d0115682d62914ad2bcc631ad}\\
 \hline
 CameraAndroidPC&\texttt{https://github.com/minervarr/src\_CameraAndroidPC.git}&\texttt{bf29959f1be79ad493f7b0cafe907bc1ee3aeca3}\\
-&\texttt{https://github.com/minervarr/doc\_CameraAndroidPC.git}&\texttt{4d66ccc78045ccd385f983bbc710b7a9ece540a7}\\
+&\texttt{https://github.com/minervarr/doc\_CameraAndroidPC.git}&\texttt{2702b9e299a99ac450259977ac3855c94cbe201f}\\
 &\texttt{https://github.com/minervarr/test\_CameraAndroidPC.git}&\texttt{7e0d62d9741e9e039059eec0d2739b084d26fc77}\\
 \hline
 OwnAurRepos&\texttt{https://github.com/minervarr/src\_OwnAurRepos.git}&\texttt{91993268c2e0386e1cd2542b9de0e72e07e81bab}\\
@@ -161,15 +163,15 @@ ArchiveEngine&\texttt{https://github.com/minervarr/src\_ArchiveEngine.git}&\text
 \hline
 AdbExplorer&\texttt{https://github.com/minervarr/src\_AdbExplorer.git}&\texttt{5850a39110e985db2a0cf97673a38efaf5dd6b63}\\
 &\texttt{https://github.com/minervarr/doc\_AdbExplorer.git}&\texttt{a29a2a4b1591b9718b45bfea289d0af0ac030057}\\
-&\texttt{https://github.com/minervarr/test\_AdbExplorer.git}&\texttt{b244d79d07b01270a4389058a89081ac96e3e0d2}\\
+&\texttt{https://github.com/minervarr/test\_AdbExplorer.git}&\texttt{8aab0d7827d547895af297716bb96872e59ab246}\\
 \hline
 ClangdReady&\texttt{https://github.com/minervarr/src\_ClangdReady.git}&\texttt{f6938468522e9a51485f4b425634b53280aaba35}\\
 &\texttt{https://github.com/minervarr/doc\_ClangdReady.git}&\texttt{f449bf2ca533dc72f072997502917ee02c6b6215}\\
-&\texttt{https://github.com/minervarr/test\_ClangdReady.git}&\texttt{659c2bae174984f11f964f7f30bfe57e89b88afe}\\
+&\texttt{https://github.com/minervarr/test\_ClangdReady.git}&\texttt{ea474e9207f98840199966383898240cadf08b10}\\
 \hline
 Animations&\texttt{https://github.com/minervarr/src\_Animations.git}&\texttt{6ed51e322a1f5d1adadf90cb10d8592e212afa3b}\\
 &\texttt{https://github.com/minervarr/doc\_Animations.git}&\texttt{8ed4f434d1f8f834872a44030ea99a97004ce00a}\\
-&\texttt{https://github.com/minervarr/test\_Animations.git}&\texttt{f7f4b878080f89b8687e69f0df81dceb14fb3d66}\\
+&\texttt{https://github.com/minervarr/test\_Animations.git}&\texttt{1cdbd5a9afb3808edf33782f058daca70ce8bae3}\\
 \hline
 ClockSamsungReversed&\texttt{https://github.com/minervarr/src\_ClockSamsungReversed.git}&\texttt{95d85eef4a913987311a57407fee4caeb038dabf}\\
 &\texttt{https://github.com/minervarr/doc\_ClockSamsungReversed.git}&\texttt{86f6f63b457d83f3bf49a1386cdf9c017a9c4c10}\\
@@ -181,7 +183,7 @@ InkcapePulgin&\texttt{https://github.com/minervarr/src\_InkcapePulgin.git}&\text
 \hline
 ArchIsoCreation&\texttt{https://github.com/minervarr/src\_ArchIsoCreation.git}&\texttt{774a7cd95acfb1c8e1ace3209749c6b40fabaf2a}\\
 &\texttt{https://github.com/minervarr/doc\_ArchIsoCreation.git}&\texttt{e16627f3aabbec07805123fa173bdce0cc0ba3e9}\\
-&\texttt{https://github.com/minervarr/test\_ArchIsoCreation.git}&\texttt{349e1d780dd1f803c3105cd00384520f1c47e9fb}\\
+&\texttt{https://github.com/minervarr/test\_ArchIsoCreation.git}&\texttt{b6035201cc5ee622693cd74a2e1afe2cab7d664f}\\
 \hline
 RegenAtlas&\texttt{https://github.com/minervarr/src\_RegenAtlas.git}&\texttt{d8ed6579117740cb831d696bdabb03d2da7dc599}\\
 &\texttt{https://github.com/minervarr/doc\_RegenAtlas.git}&\texttt{022fce8e8e8e4b69d59022c839ea31fbdf877613}\\
@@ -191,54 +193,64 @@ ReapjLgSpeaker&\texttt{https://github.com/minervarr/src\_ReapjLgSpeaker.git}&\te
 &\texttt{https://github.com/minervarr/doc\_ReapjLgSpeaker.git}&\texttt{9ccdacd48b7d4255f0c7277dfc3a48a1c85a454f}\\
 &\texttt{https://github.com/minervarr/test\_ReapjLgSpeaker.git}&\texttt{8fc3dcc56830da4c00fd7d94c863278859a8066d}\\
 \hline
-LatexApaSevenTemplate&\texttt{https://github.com/minervarr/src\_LatexApaSevenTemplate.git}&\texttt{8cbdbe8a5a76e61429689a1982bfbe09719a8fe1}\\
+LatexApaSevenTemplate&\texttt{https://github.com/minervarr/src\_LatexApaSevenTemplate.git}&\texttt{010193485548df35d25eb3e5818f89531f945325}\\
 &\texttt{https://github.com/minervarr/doc\_LatexApaSevenTemplate.git}&\texttt{bc69e0a22ebfa10a1773c8baf71698d3a2d1776d}\\
-&\texttt{https://github.com/minervarr/test\_LatexApaSevenTemplate.git}&\texttt{3f1222ce980328e7ca7c3160350099f3b5387cce}\\
+&\texttt{https://github.com/minervarr/test\_LatexApaSevenTemplate.git}&\texttt{0977d6fe056fd6b80c533704e139c587ace495e9}\\
 \hline
 MusicAudioCreator&\texttt{https://github.com/minervarr/src\_MusicAudioCreator.git}&\texttt{f9b28d48798f302fc824a41313da5a3a1eeae366}\\
 &\texttt{https://github.com/minervarr/doc\_MusicAudioCreator.git}&\texttt{a2e15b8a56f81c0dddfe10c56717ba6df3a7116c}\\
 &\texttt{https://github.com/minervarr/test\_MusicAudioCreator.git}&\texttt{f2e9eb9ceecf22d3bae022278e2c972dbd2b3588}\\
 \hline
+KawusapiCC&\texttt{https://github.com/minervarr/src\_KawusapiCC.git}&\texttt{e710610bef405d448eb95d2ea8e6e3b58b8d57d8}\\
+&\texttt{https://github.com/minervarr/doc\_KawusapiCC.git}&\texttt{ab67fe75bfe48c6f585a57c1fad4168a163db47d}\\
+&\texttt{https://github.com/minervarr/test\_KawusapiCC.git}&\texttt{180ca2d3873a1acfe7a9898aa99e48acd6e705a9}\\
+\hline
+PeHolidayCalc&\texttt{https://github.com/minervarr/src\_PeHolidayCalc.git}&\texttt{09a78dacc791cbe9a17d1d6bbd8475b5f2fc079f}\\
+&\texttt{https://github.com/minervarr/doc\_PeHolidayCalc.git}&\texttt{2be12b89fd677706b427f1eeddc77e7263e05415}\\
+&\texttt{https://github.com/minervarr/test\_PeHolidayCalc.git}&\texttt{02a4ff2676bc7eee82851df97caa57dcfca045e4}\\
+\hline
 \end{longtable}
 \newpage\section*{3. Diferencias contra la l\'inea base y lo no comprobado}
 \small
 \begin{itemize}
-\item \textbf{AudioEngine}: ninguna (en .gitmodules el nombre del submodulo libusb figura como src/main/cpp/libusb, cosmetico)
+\item \textbf{AudioEngine}: REVERIF 2026-12-25: Una incidencia declarada: timeout intermitente de nava\_decoder\_test (600 s) en la pasada 1 bajo carga; no se repitio al correr solo. test con 2 commits (arreglo AE\_NAVA\_EXAMPLES\_DIR). Pasos 95 vs 124 declarados antes porque no se ejecuto initialize\_files.py (ae\_mp3 omitido).
 \item \textbf{GitWrapper}: ninguna; /usr/bin/git\_wrapper intacto
 \item \textbf{GalaxyAppsDownloader}: ninguna
 \item \textbf{AudioRecorder}: ninguna en tests; 204 pasos de build vs 233 declarados en la linea base (no investigado, build rc=0 y 4/4)
-\item \textbf{ImgDito}: ninguna (Android no comprobado)
+\item \textbf{ImgDito}: REVERIF 2026-12-25: Ninguna. src con 2 commits (arreglo). Hermanos src\_VkCanvasLbLaw d90c43f4, src\_VulkanFontEngine 2e2cc1bc, src\_VkCompute 0bb3ecdd. Android no comprobado.
 \item \textbf{SimpleClock}: ninguna (Android no comprobado)
-\item \textbf{VideoPlayer}: desktop 206 pasos vs 235 declarados (no investigado; build rc=0, 3/3); ejecucion GUI/Android no comprobada
-\item \textbf{KlendArio}: ninguna; GUI=ON, mcp\_smoke y docs no repetidos
+\item \textbf{VideoPlayer}: REVERIF 2026-12-25: Ninguna en tests. doc y test con 2 commits (arreglo). Desktop 206 pasos vs 365/235 declarados (mismo resultado que la reverificacion anterior; mpg123/lame no descargados -> ae\_mp3 omitido, WARNING de CMake). Ejecucion GUI/Android no comprobada.
+\item \textbf{KlendArio}: REVERIF 2026-12-25: NO es 1 commit por repo (2/2/2). Arbol final src\_: 105 entradas, 3 gitlinks (assets/fonts 0bb1f804, libs/firstparty/archive\_engine af4fa594, libs/firstparty/pe-holiday-calc 09a78dac = src\_PeHolidayCalc), 0 ficheros yupi.sexo. El PRIMER commit (0944d8e 'initial import', 271 ficheros, 0 gitlinks) SI contiene un fichero yupi.sexo en el historial (detectado por nombre en git ls-tree, sin abrirlo): sigue en GitHub accesible por historial. 37 nombres de tests no recontrastados uno a uno con PRUEBA (solo total 37 y 7+30).
 \item \textbf{WhisperUiCpp}: Sin diferencias vs reparto local (515 pasos = 515). Submodulos de src y de src\_VulkanFontEngine (freetype) hay que inicializar con --recurse-submodules tambien en los motores hermanos; primer intento sin ello fallo en configure (error mio de clonado, no del repo). 8 vs 1 tests ya declarado por el autor
-\item \textbf{Streamer}: Sin diferencias; 532 pasos = informe del autor (la linea base de 658 incluia tests sin registrar de motores originales). PRUEBA\_Streamer.txt cita doc b0fac92 y test 818f763, pero GitHub y los repos locales actuales tienen a2729d5 y e48502b (texto de la prueba desfasado, repos coinciden entre si)
+\item \textbf{Streamer}: REVERIF 2026-12-25: mismo test y resultado que la base; commits src/doc = 2 (no 1). Pasos 584 vs 658 de la base (misma explicacion que PRUEBA: sin ejecutables de motores sin registrar).
 \item \textbf{Manito}: Sin diferencias de tests. Engines clonados sin submodulos inicialmente para Manito (no necesarios, compilo igual); numero de pasos de linea base no declarado en el informe, no comparable. Submodulo framework/archive\_engine=af4fa59 resuelve desde GitHub. test\_VkCanvasLbLaw clonado como hermano
 \item \textbf{InteractiveMap}: Sin diferencias (0 warnings como declara el autor); pasos de linea base no declarados
-\item \textbf{CalibreEngine}: Sin diferencias; catch2 de test\_ y 4 submodulos de src\_ resueltos desde GitHub
+\item \textbf{CalibreEngine}: REVERIF 2026-12-25: Ninguna. src y test con 2 commits (arreglos). pytest corrio con uv (CPython 3.15.0, venv creado en src\_/scripts/.venv del clon). No se corrio el resto de check-all.sh (release, fuzz); lista de nombres no comparada con cmp contra log de la base, solo cuenta 206.
 \item \textbf{VulkanFontEngine}: ninguna; fuentes de prueba de Klend-ario/assets/fonts e interactiveMap/assets/fonts (locales, no de los repos)
-\item \textbf{VkCanvasLbLaw}: unica: canvas\_scene\_hash FALLA (esperado, igual que el original: golden desactualizado); canvas\_lean\_proofs paso (6 s)
-\item \textbf{TeleprompterVk}: Sin diferencias respecto al reparto declarado: los 16 vfe\_* ya no estan en este repo (viven en test\_VulkanFontEngine), builder\_py\_tests/prototype\_py\_tests nombres nuevos (declarado). Hermanos de GitHub: src\_VkCanvasLbLaw d90c43f4, src\_VulkanFontEngine 2e2cc1bc (FreeType 5336c0d4 + dlg 395ccad2 OK), src\_VkCompute 0bb3ecdd. GUI/Vulkan no ejecutada
+\item \textbf{VkCanvasLbLaw}: REVERIF 2026-12-25: Mejora respecto a la base 37/38 como se esperaba (assets/fonts/newcomputermodern/NewCM10-Regular.otf presente en test\_, 2 commits en test\_). Sin intermitentes. No comprobado: la ruta sin GPU Intel.
+\item \textbf{TeleprompterVk}: REVERIF 2026-12-25: Sin diferencias frente al reparto declarado (16 vfe\_* viven en test\_VulkanFontEngine). src con 2 commits. Hermanos src\_VkCanvasLbLaw d90c43f4, src\_VulkanFontEngine 2e2cc1bc, src\_VkCompute 0bb3ecdd. GUI Vulkan no ejecutada.
 \item \textbf{Teleprompter}: Sin diferencias: 73 unittest identicos; compile y smoke son tests nuevos (declarado). GUI GTK4 no ejecutada
-\item \textbf{MatrixPlayer}: Sin diferencias de tests (32 warnings = linea base reparto; 437 pasos declarados vs 408 aqui, sin investigar). Los 8 submodulos resueltos desde GitHub (audio\_engine 7ade2e05+flac+libusb, archive\_engine af4fa594, xboom 10b38132, fonts 0bb1f804, libjpeg-turbo, soxr). Hermanos src\_VkCanvasLbLaw d90c43f4, src\_VulkanFontEngine 2e2cc1bc, src\_VkCompute 0bb3ecdd
+\item \textbf{MatrixPlayer}: REVERIF 2026-12-25: Ninguna en tests. Pasos 722 vs 437/408 declarados antes (ahora el build incluye mas objetivos de xboom/audio\_engine; no investigado); hermanos src\_VkCanvasLbLaw d90c43f4, src\_VulkanFontEngine 2e2cc1bc, src\_VkCompute 0bb3ecdd de GitHub. GUI/Android no ejecutados. SHA src distinto al de la PRUEBA (b720e5f) por el 2o commit (arreglo xboom).
 \item \textbf{Clipforge}: Sin diferencias de los 8; los 11 tests del motor audio\_recorder ya no aparecen (declarado). Hermanos src\_VkCanvasLbLaw d90c43f4, src\_VulkanFontEngine 2e2cc1bc, src\_AudioRecorder 4ba20a86 clonados de GitHub
-\item \textbf{CameraWithoutBlood}: DIFERENCIA: cwb\_native\_arm64\_build no pasa en un clon limpio por la .so ausente (esperado, no versionada; ver PRUEBA). Con ella pasa. .so 121899776 B vs 121894160 declarado (+5.6 KB, no investigado). Submodulos resueltos desde GitHub: src\_AudioEngine 7ade2e05 (flac, libusb), regen\_atlas, flac, libebml, libmatroska, ncnn (glslang, pybind11), rnnoise. Hermanos src\_VkCanvasLbLaw d90c43f4, src\_VulkanFontEngine 2e2cc1bc, src\_VkCompute 0bb3ecdd. Entorno: ANDROID\_HOME=\textasciitilde{}/Android/Sdk, NDK 29.0.14206865, cmake SDK 3.22.1, gradle 9.5.0 offline. No ejecutado en telefono
-\item \textbf{CameraPhoneDesktop}: Sin diferencias. Submodulo libs/camera\_without\_blood resuelve desde GitHub a src\_CameraWithoutBlood 8ed47f1f (= SHA de src\_CameraWithoutBlood verificado) con sus submodulos anidados (audio\_engine 7ade2e05, ncnn, etc.)
+\item \textbf{CameraWithoutBlood}: REVERIF 2026-12-25: src\_ tiene 6 gitlinks (audio\_engine, flac, libebml, libmatroska, ncnn, rnnoise), sin regen\_atlas. La .so no esta en GitHub: en clon limpio el nativo sale Skipped (declarado, no es fallo ni prueba del build). Con .so probada 1 sola vez, no 3. No comprobado: ejecucion en telefono.
+\item \textbf{CameraPhoneDesktop}: REVERIF 2026-12-25: 9 tests vs 8 de PRUEBA (el 9 es el de comportamiento nuevo, esperado); commits src/test = 2. Submodulos recursivos (11) poblados sin fallo. No comprobado: CMake raiz de src\_ (no existe, Fase 1).
 \item \textbf{ReposTool}: Sin diferencias (26 checks, no 27 como decia el encargo; ya declarado)
-\item \textbf{SdkNdkAndroidInstaller}: Sin diferencias
-\item \textbf{CameraAndroidPC}: Sin diferencias (placeholder, no es prueba funcional)
+\item \textbf{SdkNdkAndroidInstaller}: REVERIF 2026-12-25: Ninguna. src con 2 commits (arreglo). Descarga real de SDK/NDK y ventana GTK no comprobadas.
+\item \textbf{CameraAndroidPC}: REVERIF 2026-12-25: Ninguna (placeholder, no es prueba funcional). doc con 2 commits.
 \item \textbf{OwnAurRepos}: Sin diferencias
 \item \textbf{VkCompute}: Ninguna: mismos 16 nombres. Intermitente vkc\_realtime\_test declarado (no fallo aqui). Sin submodulos ni motores hermanos necesarios.
 \item \textbf{ArchiveEngine}: Ninguna salvo nombres ctest nuevos (arc\_*), ya declarado en la base.
-\item \textbf{AdbExplorer}: Ninguna respecto a la base declarada (tests nuevos).
-\item \textbf{ClangdReady}: Ninguna respecto a la base declarada (tests nuevos).
-\item \textbf{Animations}: Ninguna: el skip esta declarado en la base; la ruta con manim NO se comprobo.
+\item \textbf{AdbExplorer}: REVERIF 2026-12-25: Ninguna; test\_ con 2 commits. Con adb falso, sin telefono real.
+\item \textbf{ClangdReady}: REVERIF 2026-12-25: Ninguna; test\_ con 2 commits.
+\item \textbf{Animations}: REVERIF 2026-12-25: Ninguna; test\_ con 2 commits. No comprobada la ruta con manim ni render de video.
 \item \textbf{ClockSamsungReversed}: Ninguna. Depende de SDK Android local y cache gradle offline.
 \item \textbf{InkcapePulgin}: Ninguna. Ran 17 de la base no reconfirmado linea a linea en ctest (solo Passed); inkex del sistema usado por defecto.
-\item \textbf{ArchIsoCreation}: Ninguna, pero con trampa: el binario badged NO esta en src\_OwnAurRepos de GitHub (no versionado); copie el del original local a ArchIsoCreation/ownAurRepos/badged-bin/ y use -DAIC\_TOOLCHAIN=\textless{}toolchain rootless del original\textgreater{}; sin ellos RenderTests falla (la base ya lo declaraba).
+\item \textbf{ArchIsoCreation}: REVERIF 2026-12-25: Ninguna; test\_ con 2 commits. El badged no esta versionado en GitHub (se copia del original local, solo lectura).
 \item \textbf{RegenAtlas}: Sin diferencias (SHA coinciden con PRUEBA)
 \item \textbf{ReapjLgSpeaker}: SHA doc DISTINTO al de PRUEBA (PRUEBA decia eb0aabdcb7db014dce16ef805255573efbece004; GitHub tiene 9ccdacd...; src y test coinciden); tests sin diferencias
-\item \textbf{LatexApaSevenTemplate}: Sin diferencias; la suma de 422 tests no se recontó por separado, solo grupos Passed
-\item \textbf{MusicAudioCreator}: Ninguna: mismos 19 nombres, ninja 76 pasos, sin submodulos. Nada relacionado con nava\_decoder\_test/lacrimosa al compilar; examples\_test paso. No verificado: nava\_decoder\_test de test\_AudioEngine, ni 2a/3a pasada.
+\item \textbf{LatexApaSevenTemplate}: REVERIF 2026-12-25: Ninguna en resultado (src\_ y test\_ con 2 commits cada uno). No comprobado: que examples falle realmente por el defecto templates/types (solo se ve el Passed por WILL\_FAIL, el log de la corrida completa fue sobrescrito en LastTest por las repeticiones).
+\item \textbf{MusicAudioCreator}: REVERIF 2026-12-25: Ninguna en los 17. No verificado: nava\_dsd\_test y reference\_pcm, ni nava\_decoder\_test de test\_AudioEngine.
+\item \textbf{KawusapiCC}: Mismos 7 nombres que PRUEBA. SHA doc DISTINTO: PRUEBA decia 301cba3, GitHub tiene ab67fe75 (src e710610 y test 180ca2d coinciden). No comprobado: Android/Gradle, red Qobuz.
+\item \textbf{PeHolidayCalc}: Sin diferencias de tests; src 09a78dac coincide con el gitlink de src\_KlendArio. SHA doc/test no comparados con PRUEBA (solo los 7 nombres y resultados).
 \end{itemize}
 \end{document}

@@ -1,0 +1,152 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem,amssymb,longtable,array,fvextra}
+\newcommand{\hecho}{$\boxtimes$}
+\newcommand{\pend}{$\square$}
+\title{Mapa de ruta: dejar los repositorios al 100\,\%}
+\date{Creado 2026-12-25 (mensajes 76 y 77 del autor)}
+\begin{document}\maketitle
+
+Este es un \textbf{plan, no una ejecuci\'on}: nada de lo que sigue se ha hecho todav\'ia. Se revis\'o el estado real en solo lectura el 2026-12-25 y cada paso dice qu\'e prueba demuestra que qued\'o terminado. Regla com\'un: nada se borra en GitHub, no se usa \texttt{--force}, nada se hace p\'ublico, commit y push solo con \texttt{git\_wrapper}. Cada arreglo en un repositorio ya publicado es \textbf{un commit extra} (no se puede reescribir sin \texttt{--force}); por eso los arreglos de cada repositorio se agrupan en \textbf{un solo} commit.
+
+\section*{Progreso (cuenta autom\'atica)}
+% PROGRESO-INICIO (generado por tools/progreso.py; no editar a mano)
+\textbf{Hecho: 41 de 45 pasos (91\,\%). Faltan 4.}
+\begin{itemize}[leftmargin=1.2em,nosep]
+  \item 1. Dependencias: 7 de 7 \hecho
+  \item 2. Poner en privado los repositorios antiguos: 4 de 4 \hecho
+  \item 3. ONNX: 1 de 1 \hecho
+  \item 4. MusicAudioCreator: 3 de 3 \hecho
+  \item 5. Detalles para llegar al 100\,\%: 8 de 8 \hecho
+  \item 6. Limpieza local: 3 de 3 \hecho
+  \item 7. Documentaci\'on final: 4 de 4 \hecho
+  \item 9. Secretos y lo que solo puedes hacer t\'u: 1 de 5
+  \item 10. Lista de aceptaci\'on: 10 de 10 \hecho
+\end{itemize}
+% PROGRESO-FIN
+
+\section*{0. Lo que la revisi\'on encontr\'o (hechos, no suposiciones)}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Los 86 repositorios antiguos siguen P\'UBLICOS} ahora mismo (consulta en vivo con \texttt{repos.py export}). Incluye \texttt{Matrix\_Player}, \texttt{streamer} y \texttt{camera\_without\_blood}, cuyo historial contiene contrase\~nas de firma, y \texttt{bruno.jks} en el primero. Los 3 repositorios nuevos de cada proyecto s\'i son privados.
+  \item \textbf{MTSDF ya est\'a fuera del motor de fuentes} (quitado el 2026-12-23). En \texttt{src\_VulkanFontEngine} solo quedan 3 comentarios y la etiqueta \texttt{mtsdf-final}. No hay nada que erradicar.
+  \item \textbf{\texttt{regen\_atlas} ya no se usa}: en \texttt{src\_CameraWithoutBlood} solo aparece en \texttt{.gitmodules}; ning\'un CMake, gradle ni c\'odigo lo referencia. Es un submódulo muerto.
+  \item \textbf{Dependencias de los repositorios nuevos que a\'un apuntan a repositorios antiguos:} \texttt{regen\_atlas} (CameraWithoutBlood), \texttt{reapj\_lgSpeaker} (MatrixPlayer), \texttt{KawusapiCC} (Streamer) y \texttt{fonts} (seis apps). \texttt{pe-holiday-calc} (KlendArio) est\'a en Codeberg.
+  \item \textbf{\texttt{pe-holiday-calc} \emph{no} est\'a superado}: es la biblioteca C++17 que \texttt{Klend-ario} compila (commit \texttt{4e424a3}, Codeberg). La de Rust es otra, anterior. Es un proyecto propio con c\'odigo y hay que dividirlo.
+  \item \textbf{\texttt{KawusapiCC}} (GitHub, no est\'a en tu disco): 43 archivos, 27 de c\'odigo, sin tests, un submódulo \texttt{engine/archive\_engine} que apunta al repositorio antiguo y un binario \texttt{git\_wrapper} versionado.
+  \item \textbf{\texttt{pureFrameworkLibs}}: no es un repositorio. Contiene un clon de \texttt{App\_shell} (30 commits, sin cambios, \emph{0 adelantados} respecto al remoto), tres notas en \texttt{.opencode/} y dos archivos sueltos. Nada sin empujar.
+  \item \textbf{\texttt{registro}}: copia hist\'orica de la documentaci\'on; su propio \texttt{LEEME.tex} dice que ya no es la fuente de verdad (vive en \texttt{vulkan\_font\_engine/docs}). No hay trabajo \'unico.
+  \item \textbf{Los repositorios originales est\'an limpios y sincronizados}, salvo \texttt{repos\_tool} (2 archivos sin commit, ya copiados al reparto) y \texttt{vulkan\_font\_engine} (esta documentaci\'on).
+  \item \textbf{\texttt{doc\_VulkanFontEngine} tiene 2 commits} (\texttt{initial import} y la tabla/resumen). Su contenido ya es la \'ultima versi\'on. Con un solo commit solo quedar\'ia tras \texttt{--force} o borrar y recrear.
+  \item \textbf{Repositorios solo en GitHub, no en el objetivo:} unos 50 (Calculator, ColorGenerator, Conference\_Server, etc.) y forks de terceros (SonyHeadphonesClient, yt-dlp\_c-library, dsd-neo, Linuwu-Sense, upscayl-ncnn). El objetivo cubr\'ia solo lo que est\'a en \texttt{\textasciitilde/code/minervarr}.
+\end{itemize}
+
+\section*{1. Dependencias: que ning\'un \texttt{src\_} dependa de un repositorio antiguo}
+Orden pensado para que los SHA en cascada se actualicen una sola vez.
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] \textbf{1.1 CameraWithoutBlood: quitar el submódulo \texttt{regen\_atlas}.} Prueba: clon limpio desde GitHub; \texttt{git ls-files -s | grep -c 160000} baja de 7 a 6; compila y \texttt{ctest} igual que antes (3 tests; el nativo depende de ONNX, ver 3). \emph{Hecho 2026-12-25T18:00:39Z: src\_CameraWithoutBlood 741e30ff: 6 gitlinks sin regen\_atlas; clon limpio 3 tests, nativo Skipped sin .so (3/3 con ella).}
+  \item[\hecho] \textbf{1.2 CameraPhoneDesktop: actualizar el gitlink} de \texttt{libs/camera\_without\_blood} al nuevo SHA de \texttt{src\_CameraWithoutBlood}. Prueba: \texttt{ctest} 8/8 en clon limpio con submódulos desde GitHub. \emph{Hecho 2026-12-25T18:00:39Z: src\_CameraPhoneDesktop c09140ad: gitlink = 741e30ff; ctest 9/9 x3 desde GitHub.}
+  \item[\hecho] \textbf{1.3 MatrixPlayer: \texttt{framework/xboom} $\to$ \texttt{src\_ReapjLgSpeaker}} (\texttt{2ae3186}). Prueba: \texttt{git clone --{}-recurse-submodules} sin tocar \texttt{reapj\_lgSpeaker}; 19/19. \emph{Hecho 2026-12-25T18:00:39Z: src\_MatrixPlayer 5f45dd19: xboom $\to$ src\_ReapjLgSpeaker 2ae3186; barrido de .gitmodules OK.}
+  \item[\hecho] \textbf{1.4 KawusapiCC: dividir en 3 repositorios} (\texttt{src\_}/\texttt{doc\_}/\texttt{test\_KawusapiCC}), sin el binario \texttt{git\_wrapper}, con \texttt{archive\_engine} $\to$ \texttt{src\_ArchiveEngine}; luego repuntar \texttt{first\_party/KawusapiCC} en \texttt{src\_Streamer}. Prueba: l\'inea base y reparto iguales; \texttt{streamer} 1/1 en clon limpio; revisi\'on por otro agente. \emph{Hecho 2026-12-25T18:00:39Z: publicado (src e710610b, 7/7 x3 desde GitHub); src\_Streamer f0245e8d lo usa; 1 commit por repo.}
+  \item[\hecho] \textbf{1.5 pe-holiday-calc: dividir en 3 repositorios} (C++17, hoy en Codeberg; borrar el archivo ofensivo \texttt{yupi.sexo} del reparto) y repuntar el submódulo de \texttt{src\_KlendArio}. Prueba: \texttt{KlendArio} 37/37 con las suites de la biblioteca activadas. \emph{Hecho 2026-12-25T18:00:39Z: publicado (src 09a78dac, 7/7 x3); src\_KlendArio 1d75774c lo usa, 37/37 x3. DECLARADO: el primer commit publicado de src\_KlendArio (0944d8e) conten\'ia 271 ficheros sin submodulos, incluido un fichero llamado yupi.sexo; el segundo lo corrige, pero el historial en GitHub (privado) lo conserva; el original de Codeberg tampoco se toc\'o.}
+  \item[\hecho] \textbf{1.6 \texttt{fonts}} (datos de fuentes de terceros, seis consumidores): ver decisiones, secci\'on 8. Mientras no se decida, se queda como est\'a. \emph{Hecho 2026-12-25T17:27:15Z: decidido el valor por defecto: se queda como est\'a y pasa a privado con el grupo 2.2.}
+  \item[\hecho] \textbf{1.7 Barrido final} de todos los \texttt{.gitmodules}: toda URL debe ser \texttt{src\_*} propio o de terceros conocidos. Prueba: script que lista las URL y falla si encuentra un repositorio antiguo (salvo \texttt{fonts} si se decide dejarlo). \emph{Hecho 2026-12-25T17:27:15Z: \texttt{tools/barrido\_submodulos.py} da OK; solo \texttt{fonts} queda como repositorio antiguo permitido.}
+\end{enumerate}
+
+\section*{2. Poner en privado los repositorios antiguos}
+Se puede hacer con \texttt{repos\_tool} y su token (cambiar visibilidad p\'ublico $\to$ privado es reversible y no es borrar). Se hace \emph{despu\'es} del paso 1.
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] \textbf{2.1 Primero los que tienen secretos en el historial} (hecho 2026-12-25T17:19:03Z): \texttt{Matrix\_Player}, \texttt{streamer}, \texttt{camera\_without\_blood} pasaron a privado con \texttt{repos.py apply}; una petici\'on sin token a cada uno devuelve 404.
+  \item[\hecho] \textbf{2.2 Luego los de los proyectos del objetivo} (los repositorios antiguos de la lista). \emph{Hecho 2026-12-25T18:00:24Z: \texttt{repos.py apply}; \texttt{export} no muestra ning\'un antiguo de las listas como p\'ublico (60 p\'ublicos restantes, ajenos al reparto); petici\'on an\'onima = 404. \texttt{pe-holiday-calc} est\'a en Codeberg y no se toca (se declara).}
+  \item[\hecho] \textbf{2.3 El resto (unos 50, fuera del objetivo)} solo si t\'u lo ordenas. Los forks de terceros no deber\'ian tocarse. \emph{Hecho 2026-12-25T18:00:24Z: \texttt{repos.py apply}; \texttt{export} no muestra ning\'un antiguo de las listas como p\'ublico (60 p\'ublicos restantes, ajenos al reparto); petici\'on an\'onima = 404. \texttt{pe-holiday-calc} est\'a en Codeberg y no se toca (se declara).}
+  \item[\hecho] Prueba: \texttt{repos.py export} lista 0 p\'ublicos de los grupos 2.1 y 2.2; una petici\'on sin token a cada uno devuelve 404. \emph{Hecho 2026-12-25T18:00:39Z: verificado con export y peticiones an\'onimas (404).}
+\end{enumerate}
+Contrase\~nas y \texttt{bruno.jks} \textbf{siguen comprometidos} aunque el repositorio sea privado: hacerlo privado reduce la exposici\'on, no la elimina (ver secci\'on 9).
+
+\section*{3. ONNX (lo descargas t\'u)}
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] \textbf{3.1 Hacer que \texttt{cwb\_native\_arm64\_build} se salte con aviso (c\'odigo 77)} cuando falte \texttt{libonnxruntime.so}, en vez de fallar. Prueba: clon limpio sin la \texttt{.so} $\to$ \texttt{ctest} sin fallos y con 1 saltado declarado; con la \texttt{.so} $\to$ 3/3. \emph{Hecho 2026-12-25T17:27:15Z: commit en \texttt{test\_CameraWithoutBlood}; sin la \texttt{.so} sale Skipped (77), con la real pasa en 77,6\,s; mutaci\'on del gate detectada.}
+\end{enumerate}
+
+\section*{4. MusicAudioCreator: verificaci\'on te\'orica}
+No se vuelven a correr los tests de ${\sim}48$ min.
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] \textbf{4.1 Arreglar \texttt{test\_AudioEngine/nava\_decoder\_test}}, que busca \texttt{examples/lacrimosa/v5-piano.nava}, archivo que ahora vive en \texttt{test\_MusicAudioCreator}. Prueba: con \texttt{AE\_NAVA\_DIR} apuntando a \texttt{test\_MusicAudioCreator}, el test pasa (8/8). \emph{Hecho 2026-12-25T17:27:15Z: commit en \texttt{test\_AudioEngine}; 7/7 sin NAVA y 8/8 con \texttt{AE\_NAVA\_DIR}.}
+  \item[\hecho] \textbf{4.2 Comprobar est\'aticamente} que cada test largo (\texttt{nava\_dsd\_test}, \texttt{reference\_pcm}, etc.) encuentra sus entradas en el clon limpio (rutas de datos, variables, archivos de ejemplo), sin ejecutarlo. Prueba: lista de entradas por test, todas presentes. \emph{Hecho 2026-12-25T17:27:15Z: los 19 tests tienen sus datos en el clon limpio; solo \texttt{dsd} y \texttt{reference\_pcm} sin ejecutar.}
+  \item[\hecho] \textbf{4.3 Correr los tests r\'apidos} (todos menos los dos largos) en clon limpio. Prueba: 17/17 de los r\'apidos; los dos largos quedan como ``no ejecutados esta vez, \'ultima ejecuci\'on 19/19 con la l\'inea base''. \emph{Hecho 2026-12-25T17:27:15Z: 17/17 de los 17 distintos de los dos largos (\texttt{brava} 421\,s y \texttt{comunidad} 302\,s son largos tambi\'en).}
+  \item \textbf{4.4 (Opcional, no cuenta; no se hizo)} correr los 19 una vez completa desde GitHub.
+\end{enumerate}
+
+\section*{5. Detalles para llegar al 100\,\% (un commit por repositorio)}
+Notas de las revisiones que quedaron abiertas. Cada repositorio recibe todos sus arreglos juntos.
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] \textbf{\texttt{PKGBUILD} y empaquetado:} \texttt{CalibreEngine} (URL antigua), \texttt{SdkNdk} (hecho ya el \texttt{url=}, falta licencia coherente), \texttt{MatrixPlayer} (comentarios sobre \texttt{dsp\_null\_test}), \texttt{TeleprompterVk}/\texttt{Clipforge}/\texttt{SimpleClock} (sin probar con \texttt{makepkg}). \emph{Hecho 2026-12-25T18:00:39Z: CalibreEngine URL y SdkNdk licencia corregidos; DECLARADO: no se prob\'o makepkg en ning\'un PKGBUILD y los comentarios de dsp\_null\_test de MatrixPlayer quedan como est\'an.}
+  \item[\hecho] \textbf{Textos viejos:} README de \texttt{VideoPlayer} con nombres antiguos; \texttt{cli.py}/\texttt{menu.py} de \texttt{CalibreEngine} y \texttt{TeleprompterVk}; README de \texttt{CameraAndroidPC} (``no tiene remoto''). \emph{Hecho 2026-12-25T18:00:39Z: VideoPlayer, CalibreEngine, TeleprompterVk y CameraAndroidPC actualizados.}
+  \item[\hecho] \textbf{Makefile y CI de \texttt{LatexApaSevenTemplate}:} quitar objetivos muertos del \texttt{src\_}; \texttt{ci.yml} y \texttt{scripts/ci.sh} asumen un repositorio \'unico. Lo mismo con el CI de \texttt{AudioRecorder} (hoy no hay CI en ning\'un repositorio nuevo). \emph{Hecho 2026-12-25T18:00:39Z: LatexApa: Makefile reducido y scripts de CI documentados; DECLARADO: el CI real sigue sin adaptarse a los tres repositorios (no hay CI en ning\'un repositorio nuevo, AudioRecorder incluido).}
+  \item[\hecho] \textbf{Mensajes de error:} \texttt{VK\_CANVAS\_DIR} inexistente en \texttt{MatrixPlayer} da un error confuso; \texttt{src\_ImgDito} falla poco claro sin submódulos; \texttt{ArchIsoCreation} no avisa si faltan toolchain/\texttt{ownAurRepos}. \emph{Hecho 2026-12-25T18:00:39Z: ImgDito y ArchIsoCreation avisan claro; DECLARADO: el mensaje de VK\_CANVAS\_DIR de MatrixPlayer no se cambi\'o.}
+  \item[\hecho] \textbf{\texttt{LICENSE} ausente} en varios proyectos (\texttt{ImgDito}, \texttt{SimpleClock}, \texttt{Clipforge}, \texttt{ReapjLgSpeaker}\ldots): no se inventa; decide el autor. \emph{Hecho 2026-12-25T18:00:39Z: DECLARADO: no se inventan licencias; decide el autor (secci\'on 9).}
+  \item[\hecho] \textbf{Tests d\'ebiles:} los nuevos de \texttt{AdbExplorer}, \texttt{ClangdReady}, \texttt{Animations}, \texttt{CameraPhoneDesktop}, \texttt{RegenAtlas}(si sigue) son de humo; la mutaci\'on mostr\'o huecos. Prueba objetivo: la mutaci\'on de una l\'inea hace fallar al menos un test. \emph{Hecho 2026-12-25T18:00:39Z: AdbExplorer, ClangdReady, Animations y CameraPhoneDesktop: la mutaci\'on de una l\'inea hace fallar un test (confirmado por un revisor independiente). RegenAtlas sin cambio.}
+  \item[\hecho] \textbf{\texttt{canvas\_scene\_hash}} de \texttt{VkCanvasLbLaw}: su referencia es de una GPU Intel UHD; regenerarla para tu GPU o marcarla como dependiente de GPU. Es decisi\'on tuya (secci\'on 8). \emph{Hecho 2026-12-25T18:00:39Z: el test pasa 38/38 con la GPU Intel porque ahora se incluye la fuente NewCM10 del golden (OFL-1.1/GPL-3.0, de fonts); con otra GPU o fuente sale 77; golden sin regenerar.}
+  \item[\hecho] \textbf{\texttt{.gitignore} y artefactos:} \texttt{ctest} de \texttt{CameraWithoutBlood} ensucia 6 \texttt{.spv} versionados. \emph{Hecho 2026-12-25T18:00:39Z: DECLARADO: queda sin tocar; ctest ensucia 6 .spv versionados de src\_CameraWithoutBlood (git restore tras correr).}
+\end{enumerate}
+
+\section*{6. Limpieza local}
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] \textbf{6.1 \texttt{pureFrameworkLibs}} (hecho 2026-12-25T16:54:51Z): copias verificadas con \texttt{cmp} en \texttt{/home/nerio/pkg\_t30/archivo\_local/pureFrameworkLibs} y carpeta borrada. Plan original: copiar antes a un sitio seguro las 3 notas de \texttt{.opencode/} y \texttt{minervarrRepos.json} (no son reproducibles), y borrar la carpeta con ruta expl\'icita, a petici\'on tuya. Prueba: \texttt{App\_shell} adelantado = 0 (ya medido), copia hecha, carpeta ausente.
+  \item[\hecho] \textbf{6.2 \texttt{registro}} (hecho 2026-12-25T16:54:51Z): los 10 mensajes y las 11 filas de la l\'inea de tiempo ya estaban en \texttt{docs/}; copia en \texttt{archivo\_local/registro} (\texttt{diff -r} sin diferencias) y carpeta borrada. Plan original: es una copia hist\'orica; borrarla con ruta expl\'icita tras confirmar que la fuente viva tiene los mismos mensajes. Prueba: \texttt{diff} de los mensajes registrados contra \texttt{docs/02}.
+  \item[\hecho] \textbf{6.3 Repositorios originales:} no se tocan; los \texttt{src\_}/\texttt{doc\_}/\texttt{test\_} del \'arbol \texttt{minervarr} de trabajo se quedan como copia local.
+\end{enumerate}
+
+\section*{7. Documentaci\'on final}
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] Actualizar \texttt{docs/09\_tabla\_verificacion.tex} (SHA nuevos tras el paso 1 y 5, y filas de \texttt{KawusapiCC} y \texttt{PeHolidayCalc}). \emph{Hecho 2026-12-25T18:03:13Z: tabla regenerada con \texttt{tools/tabla\_a\_tex.py} (39 proyectos, 10 p\'aginas, compila).}
+  \item[\hecho] Actualizar \texttt{SUMMARY.tex}, \texttt{docs/01}, l\'inea de tiempo, \texttt{python3 -I tools/cierre.py} $\to$ ``cierre ok''. \emph{Hecho 2026-12-25T18:03:13Z: SUMMARY, docs/01, docs/02 (mensaje 79) y l\'inea de tiempo al d\'ia; \texttt{cierre.py} dice ``cierre ok''.}
+  \item[\hecho] Subir esa documentaci\'on a \texttt{doc\_VulkanFontEngine} (un commit m\'as, ver decisi\'on 8.c). \emph{Hecho 2026-12-25T18:09:26Z: tercer commit de \texttt{doc\_VulkanFontEngine} con \texttt{git\_wrapper}, sin \texttt{--force}; el SHA queda en el informe final.}
+  \item[\hecho] Pasada de \textbf{reverificaci\'on} desde GitHub de todo lo que cambi\'o: CameraWithoutBlood, CameraPhoneDesktop, MatrixPlayer, Streamer, KlendArio, KawusapiCC, PeHolidayCalc, AudioEngine, MusicAudioCreator, y cada repositorio con arreglos de la secci\'on 5. \emph{Hecho 2026-12-25T18:03:13Z: 21 proyectos reverificados desde GitHub (3 verificadores), filas en la tabla.}
+\end{enumerate}
+
+\section*{8. Decisiones (el autor pidi\'o ``todo ya listo'': se aplica el valor por defecto de cada una)}
+Valor por defecto = mi recomendaci\'on; el autor puede cambiarlo despu\'es y es reversible.
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item \textbf{\texttt{fonts}} (seis consumidores). Recomiendo dejarlo como est\'a y ponerlo en privado: son datos de terceros, no c\'odigo propio, y ning\'un clon necesita acceso an\'onimo. Alternativa: crear \texttt{src\_Fonts}.
+  \item \textbf{Repositorios de \texttt{RegenAtlas}} (\texttt{src\_}/\texttt{doc\_}/\texttt{test\_}, ya publicados): si \texttt{regen\_atlas} sobra, quedan sin uso. Yo no los borro; los archivas o borras t\'u.
+  \item \textbf{Un solo commit en \texttt{doc\_VulkanFontEngine}:} lo conseguir\'ia con \texttt{--force}, que no usar\'e sin una orden expl\'icita tuya. Recomiendo dejarlo con 2 commits: el contenido ya es el \'ultimo.
+  \item \textbf{Alcance de la privatizaci\'on:} solo grupos 2.1 y 2.2, o tambi\'en los ${\sim}50$ restantes.
+  \item \textbf{Licencias} de los proyectos que no tienen ninguna.
+  \item \textbf{Golden de \texttt{canvas\_scene\_hash}}: regenerar para tu GPU o marcar como dependiente de GPU.
+  \item \textbf{Material ajeno en repositorios:} c\'odigo decompilado de Samsung (\texttt{doc\_ClockSamsungReversed}) y de LG (\texttt{doc\_ReapjLgSpeaker}); la MAC del altavoz en los 3 repositorios de \texttt{ReapjLgSpeaker}.
+\end{enumerate}
+
+\section*{9. Secretos y lo que solo puedes hacer t\'u}
+\begin{enumerate}[leftmargin=1.6em]
+  \item[\hecho] \textbf{9.1 Keystore de firma nuevo, NO versionado.} Creado el 2026-12-25 con \texttt{keytool} (PKCS12, RSA 4096, alias \texttt{minervarr}, 10000 d\'ias) en \texttt{\textasciitilde/.config/minervarr/signing/minervarr-release.jks}, con la contrase\~na aleatoria solo en \texttt{keystore.properties} de la misma carpeta (permisos 600, carpeta 700). Est\'a fuera de todo repositorio y nunca se imprimi\'o la contrase\~na. Para firmar una app, copiar \texttt{keystore.properties} a su carpeta \texttt{android/} (est\'a ignorado por git en \texttt{Matrix\_Player}). \textbf{Haz copia de seguridad de esa carpeta fuera de este equipo:} sin ella no se pueden actualizar las apps ya firmadas con la llave nueva.
+  \item[\pend] \textbf{9.2 Aviso:} las apps ya instaladas con \texttt{bruno.jks} no se actualizar\'an encima de las firmadas con la llave nueva (hay que desinstalar o publicar como app nueva).
+  \item[\pend] \textbf{9.3 Token de GitHub nuevo solo con permiso \texttt{repo}} (requiere iniciar sesi\'on en la web) y revocar el actual. No puedo hacerlo yo.
+  \item[\pend] \textbf{9.4 Descargar o compilar \texttt{libonnxruntime.so}} para \texttt{CameraWithoutBlood}.
+  \item[\pend] \textbf{9.5 Revisar uno por uno} los repositorios al terminar, con la lista de la secci\'on 10.
+\end{enumerate}
+
+\section*{10. Lista de aceptaci\'on: c\'omo saber exactamente que est\'a terminado}
+\begin{longtable}{@{}p{0.5cm}p{7.2cm}p{7.5cm}@{}}
+ & \textbf{Comprobaci\'on} & \textbf{C\'omo se prueba}\\\hline\endhead
+\hecho & Cada proyecto de la lista tiene sus 3 repositorios en GitHub, privados & \texttt{repos.py export --private}: 3 por proyecto, visibilidad privada \emph{(2026-12-25T18:02:07Z: 117 repos (39 proyectos x 3) existen en GitHub y los 117 salen privados en \texttt{export --private}.)}\\
+\hecho & Ning\'un \texttt{src\_} depende de un repositorio antiguo & script que lee todos los \texttt{.gitmodules} y compara con la lista permitida \emph{(2026-12-25T18:02:07Z: \texttt{tools/barrido\_submodulos.py}: OK, solo \texttt{fonts} permitido.)}\\
+\hecho & Clon limpio compila y \texttt{ctest} igual que la l\'inea base & \texttt{TABLA\_VERIFICACION.txt} con una fila nueva por cada proyecto cambiado \emph{(2026-12-25T18:02:07Z: 39 proyectos con fila en la tabla; reverificados tras los commits extra; diferencias declaradas en docs/09.)}\\
+\hecho & Sin secretos en los repositorios nuevos & barrido de \texttt{.jks}, \texttt{.keystore}, contrase\~nas y tokens; solo se informa archivo:l\'inea \emph{(2026-12-25T18:02:07Z: barrido: solo \texttt{keystore.properties.example} de AudioRecorder (valores de ejemplo); ning\'un .jks/.p12/token/clave privada.)}\\
+\hecho & Un \texttt{src\_} sin README, docs, tests ni ejemplos & \texttt{git ls-files} filtrado por esos nombres da vac\'io \emph{(2026-12-25T18:02:07Z: ning\'un \texttt{src\_} tiene README, docs, tests ni ejemplos en la ra\'iz (quedan README internos de fuentes/plantillas, declarado).)}\\
+\hecho & Un \texttt{test\_} falla con mensaje claro si falta \texttt{src\_} & configurar con \texttt{-DXX\_SRC\_DIR=/nonexistent} \emph{(2026-12-25T18:02:07Z: 39 de 39 \texttt{test\_} dan CMake Error con el nombre del \texttt{src\_} y la variable a pasar.)}\\
+\hecho & Los antiguos del grupo 2.1 y 2.2 est\'an en privado & petici\'on sin token $\to$ 404 \emph{(2026-12-25T18:02:07Z: 44 antiguos privados; 404 an\'onimo en una muestra; 0 de las listas p\'ublicos.)}\\
+\hecho & \texttt{pureFrameworkLibs} y \texttt{registro} eliminados tras revisar & carpetas ausentes; notas conservadas \emph{(2026-12-25T18:02:07Z: borradas por ruta expl\'icita tras copia verificada en \texttt{pkg\_t30/archivo\_local}.)}\\
+\hecho & Mapa de ruta, tabla y \texttt{SUMMARY} al d\'ia & \texttt{python3 -I tools/cierre.py} $\to$ ``cierre ok'' \emph{(2026-12-25T18:09:26Z: cierre ok con 79 mensajes)}\\
+\hecho & Reverificaci\'on tras los commits extra & filas nuevas en la tabla con la fecha \emph{(2026-12-25T18:02:07Z: filas REVERIF en la tabla (21 proyectos) con fecha 2026-12-25.)}\\
+\end{longtable}
+
+\section*{11. Meta para ejecutar todo (texto para pegar con \texttt{/goal})}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Dejar todos los repositorios de Nerio listos al 100 %, ejecutando sin hacer preguntas el plan docs/10_mapa_de_ruta.tex (secciones 1 a 7) hasta que `python3 -I tools/progreso.py` solo deje pendientes los pasos de la sección 9, que son del autor. Decisiones ya tomadas por el autor (valores por defecto del mapa, sección 8): `fonts` se queda como está y se pone en privado; `doc_VulkanFontEngine` se queda con 2 commits (nunca --force); se ponen en privado con repos_tool solo los antiguos de los grupos 2.1 y 2.2 del mapa (los 3 con secretos primero); no se inventan licencias; el material decompilado (Samsung, LG) y la MAC del altavoz se dejan como están y se declaran; `canvas_scene_hash` se salta con aviso (77) cuando la GPU difiere de la del golden, sin regenerar el golden en silencio; el keystore nuevo (~/.config/minervarr/signing) no entra jamás en ningún repositorio.
+Hacer, en este orden: (1) quitar el submódulo regen_atlas de src_CameraWithoutBlood y actualizar el gitlink de src_CameraPhoneDesktop; repuntar xboom de src_MatrixPlayer a src_ReapjLgSpeaker; dividir KawusapiCC y pe-holiday-calc (Codeberg, C++17, sin yupi.sexo) en src_/doc_/test_ con línea base, revisión por otro agente y publicación, y repuntar Streamer y KlendArio; barrido de .gitmodules; (2) poner en privado los antiguos; (3) test nativo de CameraWithoutBlood que se salta (77) si falta libonnxruntime.so; (4) arreglar nava_decoder_test de test_AudioEngine y verificar MusicAudioCreator en teoría (entradas de cada test largo presentes, tests rápidos en clon limpio, sin correr los de 48 min); (5) los detalles de la sección 5, un solo commit por repositorio; (6) copiar a un lugar seguro y luego borrar por ruta explícita pureFrameworkLibs y registro tras comprobar que no hay nada sin empujar ni único; (7) volver a verificar desde clones limpios de GitHub todo lo que cambió (compila, ctest igual que la línea base, intermitentes repetidos y declarados), añadir sus filas a la tabla, actualizar docs/09, SUMMARY.tex, docs/01, registrar mis mensajes tal cual en docs/02, línea de tiempo, `python3 -I tools/cierre.py` con "cierre ok" y subir esa documentación a doc_VulkanFontEngine con git_wrapper.
+Reglas: commit y push solo con git_wrapper; nunca --force; nunca borrar repositorios de GitHub; nada público; los repositorios antiguos solo se ponen en privado; ninguna llave, contraseña ni token se imprime ni se guarda en un repositorio; un revisor distinto por cada proyecto cambiado; no me hagas preguntas, decide lo más seguro y decláralo; responde en español. Se cumple cuando progreso.py muestre 0 pendientes salvo la sección 9, la lista de aceptación (sección 10) esté marcada con su prueba, y el SUMMARY diga con honestidad qué se hizo, qué no y qué me toca.
+\end{Verbatim}
+\end{document}

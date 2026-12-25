@@ -466,4 +466,35 @@ así   [el mensaje iba acompañado de una captura de pantalla del diálogo «Cla
 Y puedes hacerte que nunca más me vuelva a preguntar ninguna sesión. O sea, nada, nunca. Puedes hacer eso de alguna forma. Tal vez
 \end{Verbatim}
 
+\section*{Mensaje 75 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+todo esta listo, no?
+\end{Verbatim}
+
+\section*{Mensaje 76 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, te dije, creo que erradicaras mstdf o mtdsf en las fuentes, ¿no? En el renderizado de Vulkan de fuentes. Entonces, regen Atlas ya no hace falta. Ahora reconstrucción de la bocina LG que es el reapj, _lg_spacker, bueno, ese proyecto es que creo que era Xboom, ¿no? Xboom lo que está usándose dentro de Matrix Player. O sea, con cámara with upload también ahí. Bueno, a mí no me importa porque, como te repito, ya no me hace falta mstdf porque la el nuevo motor de las fuentes ya no lo usa, si no me equivoco. Y creo que Xboom o sea, si por ese lado aclarar, pero ahora reapuntarlos en las nuevas en los nuevos proyectos. Porque recuerda que estabas haciendo un nuevo proyecto, ¿no? Donde tenías que agregar prefijos y deberías mantener src lo mínimo para que solamente esté el código funcional y tú lo puedas mover de proyecto en proyecto. Las documentaciones, las pruebas o ejemplos, etcétera, ¿no? Bueno. Así que yo creo que si es que lo haces en un repositorio nuevo, no sé por qué tendrías que reapuntarlos, pero si es que hace falta reapuntarlos de alguna forma, hazlo. Ahora, claro, sobre Pure Framework Clips, ese no es un repositorio como tal, solamente es una carpeta donde aloja algunos proyectos, solamente estaba ahí para poder trabajar, pero la verdad ni hace falta, solamente elimínalo. Si es que tal vez existe un trabajo ahí que falte mezclar o falte empujar, revísalo. De ahí elimínalo. Ahora pHolidayCalc, ese no tiene, ¿no? Porque ese está hecho en Rust, si no me equivoco, y ese no tiene repositorio, porque creo que dentro del calendario, o sea, o sea, calendario con K, bueno, entonces ese proyecto ya tiene uno porteado a C++. Entonces ya no hace falta. Por otro lado, Kawasaki C++, o CC, bueno, actualízalo. Eso sí debe tener su repositorio en la nube. Y sobre registro, no sé, creo que registro es una carpeta extra, no tiene nada, y porque no me suena nada. Y finalmente, la documentación del motor de las fuentes. No entiendo que tenga 2 commits. La cosa es que quiero que tenga la última versión y esté actualizado, ¿verdad? Mira, ahorita quiero que esté todo listo en los repositorios para dejar terminado este asunto. O sea, organizar todos los repositorios. Las pruebas y todo lo demás que sean como que detalles para que estén al 100. Quiero revisarlo luego uno por uno. Pero me gustaría también que dejes una lista, ¿no? ¿Qué es lo que hace falta para terminar? O sea, qué pruebas para saber exactamente. Pero primero hay que terminar este asunto de los repositorios. Y el tema de la falla porque falta el objeto estático de ONNX. Eso ya lo descargo luego porque tengo que descargarlo, ¿no? Y a veces compilarlo también. Finalmente, Music Audio Creator, ese sí es un detalle muy dolor de cabeza, demora mucho, así que mira que teóricamente que esté todo bien, asegúrate de eso y ya todo ahí. Finalmente, finalmente dices algo que me toca hacer a mí, pero tú no puedes hacerlo porque que me equivoco, creaste un programa que tiene el token que puede modificar el repositorio. Tú puedes hacer eso, ¿no? Bueno, entonces yo quiero que me des un resumen. Y para hablar, antes de siquiera planificar.
+\end{Verbatim}
+
+\section*{Mensaje 77 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+revisa todo para actualizar/crear un mapa de ruta o plan,
+\end{Verbatim}
+
+\section*{Mensaje 78 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+ya sabes qué es lo que quiero, crea nuevo .jks y no lo subas.
+
+Entonces crea/actualiza el archivo de planificación para llevar cuentas de cyánto falta, y envíame una meta que tú trabajas hasta alcanzarla considerando que quiero todo ya listo.
+\end{Verbatim}
+
+\section*{Mensaje 79 (sin hora registrada; comando /goal)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Dejar todos los repositorios de Nerio listos al 100 %, ejecutando sin hacer preguntas el plan docs/10_mapa_de_ruta.tex (secciones 1 a 7) hasta que `python3 -I tools/progreso.py` solo deje pendientes los pasos de la sección 9, que son del autor. Decisiones ya tomadas por el autor (valores por defecto del mapa, sección 8): `fonts` se queda como está y se pone en privado; `doc_VulkanFontEngine` se queda con 2 commits (nunca --force); se ponen en privado con repos_tool solo los antiguos de los grupos 2.1 y 2.2 del mapa (los 3 con secretos primero); no se inventan licencias; el material decompilado (Samsung, LG) y la MAC del altavoz se dejan como están y se declaran; `canvas_scene_hash` se salta con aviso (77) cuando la GPU difiere de la del golden, sin regenerar el golden en silencio; el keystore nuevo (~/.config/minervarr/signing) no entra jamás en ningún repositorio.
+
+Hacer, en este orden: (1) quitar el submódulo regen_atlas de src_CameraWithoutBlood y actualizar el gitlink de src_CameraPhoneDesktop; repuntar xboom de src_MatrixPlayer a src_ReapjLgSpeaker; dividir KawusapiCC y pe-holiday-calc (Codeberg, C++17, sin yupi.sexo) en src_/doc_/test_ con línea base, revisión por otro agente y publicación, y repuntar Streamer y KlendArio; barrido de .gitmodules; (2) poner en privado los antiguos; (3) test nativo de CameraWithoutBlood que se salta (77) si falta libonnxruntime.so; (4) arreglar nava_decoder_test de test_AudioEngine y verificar MusicAudioCreator en teoría (entradas de cada test largo presentes, tests rápidos en clon limpio, sin correr los de 48 min); (5) los detalles de la sección 5, un solo commit por repositorio; (6) copiar a un lugar seguro y luego borrar por ruta explícita pureFrameworkLibs y registro tras comprobar que no hay nada sin empujar ni único; (7) volver a verificar desde clones limpios de GitHub todo lo que cambió (compila, ctest igual que la línea base, intermitentes repetidos y declarados), añadir sus filas a la tabla, actualizar docs/09, SUMMARY.tex, docs/01, registrar mis mensajes tal cual en docs/02, línea de tiempo, `python3 -I tools/cierre.py` con "cierre ok" y subir esa documentación a doc_VulkanFontEngine con git_wrapper.
+
+Reglas: commit y push solo con git_wrapper; nunca --force; nunca borrar repositorios de GitHub; nada público; los repositorios antiguos solo se ponen en privado; ninguna llave, contraseña ni token se imprime ni se guarda en un repositorio; un revisor distinto por cada proyecto cambiado; no me hagas preguntas, decide lo más seguro y decláralo; responde en español. Se cumple cuando progreso.py muestre 0 pendientes salvo la sección 9, la lista de aceptación (sección 10) esté marcada con su prueba, y el SUMMARY diga con honestidad qué se hizo, qué no y qué me toca.
+\end{Verbatim}
+
 \end{document}
