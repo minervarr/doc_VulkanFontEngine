@@ -478,6 +478,10 @@ EVENTOS = [
  'MENSAJE 80: el autor dice que no hace falta un token nuevo (el actual ya funciona), pide que Claude guarde la copia de las llaves por iniciativa propia y que termine todo.', "Autor",
  '02_mensajes_del_autor.tex, mensaje 80', "AUTOR",
  'Claude copia el keystore nuevo, bruno.jks y libonnxruntime.so a /home/nerio/respaldo_llaves (fuera de todo repositorio, permisos 700/600, verificadas con cmp) y cierra los puntos resueltos de la seccion 9.'),
+ ('sin hora registrada (2026-12-25)', 'desconocida',
+ 'MENSAJE 81: el autor pide acabar todo, tambien la revision repositorio por repositorio.', "Autor",
+ '02_mensajes_del_autor.tex, mensaje 81', "AUTOR",
+ 'Claude escribe tools/revision_repos.py y revisa los 117 repositorios: 0 problemas; 22 src_ sin LICENSE (no se inventan).'),
 ]
 
 def tex_escape(s):
