@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{fvextra}
+\title{Texto de \texttt{/goal}: refacci\'on completa del motor de fuentes}
+\date{Preparado el 2026-12-23 (mensaje 12 del autor)}
+\begin{document}\maketitle
+El l\'imite de \texttt{/goal} es de 4000 caracteres (la primera versi\'on, de 4927, fue rechazada; el detalle largo vive en \texttt{docs/05\_plan\_de\_ejecucion.tex}, que Claude lee y marca tarea por tarea). Pegar \textbf{solo} el bloque siguiente como \texttt{/goal}, en una sesi\'on abierta dentro de
+\texttt{/home/nerio/code/minervarr/vulkan\_font\_engine}.
+
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true,fontsize=\small]
+META: refaccion completa de vulkan_font_engine (maxima fidelidad a OTF/TTF, todo first party, rapido por cache y GPU sin bajar nunca la calidad).
+
+TRABAJA ASI: lee CLAUDE.md (AUTHOR'S WORKING RULES), docs/00, docs/01, docs/02 y sobre todo docs/05_plan_de_ejecucion.tex. Ese archivo es tu memoria: toma la primera tarea pendiente cuyas dependencias esten hechas, cumplela, marcala SOLO con evidencia (comandos y numeros) y repite hasta que no quede ninguna casilla pendiente. Tras compactar contexto, relee docs/05 y docs/01 antes de seguir. Habla en espanol; no hagas preguntas ya respondidas ni menus: decide por defecto y registralo en docs/01.
+
+INNEGOCIABLE: calidad primero (optimizar = mismos pixeles o error medido); medir antes y despues; NUNCA push ni cambiar remotos; commits selectivos sin submodulos sucios; vk_compute una sola vez, carpeta hermana; MTSDF/msdfgen se eliminan (queda etiqueta mtsdf-final); tras cada tarea: docs/02, generar.py, docs/01, python3 -I tools/cierre.py; antes de programar F3 muestrame el documento de diseno.
+
+SE CUMPLE CUANDO: docs/05 no tiene casillas pendientes, cierre.py da ok y SUMMARY.tex dice con honestidad que se hizo, que no y que me toca a mi. Si algo bloquea, anotalo en docs/01 (Bloqueos) y sigue con otra tarea.
+\end{Verbatim}
+\section*{Segunda meta (2026-12-23T22:31:08Z, mensaje 18): fidelidad por encima de FreeType}
+Trabajo en \texttt{docs/05}, fase F4 (T18--T23). Texto literal del \texttt{/goal}:
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+fidelidad por encima de FreeType, medida contra una referencia exacta.
+
+1. Referencia propia. Construir una herramienta de pruebas que calcule la cobertura exacta de cada glifo en doble precisión, con la integral del área de la curva sin aplanar. Esa referencia sustituye a FreeType como vara de medir. FreeType queda solo como comparación informativa.
+2. Medir el error actual. Error máximo y medio de Sharp, por fuente (TrueType, CFF, variables), por tamaño y por fase de subpíxel. Hoy solo tengo medidas parciales: 4,3/255 en Inter y 2,1/255 en NewCM.
+3. Bajar el error a propósito. Probar tolerancias de aplanado (1/512, 1/2048) y, si no basta, un aplanado adaptativo por curvatura. Cada cambio se hace solo, con tabla de error y coste en µs por glifo. Se acepta únicamente si el error baja y el coste es razonable. Los hashes nuevos quedan declarados en docs/01.
+4. Casos donde un clon queda corto y se puede hacer mejor. Se miran por separado:
+   - contornos que se solapan en fuentes variables;
+   - fase de subpíxel con más resolución que los 3 pasos actuales;
+   - gamma y mezcla lineal bien definidas, medidas contra la referencia.
+5. Modo Exacto en 1/2048 por defecto. Se conecta a la caché de curvas por glifo en GPU, que es lo que hoy encarece el camino de punta a punta (8–10 ms para 5000 glifos de 24 px).
+6. Cierre honesto. SUMMARY.tex dice qué error tenía cada fuente antes y después, qué cambió de píxeles y qué queda para ti.
+
+Condición de término: no quedan casillas pendientes en docs/05, tools/cierre.py da ok, y para cada fuente de prueba el error máximo contra la referencia exacta es menor que el de antes, con la tabla guardada en docs/baseline.
+
+Reglas que se mantienen:
+
+- Nada de push.
+- Commits selectivos y sin trailers.
+- Todo en español.
+- Cada cambio de píxeles se declara.
+\end{Verbatim}
+\end{document}

@@ -1,0 +1,49 @@
+T26: Exact path with overlapping contours (2026-12-24T00:41:47Z). Overlap flag from RasterFace::exactCurves (flattened at a nominal 48 px/em); cells flagged are redone by the CPU model, which unites contours first (area_union.hh).
+
+######## exact_vkc_test (both GPUs): synthetic overlapping rectangles, fractional edges
+#### device: Intel(R) UHD Graphics (TGL GT1) (host queues 1, bufferDeviceAddress yes)
+  [overlap] two overlapping rectangles: flagged cell wrong pixels 0, unflagged (GPU as is) 1; cells redone by the CPU model: 1
+#### device: NVIDIA GeForce RTX 3050 Laptop GPU (host queues 2, bufferDeviceAddress yes)
+  [overlap] two overlapping rectangles: flagged cell wrong pixels 0, unflagged (GPU as is) 1; cells redone by the CPU model: 1
+all checks passed on 2 device(s)
+
+######## fidelity --exact Inter-SemiBold.ttf, sizes 12,24,48 (exact path vs reference; glyphs split by the reference's overlap decision; 'note:' lines = flag disagreement)
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+# exact path (CPU model, product curves, tol 0.000488281): worst 0.749 /255; overlapping glyphs (flag from exactCurves, contours united): worst 0.729 /255
+
+######## fidelity --exact NewCM10-Regular.otf, sizes 12,24,48 (exact path vs reference; glyphs split by the reference's overlap decision; 'note:' lines = flag disagreement)
+# exact path (CPU model, product curves, tol 0.000488281): worst 0.616 /255; overlapping glyphs (flag from exactCurves, contours united): worst 0.597 /255
+
+######## fidelity --exact InterVariable.ttf, sizes 12,24,48 (exact path vs reference; glyphs split by the reference's overlap decision; 'note:' lines = flag disagreement)
+  note: cp 3C size 12: reference says overlap=0, exactCurves says 1
+  note: cp 3C size 12: reference says overlap=0, exactCurves says 1
+  note: cp 3C size 12: reference says overlap=0, exactCurves says 1
+  note: cp 3C size 12: reference says overlap=0, exactCurves says 1
+  note: cp 3E size 12: reference says overlap=0, exactCurves says 1
+  note: cp 3E size 12: reference says overlap=0, exactCurves says 1
+  note: cp 3E size 12: reference says overlap=0, exactCurves says 1
+  note: cp 3E size 12: reference says overlap=0, exactCurves says 1
+  note: cp 59 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 59 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 59 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 59 size 48: reference says overlap=0, exactCurves says 1
+  note: cp DD size 48: reference says overlap=0, exactCurves says 1
+  note: cp DD size 48: reference says overlap=0, exactCurves says 1
+  note: cp DD size 48: reference says overlap=0, exactCurves says 1
+  note: cp DD size 48: reference says overlap=0, exactCurves says 1
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 162 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 176 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 176 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 176 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 176 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 178 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 178 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 178 size 48: reference says overlap=0, exactCurves says 1
+  note: cp 178 size 48: reference says overlap=0, exactCurves says 1
+# exact path (CPU model, product curves, tol 0.000488281): worst 0.943 /255; overlapping glyphs (flag from exactCurves, contours united): worst 0.731 /255

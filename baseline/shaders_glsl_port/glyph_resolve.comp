@@ -1,0 +1,35 @@
+#version 450
+layout(local_size_x = 64) in;
+struct CellDesc { uint w; uint h; uint accOff; uint covOff; };
+layout(push_constant) uniform Push { uint cellCount; uint pad0, pad1, pad2; } push;
+layout(std430, set = 0, binding = 0) readonly buffer Edges { vec4 edges[]; };
+layout(std430, set = 0, binding = 1) readonly buffer EdgeCell { uint edgeCell[]; };
+layout(std430, set = 0, binding = 2) readonly buffer Cells { CellDesc cells[]; };
+layout(std430, set = 0, binding = 3) buffer Acc { int acc[]; };
+layout(std430, set = 0, binding = 4) buffer Cov { uint cov[]; };
+void main() {
+  uint cellIdx = gl_GlobalInvocationID.y;
+  if (cellIdx >= push.cellCount) return;
+  CellDesc c = cells[cellIdx];
+  uint row = gl_GlobalInvocationID.x;
+  if (row >= c.h || c.w == 0u) return;
+  uint accBase = c.accOff + row * (c.w + 1u);
+  uint rowStride = (c.w + 3u) & ~3u;
+  uint outBase = (c.covOff + row * rowStride) >> 2;
+  int sum = 0;
+  for (uint xb = 0u; xb < rowStride; xb += 4u) {
+    uint packed = 0u;
+    for (uint k = 0u; k < 4u; ++k) {
+      uint x = xb + k;
+      uint b = 0u;
+      if (x < c.w) {
+        sum += acc[accBase + x];
+        int v = abs(sum);
+        int cvg = min((v * 255 + 32768) >> 16, 255);
+        b = uint(cvg);
+      }
+      packed |= b << (k * 8u);
+    }
+    cov[outBase + (xb >> 2)] = packed;
+  }
+}

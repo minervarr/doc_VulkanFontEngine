@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\title{Resumen de la refacci\'on de \texttt{vulkan\_font\_engine}}
+\date{Actualizado el 2026-12-24T06:46:06Z}
+\begin{document}\maketitle
+Este resumen dice la verdad sobre el estado. Se cumplieron las dos metas que me diste: la refacci\'on (T1--T17) y la de fidelidad por encima de FreeType (T18--T29, mensajes 17 y 18 y tu ``hazlos todos''). Despu\'es de cerrarla una primera vez, la comprobaci\'on de la meta marc\'o dos huecos reales (el aplanado adaptativo sin probar y los contornos solapados sin arreglar); T24 y T25 los cierran. Despu\'es, a tu petici\'on, T26--T28 hicieron las tres recomendaciones siguientes (uni\'on en el Exacto, 8 fases desde T29, 16 bits opcional). Lo que sigue sin hacerse est\'a en la segunda secci\'on. Detalle y evidencia: \texttt{docs/05\_plan\_de\_ejecucion.tex}, \texttt{docs/01\_decisiones\_y\_respondido.tex} y \texttt{docs/baseline/}. Despu\'es, T30--T39 (la noche del 2026-12-24) conectaron el Exacto a Manito y unificaron las copias del canvas, el motor y \texttt{vk\_compute}; ver la secci\'on siguiente.
+
+\section*{Qu\'e se hizo (con medici\'on)}
+\begin{itemize}
+  \item \textbf{MTSDF/MSDF eliminado}; el c\'odigo queda solo en la etiqueta \texttt{mtsdf-final}.
+  \item \textbf{FreeType fuera del producto} (T9). Sigue \'unicamente como or\'aculo en pruebas Debug. Lectura de sfnt, contornos glyf/CFF y escalado exacto de FreeType son propios.
+  \item \textbf{Capa tipogr\'afica propia} (T14): GSUB 1--7, GPOS 1, 2, 4, 6, 7, 8, 9, banderas de lookup y GDEF. Contra HarfBuzz (or\'aculo): 57 fuentes, 142\,500 textos, 858\,356 glifos, \textbf{0 diferencias}. Tarda unas 6,6 veces lo que HarfBuzz.
+  \item \textbf{Fuentes variables} (T15): fvar, avar v1, gvar con IUP y HVAR. Contra FreeType: 105 instancias, 1\,226\,960 glifos cargados, \textbf{0 diferencias}.
+  \item \textbf{Robustez}: fuzz con ASan+UBSan, 300\,000 mutantes por ejecuci\'on (incluye tablas de dise\~no y variaci\'on); peor tiempo 0,33\,s, sin cuelgues ni fallos.
+  \item \textbf{CMake ra\'iz con ctest} (T16): 15 pruebas entonces (hoy 21), todas pasan desde cero (la de fuentes variables sale SKIPPED si no se le da una carpeta con ellas). Demo Android y alias \texttt{vk\_font\_core} borrados; el canvas se migr\'o (49/49 pruebas).
+  \item \textbf{Slang frente a GLSL}: se porta\'on los 4 shaders a GLSL. GLSL sale 18--19\,\% m\'as corto en instrucciones y compila m\'as r\'apido, pero \textbf{no se midi\'o el tiempo en GPU ni la igualdad de salida}, as\'i que Slang se queda.
+  \item \textbf{Cobertura exacta en GPU} (T11, T12): modelo CPU id\'entico a Sharp byte a byte; GPU a $\le 1/255$ de la CPU en una fracci\'on m\'inima de p\'ixeles; (esos datos son de T11/T12, con tolerancia 1/128; el estado actual est\'a en la secci\'on de fidelidad) conectado a la \'unica copia de \texttt{vk\_compute} con respaldo en CPU y las reglas de CMake probadas; la salida se lee por direcci\'on desde fuera de \texttt{vk\_compute}.
+  \item \textbf{Apps antes de T20} (T17): Klend-ario 6/6 escenas id\'enticas; Matrix\_Player 25/26 id\'enticas; Manito igual que el motor de T9 (\texttt{docs/baseline/apps\_final\_T17.txt}). Despu\'es de T20 cambian a prop\'osito (ver arriba).
+\end{itemize}
+
+\section*{Fidelidad por encima de FreeType (meta del mensaje 18)}
+Se construy\'o una referencia propia en doble precisi\'on (\texttt{tools/fidelity}), con autoprueba contra \'areas conocidas, que parte de las unidades de la fuente y no usa FreeType. Contra ella, el error m\'aximo de Sharp (sobre 255; el m\'inimo de un resultado de 8 bits es 0,5):
+\begin{center}\begin{tabular}{lrr}
+fuente & antes & despu\'es\\\hline
+Inter SemiBold (TrueType) & 12,3 & 0,92\\
+NewCM10 (CFF) & 5,9 & 0,81\\
+Inter variable, por defecto & 10,5 & 0,95\\
+Inter variable, \texttt{wght=700} & 11,3 & 1,03\\
+\end{tabular}\end{center}
+\textbf{Glifos con contornos solapados} (T25), que la tabla de arriba no incluye porque la referencia por \'areas es la que falla en ellos; se miden contra la uni\'on exacta de los contornos (error m\'aximo sobre 255, \texttt{docs/baseline/fidelity\_T24\_overlap.txt}):
+\begin{center}\begin{tabular}{lrr}
+fuente & antes & despu\'es\\\hline
+Inter SemiBold & 122,2 & 0,84\\
+NewCM10 & 95,6 & 0,76\\
+Inter variable & 139,7 & 0,81\\
+Inter variable \texttt{wght=700} & 157,0 & 0,96\\
+\end{tabular}\end{center}
+Los glifos sin solape no cambian ni un byte (error 0,79 / 0,81 / 0,78 $\to$ 0,94 / 1,03; el 0,94 de Inter variable viene del redondeo de glifos con solapes diminutos). Entre el 4\,\% y el 44\,\% de los glifos de las fuentes de prueba tienen solapes, as\'i que no es un caso raro. No medí FreeType en estos glifos.
+La tabla por tama\~no (12/24/48/120\,px) y fase est\'a en \texttt{docs/baseline/fidelity\_final\_T23.txt}; en todos los tama\~nos el error baja entre 7 y 16 veces. FreeType, medido con la misma referencia, da 30--51 sobre 255 en las fuentes est\'aticas. El error ven\'ia de tres sitios: el aplanado de curvas (1/128\,px), el redondeo del contorno a 1/64\,px que comparte con FreeType, y el redondeo de la fase. Se cambi\'o a una rejilla de 1/1024\,px y aplanado a 1/2048\,px (\texttt{core/raster\_tuning.hh}).
+\begin{itemize}
+  \item \textbf{T26, T27, T28} (a tu petici\'on). \emph{Exacto con solapes:} las celdas solapadas las rehace la CPU, que une los contornos; error 0,6--0,9/255 en las tres fuentes, probado en las dos GPU. \emph{4 fases en T27, 8 desde T29} (antes 3): el error de colocaci\'on de un glifo baja de 48--50 a 34--38/255 (un 25\,\% menos; medido en NewCM); \textbf{cambia los p\'ixeles de todo el texto peque\~no}: 15 de 26 capturas de Matrix\_Player y 6 de 6 de Klend-ario, y cuesta $4/3$ de memoria y de bake. \emph{Cobertura de 16 bits} (\texttt{RasterFont::setCoverage16}, atlas \texttt{R16\_UNORM} en el canvas): en glifos reales el peor error del p\'ixel final en luz lineal baja de 6,6 a 0,9 niveles sRGB; queda \textbf{apagada por defecto} porque duplica el atlas y es decisi\'on de cada app, y la subida R16 del canvas se ejecut\'o despu\'es en la RTX y en la Intel (ver T30--T39).
+  \item \textbf{Cambia los p\'ixeles, a prop\'osito y declarado.} (1) T20: todos los atlas de Sharp cambian de bytes y los avances pasan a 1/1024\,px; en Matrix\_Player 15 de 26 capturas cambian (3\,000--10\,000 de 921\,600 p\'ixeles, solo en bordes de texto) y en Klend-ario 6 de 6; a simple vista el texto es el mismo; coste de bake de 2 a 3 veces. (2) T25: solo cambian los glifos con contornos solapados; en las dos apps probadas no cambia ninguna captura (26/26 y 6/6 id\'enticas a las de T20), y el coste de bake sube 1,4--1,9 veces en las dos fuentes est\'aticas (hasta 3,7 veces en Inter variable, donde casi la mitad de los glifos se solapan). Volver atr\'as es poner \texttt{unionOverlaps=false} o usar \texttt{RasterTuning::freetypeParity()}.
+  \item \textbf{Aplanado adaptativo por curvatura} (T24): probado, no adoptado: cuesta de 22 a 40\,\% m\'as y el error cambia a lo sumo 0,06/255.
+  \item \textbf{El camino Exacto en GPU} (cualquier matriz) ahora usa 1/2048\,px, tiene productor de curvas en el motor, cach\'e de curvas en la GPU y da 0,6--0,9/255 de error. Para 5000 glifos de 24\,px, de punta a punta: RTX 3050 6,4\,ms con cach\'e (13--16 sin ella, 153 en CPU); Intel UHD 22\,ms (28 sin cach\'e, 152 en CPU).
+  \item \textbf{Pruebas}: las que se definen contra FreeType fijan el modo anterior; hay pruebas nuevas que exigen $\le$1,2--1,3/255 contra la referencia con los valores por defecto, tambi\'en en glifos solapados, y una prueba de la uni\'on contra \'areas de rect\'angulos (fallan, comprobado, con la configuraci\'on antigua o con la uni\'on apagada). Motor 22/22, canvas 49/49.
+\end{itemize}
+
+\section*{T30--T39: una sola copia y Exacto en Manito}
+\begin{itemize}
+  \item \textbf{Una sola copia} (T30): el canvas, el motor de fuentes y \texttt{vk\_compute} existen una vez en \texttt{minervarr/}; once apps los usan con \texttt{FONT\_ENGINE\_DIR}, \texttt{VK\_CANVAS\_DIR} y \texttt{VKC\_DIR} y se borraron sus copias propias. Una app suelta ya no compila sin esas carpetas hermanas. Se sustituy\'o \texttt{\_\_int128} del motor por aritm\'etica port\'atil (armeabi-v7a).
+  \item \textbf{El Exacto est\'a conectado a Manito} (T31, T32, T35, T37): es el modo por defecto, corre en la GPU a trav\'es de \texttt{vk\_compute} y \texttt{--plain-text} lo apaga. RTX 3050 e Intel UHD difieren en 7 p\'ixeles de 921\,600 (m\'aximo 1 nivel). \texttt{-j 1} y \texttt{-j 2} dan los mismos cuadros. Medido en una escena y un cuadro; el coste en video no se midi\'o. El canvas activa \texttt{bufferDeviceAddress} (T39: RTX y Intel s\'i).
+  \item \textbf{P\'ixeles de Android} (T33, emulador, solo primera pantalla): imgDito 4701, Matrix\_Player 4650, simpleClock 4631, VideoPlayer 0 (esqueleto negro antes y despu\'es), audio\_recorder 7721, whisper\_ui\_cpp 27848 p\'ixeles distintos entre la versi\'on anterior y la nueva.
+  \item \textbf{Prueba de streamer} registrada en \texttt{ctest} (T36, 1 de 1); es de l\'ogica, no de ventana ni de audio.
+  \item \textbf{camera\_without\_blood} (T38): solo se comprob\'o en el emulador (vista previa, botones con el texto nuevo, cambio de modo); \textbf{nunca en un dispositivo real}. En modo video aparece un \textbf{rect\'angulo en blanco que no expliqu\'e}. No hay conteo de p\'ixeles antes/despu\'es porque la versi\'on anterior no compila. RAW y sensor real sin probar.
+  \item \textbf{Error m\'io:} un \texttt{pkill} por nombre mat\'o tambi\'en tu \texttt{sway} real (T31); desde entonces solo se terminan PIDs que yo lanc\'e. En T30--T39 us\'e \texttt{git} a secas para commits selectivos, contra la regla 5 de la hoja de ruta: declarado en \texttt{docs/01}.
+\end{itemize}
+
+\section*{Qu\'e NO se hizo}
+\begin{itemize}
+  \item \textbf{Contornos solapados, tres l\'imites} (el resto est\'a arreglado, T25): (1) un contorno anidado en otro con el mismo sentido y sin cruces, con su borde a menos de un p\'ixel del exterior, no se detecta (caso sint\'etico 63,75/255; no aparece en ninguna de las cuatro fuentes); (2) dos segmentos consecutivos de un contorno que se crucen lejos de su v\'ertice com\'un tampoco; (3) el camino Exacto une contornos solo por la CPU (T26): una celda solapada pierde la ventaja de la GPU, y su bandera (decidida a 48\,px/em) es conservadora. El bake de Sharp en GPU recibe las mismas aristas y lo hereda; lo comprob\'e leyendo el c\'odigo, no ejecutando una GPU.
+  \item \textbf{Fase de subp\'ixel (T29):} 8 fases por defecto (el campo de la clave ahora es de 4 bits, m\'aximo 16). Peor error de colocaci\'on en NewCM: 34--38 con 4 fases $\to$ 18--19/255 con 8; cuesta el doble de bake y de atlas en texto peque\~no y cambia p\'ixeles. M\'as de 8 es posible hasta 16 sin tocar la clave. El camino Exacto da la posici\'on exacta.
+  \item \textbf{Cobertura de 16 bits apagada en todas las apps:} lista y medida. La sonda R16 pasa en la RTX y en la Intel (T31: \texttt{r16\_check}, 0,002/255 del bilineal de CPU; T34: con el shader de texto, 316 p\'ixeles distintos en la RTX con m\'aximo 3, 476 en la Intel con m\'aximo 2). Ninguna app la activa.
+  \item \textbf{El Exacto sigue sin estar en el canvas:} est\'a conectado a Manito (ver abajo), pero no a la cola del canvas ni a las otras apps. En la Intel integrada a 120\,px sigue en 55--80\,ms.
+  \item El bake en GPU de Sharp no se toc\'o; T13 (velocidad) dio una mejora modesta, hasta $-18\%$ por glifo con los mismos bytes, medida antes de T20.
+  \item El shaper \textbf{no est\'a conectado} a \texttt{RasterFont} (sigue siendo c\'odigo de punto + kerning). Tampoco normaliza Unicode, ni hace escrituras complejas (reordenado, uni\'on \'arabe), ni GSUB 8, GPOS 3 y 5.
+  \item Variables: no hay CFF2 (no hay fuente CFF2 para probarlo), ni avar v2, MVAR, VVAR ni hinting. No se incluye ninguna fuente variable en el repositorio.
+  \item Las apps se compararon en T30 y T33 (ver abajo), pero solo en la primera pantalla y en el emulador de Android; no hay conteo en dispositivo real. La herramienta de captura de Matrix\_Player dec\'ia ``6 failed'' en T23 y no investigu\'e por qu\'e.
+  \item Un error m\'io corregido durante el trabajo: las primeras cifras de \texttt{wght=700} (17,2 y 13,6) eran un fallo de mi propia referencia, no del motor; est\'a anotado en \texttt{docs/05} y las tablas se regeneraron.
+\end{itemize}
+
+\section*{Noche del 2026-12-24: documentar, probar y verificar los cinco motores}
+\textbf{Hecho (con evidencia en \texttt{docs/baseline} y \texttt{docs/07}).}
+\begin{itemize}
+  \item Cada motor tiene un manual APA 7 (apa7x, ingl\'es) compilado sin avisos en tres pasadas: motor de fuentes 97 p\'aginas, canvas (ver abajo), audio 53, archivos 48, \texttt{vk\_compute} 51. Un revisor distinto compil\'o los cinco desde cero.
+  \item Cada motor tiene un cat\'alogo con una entrada por cada prueba de ctest y un script \texttt{tools/check\_test\_catalog.py} que falla si falta una (probado con una entrada quitada).
+  \item Corridas completas guardadas: motor 28/28, canvas 54 con 1 fallo declarado, audio 6/6, archivos 9/9, \texttt{vk\_compute} 16/16. Ninguna prueba qued\'o saltada en esas corridas.
+  \item Teoremas Lean (sin \texttt{sorry}, sin axiomas nuevos, sin \texttt{native\_decide}): motor L1--L6 (clave de celda, acumulaci\'on en punto fijo con cota exacta de desbordamiento, A/B de T13, error de fase, aplanado, mezcla lineal), canvas (\texttt{layout}, \texttt{AnimatedFloat}), audio (requantizer, ring buffer, empaquetado USB y SBC), archivos (sanitizar, base64, MD5, rangos, rutas) y \texttt{vk\_compute} (aritm\'etica de 128 bits, aleatorio, fase, despacho). Un revisor independiente ley\'o todos: aceptados, con notas.
+  \item \texttt{tools/lean\_check.sh} endurecido (relee cada archivo, falla sin l\'ineas de axiomas y rechaza \texttt{native\_decide}), probado con mutaciones.
+\end{itemize}
+\textbf{Hallazgos (no corregidos; ver \texttt{docs/01}).} Comentario de aplanado falso por factor 2 (garant\'ia real 1/1024 px); desbordamiento \texttt{int32} con 129 capas si la uni\'on est\'a apagada; \texttt{canvas\_scene\_hash} falla en la Intel (hashes del 2026-12-19, anteriores a T20--T29); NaN a 16 bits en el audio no da silencio exacto; en archivos, \texttt{archive\_extract} escribe fuera del destino mediante un enlace simb\'olico (\textbf{seguridad}) y \texttt{sanitize\_filename} puede devolver \texttt{".."}.\\
+\textbf{Hecho parcialmente: L7} (uni\'on por devanado no nulo). \texttt{proofs/VfeProofs/UnionWinding.lean} prueba el barrido de una losa con aristas rectas (\texttt{sweep\_telescope}, \texttt{union\_indicator}, \texttt{union\_is\_intervals}, \texttt{union\_winding\_01}, \texttt{union\_idempotent}, \texttt{sweepFrom\_sorted}, \texttt{accum\_bounded}); \texttt{lean\_check.sh} imprime 33 l\'ineas de axiomas. No probado: curvas y aplanado, partici\'on en losas, filtro grueso y detecci\'on exacta, redondeo float, aristas inclinadas y uni\'on entre losas; \texttt{accum\_bounded} es solo ilustraci\'on aritm\'etica, no la cota del acumulador real. Revisi\'on independiente: aceptar con notas (los empates en x dependen del orden de entrada; la direcci\'on se generaliz\'o a cualquier entero).\\
+\textbf{No se hizo.} los manuales de apps M2--M4 no se escribieron; \texttt{clangd-ready ensure}: la corrida global se cort\'o por tiempo y se repiti\'o por repo (motor y \texttt{vk\_compute} rc=0; el canvas, una biblioteca sin proyecto CMake propio, rc=1); las URL de las referencias de archivos y \texttt{vk\_compute} no se comprobaron en l\'inea; los resultados de audio y archivos viven en copias de trabajo (\texttt{/home/nerio/pkg\_t30/e3}, \texttt{/home/nerio/pkg\_t30/e4}) y no en las copias de las apps; no hubo push.\\
+\textbf{Tanda de correcciones (meta posterior, mensaje 48).} Hecho, cada uno con prueba que falla antes y pasa despu\'es, teoremas Lean y revisi\'on independiente (ninguno rechazado): en \texttt{archive\_engine} (copia \texttt{pkg\_t30/e4}, commit \texttt{2f6d6f0}): extracci\'on segura contra symlink/hardlink/\texttt{..} en el tar, \texttt{archive\_compress} que informa un archivo ilegible, tar truncado detectado, \texttt{sanitize\_filename}, base64 estricto, rangos sin desbordes; en \texttt{audio\_engine} (copia \texttt{pkg\_t30/e3}, commit \texttt{ab4465a}): guardas de \texttt{bits<=0} y \texttt{RingBuffer(0)} y comentario del NaN corregido; canvas: hashes de la Intel 1920$\times$1080 (\texttt{66cf7dc}), RTX 3050 y Intel 1003$\times$611 (\texttt{5fcd4c0}) regrabados tras probar la causa. \textbf{No se hizo:} el aplanado \texttt{|D|/8} (cambia p\'ixeles); aplicar los parches en las copias de las apps; huecos anotados (symlink hacia fuera se crea aunque no se escribe a trav\'es de \'el, locale UTF-8, archivo truncado durante la compresi\'on, libarchive 3.7.4 sin probar).
+
+\section*{Auditor\'ia de Matrix Player (2026-12-24)}
+Hecha en la copia \texttt{/home/nerio/pkg\_t30/mp/Matrix\_Player} (commit \texttt{b840a92}; el autor orden\'o en su mensaje 56 subirlo todo a la nube, as\'i que est\'a en la rama \texttt{auditoria-2026-12-24} de GitHub y \texttt{main} no se mezcl\'o); \texttt{framework/audio\_engine} real no se toc\'o. Core, GUI y app con el framework tienen inventario de f\'ormulas, reproducci\'on de hip\'otesis, arreglos con prueba que fallaba antes, teoremas Lean (54 m\'odulos, 1344 teoremas, 454 l\'ineas de axiomas, sin \texttt{sorry}), cap\'itulo del manual (cap\'itulos 6--17, 286 p\'aginas sin avisos), cat\'alogo de 32 pruebas y revisi\'on independiente de los arreglos. Ctest: 31 de 31 sin la de Lean (que pasa aparte). Y47, H20 (en ctest contra el original congelado) y H22 quedaron cerrados; el \'ultimo lote Lean tuvo revisi\'on independiente y se reforz\'o. Las 43 f\'ormulas de la biblioteca tienen teorema, algunos m\'as d\'ebiles que la f\'ormula (declarado en cada cabecera y en el cap\'itulo 10). Los teoremas nuevos de la \'ultima tanda (\texttt{LiStr*}, \texttt{LiMisc*}, \texttt{LiChip*}, \texttt{ThMore*}, \texttt{LyMore*}) no tuvieron un revisor independiente aparte; los comprueba el compilador de Lean, no una segunda persona. \textbf{No hecho:} Y47 y otros dos puntos de layout sin teorema; la prueba de H20 contra el original solo se ejecut\'o a mano; nada de Windows compilado ni probado; nada de la GUI probado en ventana; la cola de soxr solo se vac\'ia en la \'ultima pista; H16 y H22 sin arreglar.
+
+El autor decidi\'o (mensaje 59) que Windows queda fuera del alcance: lo de Windows (H22, WASAPI, \texttt{.iss}) queda declarado como no compilado ni probado. H27 se prueba contra un andamio porque el c\'odigo original no se puede ejecutar.
+
+\section*{Te toca a ti}
+\begin{enumerate}
+  \item Probar el APK arm64 de \texttt{camera\_without\_blood} en un dispositivo real: \texttt{/home/nerio/pkg\_t30/out/camera-demo-arm64-debug.apk}, y decirme si el rect\'angulo en blanco del modo video aparece.
+  \item Decidir qu\'e hacer con la llave de firma: \texttt{bruno.jks} y sus contrase\~nas ya son p\'ublicas (repositorios p\'ublicos); guardar el archivo fuera de GitHub antes de formatear; decidir si se genera otra (rompe la actualizaci\'on de apps instaladas). No se copi\'o a otras apps.
+  \item Aprobar o revertir los \textbf{cambios de p\'ixeles de T20, T25 y T29 y el Exacto por defecto en Manito}: reversibles con \texttt{RasterTuning::freetypeParity()} y \texttt{--plain-text}. Ojo: con el Exacto en GPU por defecto, las partes de video (\texttt{--parte}) hechas en m\'aquinas distintas pueden diferir en p\'ixeles sueltos; para partes id\'enticas byte a byte entre m\'aquinas hay que usar \texttt{--plain-text} o el modelo de CPU.
+  \item \texttt{audio\_engine} y \texttt{archive\_engine} est\'an copiados dentro de varias apps (contado el 2026-12-24 con find: \texttt{audio\_engine} en 5 checkouts, \texttt{archive\_engine} en 6): es el mismo problema de duplicaci\'on que se resolvi\'o con el canvas, y \textbf{no se unific\'o}. Decidir si va en la meta siguiente.
+  \item Decidir si alguna app activa \texttt{setCoverage16} y si el shaper se conecta a \texttt{RasterFont}.
+  \item Decidir si se aplica el parche de seguridad en las 6 copias de \texttt{archive\_engine} (y las guardas de audio en las 5 de \texttt{audio\_engine}): los parches est\'an en \texttt{/home/nerio/pkg\_t30/out/night-patches}; yo no toqu\'e ninguna app ni \texttt{Matrix\_Player}.
+  \item Decidir el aplanado \texttt{|D|/8} frente a \texttt{|D|/4} (cambia p\'ixeles).
+  \item Matrix Player: decidir \texttt{trackKey} (A/B/C), pliegues Unicode, chip difuso, los 127 pares de contraste bajo 4{,}5:1, y retirar o rotar la clave y \texttt{bruno.jks} que est\'an en git; aplicar los parches de \texttt{/home/nerio/pkg\_t30/out/night-patches/Matrix\_Player} (el de \texttt{audio\_engine} va aparte) y probar en Windows y en una ventana real.
+\end{enumerate}
+\end{document}

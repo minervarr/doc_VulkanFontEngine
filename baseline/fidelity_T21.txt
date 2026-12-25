@@ -1,0 +1,41 @@
+T21: three places where a clone of FreeType stays short, measured with tools/fidelity. 2026-12-23T22:54:31Z. Engine = commit 0fa848f + T21 tool changes.
+
+################ (1) PHASE RESOLUTION: error of drawing a glyph at fractional x with the nearest of N atlas phases (the engine has N=3), vs exact coverage at that x. /255, edge pixels.
+# phase study /home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf: worst error and mean error on edge pixels (/255) over 94 code points, 48 offsets f = frac(k * golden ratio)
+   px |  N=1  max  mean |  N=2  max  mean |  N=3  max  mean |  N=4  max  mean |  N=6  max  mean |  N=8  max  mean |  N=16 max  mean |  N=32 max  mean |
+   12 |  125.8  19.22   |   63.6   9.89   |   42.4   6.61   |   31.8   5.04   |   21.2   3.37   |   15.9   2.66   |    7.3   1.25   |    3.8   0.64   |
+   24 |  125.8  18.40   |   63.6   9.51   |   42.4   6.36   |   31.8   4.87   |   21.2   3.20   |   15.9   2.55   |    7.3   1.19   |    3.8   0.62   |
+   48 |  125.8  12.73   |   63.6   6.49   |   42.4   4.32   |   31.8   3.31   |   21.2   2.19   |   15.9   1.73   |    7.3   0.81   |    3.8   0.42   |
+# phase study /home/nerio/code/minervarr/imgDito/assets/fonts/Inter-SemiBold.ttf: worst error and mean error on edge pixels (/255) over 94 code points, 48 offsets f = frac(k * golden ratio)
+   px |  N=1  max  mean |  N=2  max  mean |  N=3  max  mean |  N=4  max  mean |  N=6  max  mean |  N=8  max  mean |  N=16 max  mean |  N=32 max  mean |
+   12 |  125.8  24.36   |   63.6  12.56   |   42.4   8.35   |   31.8   6.42   |   21.2   4.21   |   15.9   3.37   |    7.3   1.58   |    3.8   0.82   |
+   24 |  125.8  16.57   |   63.6   8.43   |   42.4   5.61   |   31.8   4.31   |   21.2   2.83   |   15.9   2.25   |    7.3   1.06   |    3.8   0.54   |
+   48 |  125.8   9.98   |   63.6   5.05   |   42.4   3.36   |   31.8   2.57   |   21.2   1.69   |   15.9   1.34   |    7.3   0.63   |    3.8   0.33   |
+
+################ (2) GAMMA / BLEND: effect of 8-bit coverage on the final sRGB pixel when blending in linear light (what the canvas does) vs on the sRGB values
+# blend study: max |final sRGB level (unrounded) exact - from 8-bit coverage| over coverage a, in sRGB levels (/255)
+# text over background | linear-light blend     | blend on the sRGB values
+  fg   0 on bg 255    |     6.12 levels        |     0.50 levels
+  fg 255 on bg   0    |     6.12 levels        |     0.50 levels
+  fg  40 on bg 220    |     1.34 levels        |     0.35 levels
+  fg 200 on bg  30    |     1.43 levels        |     0.33 levels
+  fg 128 on bg 255    |     0.41 levels        |     0.25 levels
+  fg   0 on bg 128    |     1.37 levels        |     0.25 levels
+
+################ (3) OVERLAPPING CONTOURS: engine (shipped defaults) against the NONZERO-WINDING union reference (--nz), sub-scanlines 128, flatten 1/1024; 24 px, phase 0
+== imgDito/assets/fonts/Inter-SemiBold.ttf
+# worst over all sizes and phases: nominal 120.455 /255, actual-offset 120.372 /255
+glyphs with some pixel error >3/255: 22
+glyphs with some pixel error >10/255: 22
+glyphs with some pixel error >30/255: 16
+== interactiveMap/assets/fonts/InterVariable.ttf
+# worst over all sizes and phases: nominal 117.461 /255, actual-offset 117.461 /255
+glyphs with some pixel error >3/255: 122
+glyphs with some pixel error >10/255: 99
+glyphs with some pixel error >30/255: 59
+== Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf
+# worst over all sizes and phases: nominal 76.955 /255, actual-offset 76.988 /255
+glyphs with some pixel error >3/255: 14
+glyphs with some pixel error >10/255: 12
+glyphs with some pixel error >30/255: 9
+(for comparison, against the signed-AREA reference the same engine has max error <1/255 on all of these)

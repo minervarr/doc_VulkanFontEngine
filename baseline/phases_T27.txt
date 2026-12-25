@@ -1,0 +1,11 @@
+T27: 4 subpixel phases instead of 3 (2026-12-24T00:41:47Z). Positioning error of a glyph at an arbitrary x (48 offsets, 317 code points of NewCM10), worst and mean on edge pixels, /255, against the exact reference (fidelity --phase-study):
+# phase study /home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf: worst error and mean error on edge pixels (/255) over 317 code points, 48 offsets f = frac(k * golden ratio)
+   px |  N=1  max  mean |  N=2  max  mean |  N=3  max  mean |  N=4  max  mean |  N=6  max  mean |  N=8  max  mean |  N=16 max  mean |  N=32 max  mean |
+   12 |  137.6  18.49   |   69.5   9.47   |   48.4   6.34   |   34.5   4.84   |   23.2   3.21   |   18.0   2.54   |    8.3   1.19   |    4.1   0.61   |
+   24 |  148.4  17.20   |   75.4   8.86   |   50.2   5.91   |   37.5   4.52   |   25.6   2.98   |   19.4   2.37   |    9.1   1.11   |    4.6   0.57   |
+   48 |  149.0  11.91   |   74.6   6.05   |   50.2   4.03   |   37.2   3.08   |   26.4   2.03   |   19.3   1.61   |    9.1   0.76   |    4.6   0.39   |
+  120 |  142.7   5.57   |   72.4   2.85   |   48.0   1.90   |   37.6   1.45   |   24.0   0.96   |   19.3   0.76   |    8.7   0.36   |    4.6   0.18   |
+
+N=3 -> N=4: worst 48-50 -> 34.5-37.6, mean 5.9-6.3 -> 4.5-4.8 at 12/24 px (about -25 %).
+Cost: atlas memory and bake time for text up to 48 px grow by 4/3 (every phase is a whole copy of the cell).
+Apps (Debug captures vs after T24): Matrix_Player 26 compared, 11 identical, 15 changed (2,822-9,441 pixels each, max channel difference 126); Klend-ario 6/6 changed (2,415-7,717 pixels, max 108). Text only.

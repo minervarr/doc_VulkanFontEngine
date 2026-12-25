@@ -1,0 +1,35 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\DocumentMetadata{lang=en, pdfstandard=ua-2, tagging=on}
+\documentclass[mode=long,lang=en]{apa7x}
+\addbibresource{refs.bib}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\title{vulkan\_font\_engine: A First-Party Font Rendering Engine}
+\author{Nerio}
+\affiliation{minervarr workspace}
+\documenttype{Technical Manual}
+\submissionnote{Engine manual, written and tested by the author's orchestrated agents}
+\duedate{2026-12-24}
+
+\begin{abstract}
+vulkan\_font\_engine renders text from OpenType and TrueType files with the highest fidelity the author could reach, using only first-party code. It reads the font tables itself, builds glyph outlines, shapes text, supports variable fonts, and fills glyphs with exact area coverage, either on the CPU or on the graphics processing unit (GPU) through vk\_compute. This manual describes the architecture and the public interface, explains how to build and test the engine, catalogues every test with its oracle and its last result, records the design decisions and the known limits, and presents the formal proofs of the arithmetic that the engine relies on.
+\end{abstract}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\listoftables
+\listoffigures
+
+\include{chapters/01-introduction}
+\include{chapters/02-architecture}
+\include{chapters/03-api}
+\include{chapters/04-building-and-testing}
+\include{chapters/05-test-catalogue}
+\include{chapters/06-decisions-and-limits}
+\include{chapters/07-formal-verification}
+\include{chapters/08-changelog}
+
+\printreferences
+\end{document}

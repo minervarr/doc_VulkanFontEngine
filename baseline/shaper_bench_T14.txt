@@ -1,0 +1,2 @@
+/home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf: 84 chars, first-party 24.8 us/run, HarfBuzz 3.8 us/run (ratio 6.57x)
+/home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCMSans10-Regular.otf: 84 chars, first-party 18.4 us/run, HarfBuzz 3.2 us/run (ratio 5.82x)

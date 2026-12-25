@@ -1,0 +1,15 @@
+T24 bake cost and hashes (Release, bake_bench, 15 reps, idle machine), us per code point at 12/24/48/120 px, 3 phases (2026-12-24T00:02:15Z)
+== Inter-SemiBold.ttf
+  [--no-union] 12 px 10.8 us | 24 px 15.5 us | 48 px 25.7 us | 120 px 62.9 us | # combined hash 13d894f4a6d1cad3
+  [union] 12 px 20.5 us | 24 px 27.9 us | 48 px 42.5 us | 120 px 88.8 us | # combined hash bf17cf4d147f6780
+== NewCM10-Regular.otf
+  [--no-union] 12 px 28.7 us | 24 px 40.8 us | 48 px 62.0 us | 120 px 120.2 us | # combined hash fc4d3d43472416dc
+  [union] 12 px 47.5 us | 24 px 66.5 us | 48 px 97.1 us | 120 px 176.1 us | # combined hash ebae688ae7e4422d
+== InterVariable.ttf
+  [--no-union] 12 px 11.2 us | 24 px 16.1 us | 48 px 25.7 us | 120 px 61.8 us | # combined hash 2d9c11a4002ea3da
+  [union] 12 px 41.7 us | 24 px 58.3 us | 48 px 84.2 us | 120 px 152.8 us | # combined hash 9b82a43835b2647e
+
+Adaptive flattening candidate (T24, --adaptive; same tolerance 1/2048; recursive halving until each piece's own deviation is within tolerance), measured before the union work, fidelity vs AREA reference (--area), bake_bench us:
+  Inter-SemiBold  uniform: worst 0.918 /255; 12/24/48/120 px 10.7/15.4/25.6/63.0 us   adaptive: worst 0.857 /255; 13.8/19.6/33.0/76.6 us
+  NewCM10         uniform: worst 0.810 /255; 28.3/40.5/61.4/119.7 us                     adaptive: worst 0.795 /255; 39.5/51.6/79.8/151.2 us
+  Decision: NOT adopted. Cost +22..40 %, error change <= 0.06/255 (inside 8-bit rounding noise). The flag stays (RasterTuning::adaptive, off) so the measurement can be repeated.

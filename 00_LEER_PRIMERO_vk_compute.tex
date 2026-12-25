@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fvextra}
+\definecolor{alerta}{HTML}{B00020}
+\newtcolorbox{alarma}{colback=red!6,colframe=alerta,boxrule=2.2pt,arc=2pt,
+  fonttitle=\bfseries\Large,title={\textbf{\textsc{¡¡ ATENCI\'ON !! NO SE PASE DE LARGO}}}}
+\title{LEER PRIMERO: este proyecto \textbf{NO} contiene \texttt{vk\_compute}}
+\author{\texttt{vulkan\_font\_engine}}
+\date{2026-12-23 --- decisi\'on del autor (mensaje 9)}
+\begin{document}\maketitle
+
+\begin{alarma}
+\textbf{\texttt{vulkan\_font\_engine} NO trae \texttt{vk\_compute} (la computaci\'on con Vulkan) dentro.
+No es un subm\'odulo de este repositorio, y \textbf{nunca debe serlo}.}
+
+\medskip
+\textbf{\texttt{vk\_compute} debe existir UNA SOLA VEZ en el proyecto que use este motor}, clonado \emph{aparte},
+como carpeta hermana. Quien integre este motor est\'a OBLIGADO a:
+\begin{enumerate}
+  \item clonar \texttt{vk\_compute} \textbf{fuera} de este repositorio;
+  \item poner una sola copia, y que el programa principal y este motor usen \emph{esa misma};
+  \item no a\~nadir \texttt{vk\_compute} como subm\'odulo \textbf{dentro} de este motor ni de \texttt{vk\_canvas}.
+\end{enumerate}
+\end{alarma}
+
+\section*{Por qu\'e es tan importante}
+Si el motor trajera su propia copia y el programa principal otra, el binario tendr\'ia \textbf{dos} copias:
+\begin{itemize}
+  \item \textbf{Tipos distintos}: un \texttt{vkc::Device} de la copia A no es el de la copia B (comportamiento indefinido o error de compilaci\'on).
+  \item \textbf{S\'imbolos duplicados} y llamadas a la copia equivocada.
+  \item \textbf{Versiones distintas} que nadie nota hasta que algo falla.
+  \item \textbf{Dos contextos de GPU}: memoria duplicada, dos cach\'es de pipelines, competencia por la tarjeta.
+\end{itemize}
+
+\section*{C\'omo se organiza (todo proyecto que use este motor)}
+Cada librer\'ia aparece \textbf{una vez}, como carpeta \emph{hermana}:
+\begin{Verbatim}[fontsize=\small]
+mi_proyecto/
+  CMakeLists.txt            <- el unico que decide el orden
+  framework/
+    vk_compute/             <- UNA sola vez  (clonar aqui, NO dentro del motor)
+    vulkan_font_engine/     <- usa vk_compute, no lo contiene
+    vk_canvas/              <- usa las dos, no las contiene
+  src/                      <- el programa
+\end{Verbatim}
+
+\section*{C\'omo se conecta}
+\begin{enumerate}
+  \item El CMake principal a\~nade \texttt{vk\_compute} \emph{primero}, y despu\'es este motor.
+  \item Este motor \textbf{declara lo que necesita pero no lo trae}: espera que exista el objetivo \texttt{vkc}.
+  \item Para desarrollar este motor \emph{solo}, \texttt{vk\_compute} se busca en \texttt{../vk\_compute}
+        o en la variable de CMake \texttt{VKC\_DIR} (el mismo mecanismo de \texttt{vk\_compute/cmake/vk\_compute\_optional.cmake}).
+  \item El programa crea el dispositivo de GPU \textbf{una vez} y se lo entrega al motor
+        (\texttt{vkc::import\_device}); el motor nunca crea instancias ni dispositivos propios.
+  \item Sin \texttt{vk\_compute}: el motor funciona con el camino por CPU (misma calidad, m\'as lento) y avisa con un mensaje claro.
+\end{enumerate}
+
+\begin{alarma}
+Si ves en tu proyecto \textbf{dos} carpetas \texttt{vk\_compute} (por ejemplo una dentro de este motor y otra al lado),
+\textbf{est\'a mal}: borra la de dentro y deja la hermana. Si el enlace falla con ``s\'imbolos duplicados'' o
+``tipos incompatibles'' de \texttt{vkc::}, casi seguro hay dos copias.
+\end{alarma}
+
+\section*{Estado}
+Hoy este motor todav\'ia \textbf{no} usa \texttt{vk\_compute}. La conexi\'on llega con la fase F3 de la meta de
+refacci\'on (curvas exactas en la GPU). Esta advertencia se escribe \emph{antes} para que nadie a\~nada el
+subm\'odulo por comodidad. Cuando exista el c\'odigo, CMake fallar\'a con un mensaje igual de claro si hay dos copias
+o si falta una.
+\end{document}

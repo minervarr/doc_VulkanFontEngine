@@ -1,0 +1,30 @@
+# text_paths_test 2026-12-23T18:13:28Z Debug, canvas 99d5c9b
+Test project /tmp/claude-1000/s/102574374646/scratchpad/canvasD
+    Start 17: text_paths_test
+1/1 Test #17: text_paths_test ..................   Passed    2.21 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+unit    =   2.21 sec*proc (1 test)
+
+Total Test time (real) =   2.21 sec
+I/Raster: Raster: baked 570 cells (570 total) at 2 sizes — 1 pages (4.0 MB) in 9 ms
+I/Msdf: MsdfFont::generate starting for /home/nerio/code/minervarr/pureFrameworkLibs/vulkan_font_engine/platform/android/app/src/main/assets/fonts/font.otf
+I/Msdf: Font loaded successfully, parsing metrics
+I/Msdf: Metrics: emSize=15.625000
+I/Msdf: Building 198 cells
+I/Msdf: Kerning: 42378 GPOS pairs from /home/nerio/code/minervarr/pureFrameworkLibs/vulkan_font_engine/platform/android/app/src/main/assets/fonts/font.otf
+I/Msdf: Dynamic MTSDF atlas generated: 4096x432
+advance: worst |sharp-exact| 0.0076 px, |mtsdf-exact| 0.0000 px
+width 'AVATAR To' @18: sharp 94.234 mtsdf 94.212 exact 94.212
+width 'Hamburgefonstiv' @18: sharp 120.904 mtsdf 120.924 exact 120.924
+width 'Wa. P.' @18: sharp 47.850 mtsdf 47.844 exact 47.844
+width 'AVATAR To' @32: sharp 167.516 mtsdf 167.488 exact 167.488
+width 'Hamburgefonstiv' @32: sharp 214.971 mtsdf 214.976 exact 214.976
+width 'Wa. P.' @32: sharp 85.056 mtsdf 85.056 exact 85.056
+textTransformed 90deg: [200.000 201.500 266.200 269.800] want [200.000 201.500 266.200 269.800]
+setRotation 90deg: [200.000 201.500 266.200 269.800] want [200.000 201.500 266.200 269.800]
+setRotation 45 + textTransformed 45: [200.000 201.500 266.200 269.800] want [200.000 201.500 266.200 269.800]
+text_paths_test: ok
+exit=0

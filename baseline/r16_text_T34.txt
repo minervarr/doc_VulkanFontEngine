@@ -1,0 +1,18 @@
+T34 (2026-12-24T04:58:34Z): text_r16_probe (the real text shader through the real sampler and sRGB blend, 8-bit atlas vs 16-bit atlas, 320x160 frame) on the RTX 3050 and the Intel UHD.
+Canvas commit 85aee30: the probe falls back to an unmapped X11 window (never shown) when the Vulkan driver has no VK_EXT_headless_surface, as the NVIDIA proprietary driver does.
+
+VK_LOADER_DRIVERS_SELECT=*nvidia*
+text_r16_probe: no VK_EXT_headless_surface here, using an unmapped X11 window
+I/vk_canvas: Swapchain: target=SdrSrgb encode=Srgb fmt=37 colorspace=0 hdr=0
+I/vk_canvas: Text composite: sRGB view fmt=43 (linear blend)
+8-bit vs 16-bit atlas on the GPU: 102400 pixels, differing 316, worst channel difference 3, mean 0.0034, differences above 12: 0, ink pixels 1069 (same classification 51200)
+text_r16_probe: ok
+
+VK_LOADER_DRIVERS_SELECT=*intel*
+I/vk_canvas: Swapchain: target=SdrSrgb encode=Srgb fmt=37 colorspace=0 hdr=0
+I/vk_canvas: Text composite: sRGB view fmt=43 (linear blend)
+8-bit vs 16-bit atlas on the GPU: 102400 pixels, differing 476, worst channel difference 2, mean 0.0048, differences above 12: 0, ink pixels 1069 (same classification 51199)
+text_r16_probe: ok
+
+Canvas ctest: 100% of 52 passed, 22 of them skipped for lack of the optional font arguments (30 ran), same as before this change.
+Limits: one 320x160 frame of two glyphs (A, g) at 64 px; two GPUs; the X11 surface is a swapchain on an unmapped window, so it exercises the same shader and blend but not a compositor.

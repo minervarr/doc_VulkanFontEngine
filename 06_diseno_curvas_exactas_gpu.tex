@@ -1,0 +1,132 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\title{Dise\~no de F3: curvas exactas en la GPU}
+\author{\texttt{vulkan\_font\_engine} --- tarea T10 (para que el autor lo lea antes de programar T11 a T13)}
+\date{2026-12-23}
+\begin{document}\maketitle
+
+\section*{En una frase}
+Subir los contornos de cada glifo \emph{una sola vez} y que la GPU calcule la cobertura exacta de cada p\'ixel
+para cualquier matriz (zoom, rotaci\'on), con \texttt{vk\_compute}, dando \textbf{los mismos p\'ixeles} que el camino
+Sharp cuando la matriz es solo escala y traslaci\'on, y con un error medido y declarado en el resto.
+
+\section{Punto de partida (medido, no supuesto)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Sharp} (\texttt{RasterFace} + \texttt{area\_raster.hh}): contorno propio a 26.6 (id\'entico a FreeType, T9),
+        aplanado con tolerancia $1/128$\,px y cobertura por \emph{\'area con signo} en enteros de punto fijo (16 bits de fracci\'on).
+        Contra FreeType: error m\'aximo 52/255, media 1{,}034/255 en 5166 glifos (\texttt{docs/baseline/pruebas\_motor.txt}).
+        Ese error es de FreeType (cuyas curvas se parten en cuartos de p\'ixel), no nuestro: el aplanado propio es m\'as fino.
+  \item \textbf{GlyphBaker} ya hace en la GPU la parte cara (la conversi\'on a p\'ixeles) con Vulkan propio:
+        un hilo por arista, sumas enteras at\'omicas, y por eso \emph{determinista bit a bit}. La CPU aplana; la GPU rellena.
+  \item \textbf{Exact} (\texttt{OutlineCache}): curvas en em, transformadas en CPU, rellenadas por el rasterizador de
+        \texttt{vk\_canvas}. Decisi\'on vigente del autor (2026-12-19): solo exportaci\'on, nunca modo en vivo.
+\end{itemize}
+
+\section{Qu\'e se quiere}
+\begin{enumerate}[leftmargin=*]
+  \item Rotar o escalar texto cambiando \emph{solo una matriz}, sin volver a cocer un atlas por tama\~no.
+  \item Fidelidad primero: la definici\'on de ``exacto'' es la cobertura por \'area del contorno verdadero, no una aproximaci\'on visual.
+  \item R\'apido por cach\'e y GPU, nunca bajando calidad (regla permanente).
+  \item Un solo \texttt{vk\_compute} (hermano, no dentro del motor), con respaldo en CPU de la misma calidad.
+\end{enumerate}
+\textbf{No se hace en F3:} hinting, subp\'ixel LCD, ni fuentes variables (eso es T15).
+
+\section{Dos algoritmos, y por qu\'e se prueba uno primero}
+\subsection*{A. Aplanar en la GPU y acumular \'area (el que se prototipa)}
+Tres pasadas de c\'omputo por lote de glifos:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Aplanar}: un hilo por curva (recta, cuadr\'atica o c\'ubica en em); aplica la matriz y parte la curva en
+        $n$ tramos con $n = \lceil\sqrt{d/\varepsilon}\,\rceil$, $d$ la segunda diferencia, $\varepsilon=1/128$\,px
+        (la misma f\'ormula que hoy usa la CPU).
+  \item \textbf{Acumular}: un hilo por arista; suma el \'area exacta en enteros at\'omicos (el algoritmo de
+        \texttt{glyph\_area.slang}, ya verificado).
+  \item \textbf{Resolver}: suma corrida por fila $\to$ cobertura de 8 bits.
+\end{enumerate}
+\emph{A favor:} reutiliza un algoritmo ya medido contra FreeType; el resultado es determinista; con matriz de solo
+escala y traslaci\'on debe dar \textbf{bytes id\'enticos} a Sharp, que es una prueba limpia y barata.
+\emph{En contra:} necesita memoria de trabajo proporcional al \'area de las celdas, y rellena celdas, no pantalla.
+
+\subsection*{B. Cobertura anal\'itica por p\'ixel en el fragment shader (alternativa, solo si A no llega)}
+Cada p\'ixel recorre las curvas de su banda y estima la cobertura con la ra\'iz de la cuadr\'atica.
+\emph{A favor:} sin memoria de trabajo, dibuja directo a cualquier transformaci\'on.
+\emph{En contra:} la cobertura 2D no es el \'area exacta (se promedia por ejes), no es determinista respecto a Sharp y
+es m\'as dif\'icil de justificar contra la regla de calidad. \textbf{Solo se adopta si A incumple el presupuesto de ms y B
+queda por debajo de un error medido y declarado.}
+
+\section{Cach\'e: cu\'ando se recalcula}
+Cobertura en cach\'e por (glifo, matriz cuantizada), como hoy el atlas por (glifo, tama\~no, fase).
+Matriz quieta $\Rightarrow$ cero trabajo por fotograma. Matriz en animaci\'on $\Rightarrow$ se recalcula dentro de un
+presupuesto en ms fijado en T11; si no cabe, \textbf{se avisa y se degrada de forma visible} (nunca en silencio) al glifo
+Sharp m\'as cercano escalado.
+
+\section{Conexi\'on con \texttt{vk\_compute} (T12)}
+\begin{itemize}[leftmargin=*]
+  \item El programa crea el dispositivo \emph{una vez} y se lo da al motor con \texttt{vkc::import\_device}
+        (\texttt{ExternalDevice}: instancia, f\'isico, dispositivo, familia y \'indice de cola propios de \texttt{vk\_compute}).
+        El motor nunca crea instancias ni dispositivos.
+  \item CMake: el programa principal a\~nade \texttt{vk\_compute} primero. El motor \textbf{falla con mensaje claro si ve dos
+        copias} (dos rutas reales distintas para el objetivo \texttt{vkc}). Si no hay ninguna, avisa y usa el camino CPU
+        (misma calidad, m\'as lento); \texttt{VFE\_REQUIRE\_GPU=ON} convierte ese aviso en error.
+  \item Kernels en Slang compilados a SPIR-V (lo que ya hace \texttt{VfeShaders.cmake}); la fusi\'on de pasadas y la
+        sincronizaci\'on con sem\'aforo de l\'inea de tiempo son de \texttt{vk\_compute}.
+\end{itemize}
+
+\section{Riesgo principal, encontrado leyendo \texttt{vk\_compute}}
+Los \texttt{Buffer} e \texttt{Image} de \texttt{vk\_compute} \textbf{no exponen el \texttt{VkBuffer} ni la \texttt{VkImage}}: solo
+\texttt{device\_address()} (direcci\'on de 64 bits, requiere \texttt{buffer\_device\_address} activado por el programa).
+Eso significa que el shader gr\'afico de texto del canvas no puede muestrear lo que calcula \texttt{vk\_compute} como textura.
+Tres salidas, en este orden de preferencia (se mide y se decide en T12, sin cambiar la calidad):
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Leer por direcci\'on (BDA)} desde \texttt{text\_frag}: sin tocar \texttt{vk\_compute}. Exige que el canvas
+        active la caracter\'istica al crear el dispositivo.
+  \item \textbf{A\~nadir un acceso crudo a \texttt{vk\_compute}} (p.\,ej. \texttt{Buffer::native\_handle()}): es del autor, local,
+        y su CLAUDE.md permite mejorarlo; se hace solo si (1) no sirve, y se documenta all\'i.
+  \item \textbf{Releer a CPU}: descartado como camino normal; solo como respaldo, porque ya se midi\'o que mover los
+        p\'ixeles cuesta m\'as que producirlos.
+\end{enumerate}
+
+\section{C\'omo se mide (T11) y qu\'e cuenta como \'exito}
+\begin{tabular}{@{}p{4.6cm}p{10.4cm}@{}}
+\toprule
+\textbf{Medida} & \textbf{Criterio} \\ \midrule
+Igualdad con Sharp (solo escala y traslaci\'on) & Comparaci\'on byte a byte del mismo glifo, tama\~no y fase. Objetivo: 0 bytes distintos. Si el aplanado en GPU difiere en el \'ultimo bit de un coma flotante, se mide y se declara el m\'aximo (objetivo $\le 1/255$). \\
+Exactitud absoluta (con rotaci\'on) & Referencia en CPU en doble precisi\'on con curvas sin aplanar (subdivisi\'on a $1/4096$\,px). Se informa error m\'aximo y medio por glifo y por \'angulo. \\
+Tiempo por fotograma & ms de GPU con \texttt{vkc\_bench}/marcas de tiempo, en las dos GPU de esta m\'aquina (Intel UHD, sin fp64; RTX 3050), para 100, 1000 y 5000 glifos a 12, 24 y 120\,px. \\
+Memoria de trabajo & Bytes por lote; tope fijo como el de \texttt{GlyphBaker}. \\
+Respaldo CPU & Mismos bytes que la GPU (la acumulaci\'on es entera); tiempo medido para saber cu\'anto se pierde. \\
+\bottomrule
+\end{tabular}
+
+\medskip\noindent Intel UHD no tiene fp64: todo el algoritmo A es de 32 bits (coma flotante simple para aplanar, enteros para sumar),
+as\'i que corre igual en las dos tarjetas.
+
+\section{Tareas que salen de este documento}
+\begin{description}[leftmargin=*]
+  \item[T11] Prototipo del algoritmo A (y B solo si A no llega) con las medidas de arriba; se elige con n\'umeros.
+  \item[T12] Conexi\'on \'unica con \texttt{vk\_compute}, CMake con los dos fallos claros, respaldo CPU, y resolver el riesgo de la entrega de la cobertura al canvas.
+  \item[T13] Acelerar Sharp (bake paralelo y en GPU) con p\'ixeles id\'enticos, comparaci\'on byte a byte contra la l\'inea base.
+\end{description}
+
+\section{Decisiones que tom\'e por defecto (reversibles)}
+\begin{enumerate}[leftmargin=*]
+  \item Se prototipa A primero, porque reutiliza lo ya verificado y permite la prueba de bytes id\'enticos.
+  \item $\varepsilon = 1/128$\,px, igual que Sharp, para que ambos caminos coincidan.
+  \item Acumulaci\'on en enteros de 32 bits, sin atomics de coma flotante (determinismo y sin extensiones).
+  \item Si no hay \texttt{vk\_compute}: aviso y CPU, no error (salvo \texttt{VFE\_REQUIRE\_GPU}).
+\end{enumerate}
+
+\section{Lo que sigue abierto y es tuyo}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{¿El texto de \texttt{Manito} rota o solo hace zoom?} Si solo hace zoom, A basta y B no hace falta nunca.
+  \item \textbf{¿Se levanta la restricci\'on de ``Exact es solo exportaci\'on, nunca en vivo'' (2026-12-19)?}
+        Este dise\~no la deja intacta por defecto: el camino nuevo es una opci\'on y Sharp sigue siendo el modo en vivo.
+        Si quieres texto en vivo con rotaci\'on, es una decisi\'on tuya y cambia solo qu\'e camino elige el canvas.
+\end{itemize}
+Ninguna de las dos bloquea T11: el prototipo y sus medidas sirven en ambos casos.
+\end{document}

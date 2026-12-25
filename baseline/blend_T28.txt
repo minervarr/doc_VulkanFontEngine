@@ -1,0 +1,14 @@
+T28: 16-bit coverage (2026-12-24T00:41:47Z). Worst and mean FINAL sRGB level error of a linear-light blend using the engine's coverage, against the same blend with the exact reference coverage (fidelity --blend-real, sizes 12 and 24, ASCII, 4 phases).
+== imgDito/assets/fonts/Inter-SemiBold.ttf
+# linear-light blend, final sRGB level error against the exact coverage (101716 pixels): max / mean
+#   black on white   8-bit coverage: max 6.624 mean 0.1427 | 16-bit coverage: max 0.881 mean 0.02397
+#   white on black   8-bit coverage: max 6.527 mean 0.1465 | 16-bit coverage: max 0.896 mean 0.02852
+#   gray 40 on 220   8-bit coverage: max 1.454 mean 0.0850 | 16-bit coverage: max 0.314 mean 0.01580
+== Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf
+# linear-light blend, final sRGB level error against the exact coverage (93856 pixels): max / mean
+#   black on white   8-bit coverage: max 6.589 mean 0.1086 | 16-bit coverage: max 0.844 mean 0.02058
+#   white on black   8-bit coverage: max 6.589 mean 0.1717 | 16-bit coverage: max 0.822 mean 0.04324
+#   gray 40 on 220   8-bit coverage: max 1.446 mean 0.0741 | 16-bit coverage: max 0.316 mean 0.01528
+
+raster_font_test [0]:
+[0] 16-bit coverage: atlas 4194304 -> 8388608 bytes; worst difference to the 8-bit atlas 0/255; 15235 of 4194304 texels carry more than 8 bits of information

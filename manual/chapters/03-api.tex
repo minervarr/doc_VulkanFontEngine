@@ -1,0 +1,358 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Public Interface}
+
+This chapter describes the classes that a host program uses, one section for each. Each section gives the purpose of the class, the signatures of its key methods as they appear in the header, the preconditions, the thread-safety rules, the way errors are reported, and one short usage example. The signatures are copied from the headers in \texttt{core/}; where a line is too long for the page it is wrapped, which does not change its meaning.
+
+\section{Conventions}
+
+Most types live in the namespace \texttt{vfe}. Four do not: \texttt{TextFont}, \texttt{RasterFont}, \texttt{GlyphBaker} and \texttt{Font} are in the global namespace. The core code throws no exceptions and uses none. A failure is reported by the return value (\texttt{false}, \texttt{nullptr}, 0 or the constant \texttt{kNoFace}), and several methods also take an optional \texttt{std::string* why} that receives a reason. Failures that matter are also written through the logging shim in \texttt{log.hh}. Memory exhaustion is the one case that is not handled this way, because the standard containers report it by their own means.
+
+Sizes are in pixels unless a name ends in \texttt{Em}, which means a fraction of the em square. Outline coordinates have the origin at the pen and, unless a type says otherwise, a y axis that points up; cell-local pixel coordinates (\texttt{AreaEdge}) point down. Thread safety is stated for each class in the same words: a class is \emph{not thread-safe} when two threads must not call it at the same time without outside locking, and \emph{read-only safe} when calls that do not change it may overlap.
+
+\section{RasterFace}
+
+\texttt{vfe::RasterFace} (\texttt{glyph\_raster.hh}) is one open font face that can produce the flattened, scaled outline of a glyph at a pixel size and a horizontal phase. It is the first-party replacement for the FreeType face that the Sharp path used to hold, and it also feeds the exact path with unscaled curves. It is movable and not copyable.
+
+\begin{verbatim}
+bool openFromMemory(const uint8_t* data, size_t size);
+bool openSharedWith(const RasterFace& other);
+bool hasCodepoint(uint32_t cp) const;
+bool outline(uint32_t cp, int sizePx, OutlineGlyph& out,
+             uint32_t phase = 0) const;
+bool outlinePhases(uint32_t cp, int sizePx, OutlineGlyph* out,
+                   uint32_t nPhases) const;
+bool designMetrics(float& ascenderEm, float& descenderEm,
+                   float& lineHeightEm) const;
+bool verticalMetrics(int sizePx, float& ascender, float& descender,
+                     float& lineHeight) const;
+bool exactCurves(uint32_t cp, std::vector<exact::Seg>& out,
+                 bool* overlaps = nullptr) const;
+\end{verbatim}
+
+Table~\ref{tab:rasterface} summarizes the methods. The result type \texttt{OutlineGlyph} holds the cell size (\texttt{w}, \texttt{h}), the bearings, the advance in pixels, and the list of \texttt{AreaEdge} lines in cell-local pixels; \texttt{areaRasterize} (\texttt{area\_raster.hh}) turns it into coverage.
+
+\begin{apatable}{Methods of RasterFace}{tab:rasterface}
+\begin{tabular}{@{}lL{2.4in}L{2.3in}@{}}
+\toprule
+\stubhead{Method} & Purpose & Failure \\
+\midrule
+\texttt{openFromMemory} & Copies the bytes and parses the face. & \texttt{false} for null data, size 0, an unparsable container or a font without a \texttt{cmap} table. The face is left closed. \\
+\texttt{openSharedWith} & Opens a second face over the same immutable bytes, with its own parsed state. & \texttt{false} when the other face holds no bytes. \\
+\texttt{hasCodepoint} & True when the code point maps to a glyph other than 0. & \texttt{false} on a closed face. \\
+\texttt{outline} & Scaled outline of one code point, shifted by \texttt{phase}/8 of a pixel. & \texttt{false} for a closed face, a size outside 1 to 4096, a phase of 8 or more, an unmapped code point or a malformed glyph. \\
+\texttt{outlinePhases} & The same glyph for phases 0 to \texttt{nPhases}$-$1 with one outline load. & As \texttt{outline}; also \texttt{false} for 0 phases, a null array or more than 8 phases. \\
+\texttt{designMetrics} & Ascender, descender (negative) and line height as fractions of the em. & \texttt{false} on a closed face. \\
+\texttt{verticalMetrics} & The same, rounded to whole pixels at a size (ascender up, descender down, height to nearest). & \texttt{false} on a closed face or a size below 1. \\
+\texttt{exactCurves} & Unscaled curves for the exact path, in 1/128 of a font unit, and whether contours overlap. & \texttt{false} for an unmapped code point, an empty outline (a space) or a malformed glyph. \\
+\bottomrule
+\end{tabular}
+\tablenote{The phase offset is exact because the outline grid is 1/1024 px. A blank glyph succeeds from \texttt{outline} with \texttt{w} and \texttt{h} equal to 0 and a real advance.}
+\end{apatable}
+
+\emph{Preconditions.} The face must be open. The output of \texttt{outlinePhases} must point to at least \texttt{nPhases} elements. \emph{Thread safety.} The const methods write nothing, so concurrent calls on one open face are read-only safe. \texttt{openFromMemory}, \texttt{openSharedWith}, \texttt{setVariation} and the move operations are not thread-safe against any other call. The engine itself gives each bake worker its own face made with \texttt{openSharedWith}. \emph{Errors.} A failed open writes a log message; every other failure is the return value alone.
+
+\begin{verbatim}
+vfe::FileByteReader reader;
+std::vector<uint8_t> bytes;
+if (!reader.read("fonts/Font.otf", bytes)) return;
+vfe::RasterFace face;
+if (!face.openFromMemory(bytes.data(), bytes.size())) return;
+vfe::OutlineGlyph g;
+std::vector<uint8_t> cov;
+if (face.outline('g', 24, g, 3))        // phase 3 of 8
+  vfe::areaRasterize(g.edges, g.w, g.h, cov);   // w * h bytes
+\end{verbatim}
+
+\section{Variable Fonts}
+
+Variable fonts are supported for TrueType outlines through \texttt{sfnt::VarFont} (\texttt{variation.hh}), which reads \texttt{fvar}, \texttt{avar} version 1, \texttt{gvar} and \texttt{HVAR}. A host normally does not use that class directly. It calls the method of \texttt{RasterFace}:
+
+\begin{verbatim}
+struct AxisSetting { uint32_t tag; float value; };
+bool setVariation(const AxisSetting* settings, size_t n,
+                  float opticalSizePx, std::string* why = nullptr);
+bool isVariable() const;
+const std::vector<sfnt::Axis>& variationAxes() const;
+\end{verbatim}
+
+A setting names an axis by its tag, with the value in design units, for example weight 700. Axes that are not named keep their default, and a value outside the axis range is clamped to it. When the font has an \texttt{opsz} axis that the caller did not set and \texttt{opticalSizePx} is above 0, the axis takes that value. One face holds one instance: a later call replaces the earlier one, and a face with a different position needs its own \texttt{RasterFace}. The method returns \texttt{false}, with the reason in \texttt{why}, when the face is closed, when the font has no \texttt{fvar} table, when it uses a feature that is declared unsupported (CFF2 outlines, \texttt{avar} version 2), or when the variation tables are malformed. A failed call leaves the previous instance in place. A face made with \texttt{openSharedWith} does not inherit the instance of its source, and \texttt{OutlineCache} and \texttt{RasterFont} have no variation interface.
+
+\begin{verbatim}
+vfe::RasterFace::AxisSetting wght{
+    vfe::sfnt::tag('w','g','h','t'), 700.0f};
+std::string why;
+if (!face.setVariation(&wght, 1, 24.0f, &why))
+  fprintf(stderr, "variation: %s\n", why.c_str());
+\end{verbatim}
+
+\section{RasterFont}
+
+\texttt{RasterFont} (\texttt{raster\_font.hh}) is the Sharp text path. It implements the seam \texttt{TextFont} (\texttt{text\_font.hh}) with a cache of coverage cells keyed by style, integer pixel size, horizontal phase and code point, packed into atlas pages of 4096 by 1024 texels. It supports four styles (\texttt{FontStyle::Roman}, \texttt{Bold}, \texttt{Math}, \texttt{Italic}), per-style fallback chains for scripts the face lacks, and override faces that claim private-use code points ahead of everything else.
+
+\begin{verbatim}
+bool open(vfe::AssetReader& reader, const char* fontPath);
+bool addStyle(vfe::AssetReader& reader, const char* fontPath,
+              FontStyle style);
+bool addFallback(vfe::AssetReader& reader, const char* fontPath,
+                 FontStyle style = FontStyle::Roman);
+bool addOverride(vfe::AssetReader& reader, const char* fontPath);
+bool openSharedWith(const RasterFont& src);
+[[nodiscard]] int ensureGlyphs(const std::vector<uint32_t>& cps,
+                               const std::vector<int>& sizesPx);
+[[nodiscard]] int bakeMisses();
+float layout(uint32_t cp, float penX, float baselineY, float sizePx,
+             GlyphQuad& q, uint32_t prevCp = 0) const override;
+float textWidth(std::string_view s, float sizePx) const override;
+bool setCoverage16(bool on);
+void useGpuBake(bool on);
+void reset();
+\end{verbatim}
+
+\begin{apatable}{Methods of RasterFont}{tab:rasterfont}
+\begin{tabular}{@{}lL{2.7in}L{1.9in}@{}}
+\toprule
+\stubhead{Method} & Purpose & Result \\
+\midrule
+\texttt{open} & Opens the default (Roman) face; must be called first. It supplies the vertical metrics. & \texttt{false} if the file cannot be read or parsed. \\
+\texttt{addStyle} & Registers the face of another style. & \texttt{false} as for \texttt{open}. \\
+\texttt{addFallback} & Appends a script-coverage face to a style's chain. & \texttt{false} as for \texttt{open}. \\
+\texttt{addOverride} & Registers a face that is asked before every other. & \texttt{false} as for \texttt{open}. \\
+\texttt{openSharedWith} & Copies another font's registrations over the same bytes (for a second window). The atlas is not shared. & \texttt{false} if the source has no open Roman face. \\
+\texttt{ensureGlyphs} & Bakes the given code points at the given sizes, plus every size asked before. Skips cells that exist. & Number of cells added; 0 when there is no Roman face or no size. \\
+\texttt{bakeMisses} & Bakes the cells that \texttt{layout} found missing. & Number added. \\
+\texttt{layout} & Quad and advance for one glyph at the pen, with kerning applied first. & New pen x. When the cell is missing, the pen is returned unchanged and \texttt{q.draw} is false. \\
+\texttt{textWidth} & Width of a UTF-8 string, kerning included. & Pixels. \\
+\texttt{setCoverage16} & Selects 16-bit coverage (2 bytes per texel). & \texttt{false} (and no change) once anything is baked or in GPU-bake mode. \\
+\texttt{useGpuBake} & Plans and packs only; \texttt{GlyphBaker} writes the pixels. & None. \\
+\texttt{reset} & Discards the atlas and every cell, keeps the faces. & None. \\
+\bottomrule
+\end{tabular}
+\tablenote{Cells for sizes up to 48 px exist in 8 phases; larger sizes have one phase and the pen is rounded to a whole pixel. The size is rounded to an integer and clamped to 1 to 512.}
+\end{apatable}
+
+Table~\ref{tab:rasterfont} lists the methods and what each returns on failure.
+
+\emph{Preconditions.} \texttt{open} before anything else. \texttt{setCoverage16} before the first bake. \emph{Behavior worth knowing.} \texttt{layout} is const and never bakes: a missing cell is recorded as a miss and drawn one frame later, after \texttt{bakeMisses} (or \texttt{bakePending}, which the renderer calls when \texttt{hasPendingBakes()} is true). A code point that no registered face serves is remembered as unservable so that it is not retried every frame, and \texttt{reset} clears that memory. Whitespace gets a cell with an advance and no quad. \emph{Thread safety.} Not thread-safe. \texttt{layout} is const but records misses in a member that has no lock, so layout and baking must never overlap and layout from several threads is not allowed. Inside \texttt{ensureGlyphs} the engine starts up to 16 worker threads of its own and commits the results serially in job order, so the atlas layout depends only on the input. \emph{Errors.} Setup failures return \texttt{false} and log; baking never throws and never draws a partial cell.
+
+\begin{verbatim}
+vfe::FileByteReader reader;
+RasterFont font;
+if (!font.open(reader, "fonts/Font.otf")) return;
+std::vector<uint32_t> cps = {'H','e','l','o'};
+(void)font.ensureGlyphs(cps, {16, 24});
+// upload font.atlas(): font.atlasPages() pages of
+// font.atlasW() x font.atlasH() texels
+float pen = 10.0f;  uint32_t prev = 0;  GlyphQuad q;
+for (uint32_t cp : cps) {
+  pen = font.layout(cp, pen, 40.0f, 24.0f, q, prev);
+  prev = cp;
+  if (q.draw) { /* emit q.x0..q.y1 with q.u0..q.v1, q.page */ }
+}
+if (font.hasPendingBakes()) font.bakePending();
+\end{verbatim}
+
+\section{OutlineCache}
+
+\texttt{vfe::OutlineCache} (\texttt{outline\_cache.hh}) is the base of the Exact path. It decomposes each glyph once into lines, quadratic and cubic segments in em units (y up, unhinted) with the advance and the control box, and it applies any two-dimensional affine matrix to the cached contours on demand. It also gives GPOS pair kerning in em through the same table that \texttt{RasterFont} uses.
+
+\begin{verbatim}
+FaceId addFace(const uint8_t* data, size_t size);
+uint32_t glyphIndex(FaceId face, uint32_t codepoint) const;
+const GlyphContours* get(FaceId face, uint32_t glyphId) const;
+float advance(FaceId face, uint32_t glyphId) const;
+float kernEm(FaceId face, uint32_t prevCp, uint32_t cp) const;
+bool transform(FaceId face, uint32_t glyphId, const Affine2& m,
+               float penX, float penY,
+               std::vector<CurveSeg>& out) const;
+static bool bounds(const std::vector<CurveSeg>& curves,
+                   float& x0, float& y0, float& x1, float& y1);
+Stats stats() const;
+\end{verbatim}
+
+\begin{apatable}{Methods of OutlineCache}{tab:outlinecache}
+\begin{tabular}{@{}lL{2.7in}L{1.9in}@{}}
+\toprule
+\stubhead{Method} & Purpose & Failure value \\
+\midrule
+\texttt{addFace} & Copies the font bytes and parses them; returns an id. & \texttt{kNoFace} for null data, size 0 or an unparsable font. \\
+\texttt{glyphIndex} & Glyph id for a code point. & 0 (the missing glyph), also for an unknown face. \\
+\texttt{get} & The cached contours, loaded on first use. A blank glyph gives an entry with no contours and a real advance. & \texttt{nullptr} for an unknown face or a glyph that cannot be loaded. \\
+\texttt{advance} & Horizontal advance in em. & 0. \\
+\texttt{kernEm} & Pair kerning between two code points, negative to tighten; the table is parsed at the first call per face. & 0 when the pair is absent, the first code point is 0 or the face is unknown. \\
+\texttt{transform} & Appends the glyph's closed segments, transformed and moved to the pen, to \texttt{out}. & \texttt{false}; \texttt{out} is not cleared. \\
+\texttt{bounds} & Control-point box of a segment list. & \texttt{false} for an empty list. \\
+\bottomrule
+\end{tabular}
+\tablenote{\texttt{Affine2} maps em space to the output with x' = a x + c y + tx and y' = b x + d y + ty. \texttt{Affine2::textMatrix(size, radians)} gives size px per em with the y flip for a surface whose y points down.}
+\end{apatable}
+
+Table~\ref{tab:outlinecache} lists the methods and the value each returns on failure.
+
+\emph{Preconditions.} None beyond a valid \texttt{FaceId}; a face cannot be removed once added. \emph{Thread safety.} All methods are safe to call concurrently, because one mutex guards the cache. The pointer returned by \texttt{get} stays valid until the cache is destroyed, since entries are never moved or evicted, and the data behind it never changes. \emph{Errors.} A glyph that fails to load is not stored, so the next request tries again and counts as another miss in \texttt{stats()}. The cache has no variation interface: it loads the default instance.
+
+\begin{verbatim}
+vfe::OutlineCache cache;
+vfe::FaceId f = cache.addFace(bytes.data(), bytes.size());
+if (f == vfe::kNoFace) return;
+uint32_t gid = cache.glyphIndex(f, 'g');
+std::vector<vfe::CurveSeg> curves;
+vfe::Affine2 m = vfe::Affine2::textMatrix(48.0f, 0.0f);
+if (cache.transform(f, gid, m, 100.0f, 200.0f, curves)) {
+  float x0, y0, x1, y1;
+  vfe::OutlineCache::bounds(curves, x0, y0, x1, y1);
+}
+float nextPen = 100.0f + 48.0f * (cache.advance(f, gid) +
+                                  cache.kernEm(f, 'g', 'o'));
+\end{verbatim}
+
+\section{exact::Rasterizer}
+
+\texttt{vfe::exact::Rasterizer} (\texttt{exact\_gpu.hh}, target \texttt{font\_exact}) computes exact coverage for cells under any affine matrix. A \texttt{Cell} holds a pointer to the glyph's curves (\texttt{std::vector<exact::Seg>}, normally from \texttt{RasterFace::exactCurves}), a matrix \texttt{Xf} that maps those units to cell-local pixels with y down, the cell size, an optional id from \texttt{registerGlyphs}, and the \texttt{overlaps} flag. The matrix must therefore include the factor of 1/128 that belongs to the units of \texttt{exactCurves}, the pixel size divided by the units per em, and the y flip.
+
+\begin{verbatim}
+bool initGpu(vkc::Device* device, AssetReader& assets,
+             std::string* why = nullptr);
+Backend backend() const;              // Backend::Cpu or Backend::Gpu
+bool deviceOutputAvailable() const;
+std::vector<uint32_t> registerGlyphs(
+    const std::vector<const std::vector<Seg>*>& glyphs,
+    std::string* why = nullptr);
+bool rasterize(const std::vector<Cell>& cells,
+               std::vector<std::vector<uint8_t>>& coverage,
+               std::string* why = nullptr);
+bool rasterizeDevice(const std::vector<Cell>& cells,
+                     DeviceCoverage& out,
+                     std::string* why = nullptr);
+\end{verbatim}
+
+\begin{apatable}{Methods of exact::Rasterizer}{tab:rasterizer}
+\begin{tabular}{@{}lL{2.6in}L{1.7in}@{}}
+\toprule
+\stubhead{Method} & Purpose & Failure \\
+\midrule
+\texttt{initGpu} & Attaches the caller's single \texttt{vkc::Device} and loads the kernels \texttt{shaders/exact\_flatten\_vkc.spv}, \texttt{exact\_area\_vkc.spv} and \texttt{exact\_resolve\_vkc.spv} through \texttt{assets}. & \texttt{false} with a reason; the object stays on the CPU. Always \texttt{false} in a build without vk\_compute. \\
+\texttt{backend} & Reports which backend is active. & Not applicable. \\
+\texttt{deviceOutputAvailable} & True on the GPU backend when the device has buffer device addresses. & \texttt{false} otherwise. \\
+\texttt{registerGlyphs} & Uploads each glyph's curves once and returns one id per input. Put the id in \texttt{Cell::glyph}. Capacity: \texttt{kPersistSegs} curves in total. & \texttt{kNoGlyph} for an entry that is null, empty or does not fit, and for every entry on the CPU backend. \\
+\texttt{rasterize} & One byte array per cell, \texttt{w} $\times$ \texttt{h} bytes, rows tightly packed. Splits the work into batches. & \texttt{false} for a cell with no size or no curves, a cell too big for one batch, or a GPU error. \\
+\texttt{rasterizeDevice} & GPU only: leaves the coverage in device memory and returns its address and a descriptor for each cell. & \texttt{false} on the CPU backend, without buffer device addresses, or when the cells need more than one batch. \\
+\bottomrule
+\end{tabular}
+\tablenote{In \texttt{rasterizeDevice} each row has a stride of the width rounded up to a multiple of 4 bytes. The result stays valid until the next call on the same object.}
+\end{apatable}
+
+Table~\ref{tab:rasterizer} lists the methods and their failure cases.
+
+\emph{Behavior worth knowing.} Without a device every call works on the CPU model, which gives the same bytes as Sharp for the same geometry; the GPU result is within 1/255 of it. A batch whose edge list overflows is redone on the CPU, and cells flagged \texttt{overlaps} are redone on the CPU because the GPU accumulates signed area and cannot unite contours; \texttt{stats()} counts both. \emph{Thread safety.} Not thread-safe: use one \texttt{Rasterizer} for each thread or serialize the calls. \emph{Errors.} Every failure returns \texttt{false} and, when \texttt{why} is given, says why; nothing falls back to a worse result without the \texttt{backend()} and the statistics showing it.
+
+\begin{verbatim}
+std::vector<vfe::exact::Seg> segs;  bool ov = false;
+face.exactCurves('g', segs, &ov);
+float s = 24.0f / (128.0f * face.unitsPerEm());
+vfe::exact::Cell c;
+c.segs = &segs;
+c.xf = {s, 0, 0, -s, 4.0f, 20.0f};   // a b c d tx ty, y down
+c.w = 32;  c.h = 32;  c.overlaps = ov;
+vfe::exact::Rasterizer r;
+std::string why;
+r.initGpu(dev, reader, &why);         // optional; CPU if it fails
+std::vector<std::vector<uint8_t>> cov;
+if (!r.rasterize({c}, cov, &why)) fprintf(stderr, "%s\n", why.c_str());
+\end{verbatim}
+
+\section{Shaper}
+
+\texttt{vfe::shape::Shaper} (\texttt{shaper.hh}) is the first-party OpenType layout engine. It maps code points to glyphs with GSUB substitutions (types 1 to 7) and GPOS positioning (types 1, 2, 4, 6, 7, 8 and 9), lookup flags and GDEF, for left-to-right horizontal text. It does not normalize Unicode, does no complex-script reordering or joining, and does not implement GSUB type 8 or GPOS types 3 and 5. A lookup of an unimplemented type is skipped and listed in \texttt{Result::skippedLookupTypes}. It is not yet connected to \texttt{RasterFont}. Specifications of the tables are given by \textcite{microsoftopentype}.
+
+\begin{verbatim}
+bool init(const sfnt::Font& font);
+bool shape(const uint32_t* codepoints, size_t n, const Options& opt,
+           Result& out) const;
+std::vector<Feature> defaultFeatures();
+\end{verbatim}
+
+\texttt{Options} holds the script tag (default \texttt{latn}), the language tag (0 for the default system) and the list of features; a feature is on when its value is not 0. The list is empty by default, which turns every feature off, so a caller normally assigns \texttt{defaultFeatures()}. Each output \texttt{Glyph} has the glyph id, the index of its first input code point (\texttt{cluster}), and advances and offsets in font units.
+
+\emph{Preconditions.} The \texttt{sfnt::Font} and its bytes must outlive the shaper, which keeps views into them. \emph{Errors.} \texttt{init} always succeeds; \texttt{shape} returns \texttt{false} when the shaper was not initialized, when \texttt{codepoints} is null with \texttt{n} above 0, or when \texttt{n} is more than 65536. Reads are bounds-checked and the recursion depth, the glyph count and the number of lookup applications are capped, so a hostile font gives \texttt{false} or a partial run. \emph{Thread safety.} \texttt{shape} is const and keeps its working state in locals; the cache of selected lookups is guarded by a mutex and shared by copies of the shaper, so concurrent calls are safe once \texttt{init} has finished.
+
+\begin{verbatim}
+vfe::sfnt::Font font;
+if (!vfe::sfnt::Font::parse(bytes.data(), bytes.size(), 0, font))
+  return;
+vfe::shape::Shaper shaper;
+shaper.init(font);
+vfe::shape::Options opt;
+opt.features = vfe::shape::defaultFeatures();
+uint32_t cps[] = {'o', 'f', 'f', 'i', 'c', 'e'};
+vfe::shape::Result res;
+if (shaper.shape(cps, 6, opt, res))
+  for (const auto& g : res.glyphs) { /* g.gid, g.xAdvance */ }
+\end{verbatim}
+
+\section{AssetReader}
+
+\texttt{vfe::AssetReader} (\texttt{asset\_reader.hh}) is the platform seam. A host implements it once and passes it wherever the engine needs to read a bundled file.
+
+\begin{verbatim}
+struct AssetReader {
+  virtual bool read(const char* path, std::vector<uint8_t>& out) = 0;
+  virtual ~AssetReader() = default;
+};
+\end{verbatim}
+
+The contract is that \texttt{path} is relative, such as \texttt{fonts/font.otf}, and UTF-8; \texttt{read} fills \texttt{out} with the whole file and returns \texttt{true}, or returns \texttt{false} on failure. The engine treats an empty result as a failure too in \texttt{RasterFont}. The bundled \texttt{FileByteReader} resolves paths against the working directory (or reads an absolute path), returns \texttt{false} for a missing or empty file, and on Windows converts the path to UTF-16. The engine calls the reader only from the thread that calls it, so thread safety is the implementor's choice: a reader shared between threads must lock itself.
+
+\begin{verbatim}
+struct ApkReader : vfe::AssetReader {
+  bool read(const char* path, std::vector<uint8_t>& out) override {
+    return loadFromPackage(path, out);   // host-specific
+  }
+};
+\end{verbatim}
+
+\section{GlyphBaker}
+
+\texttt{GlyphBaker} (\texttt{glyph\_baker.hh}, target \texttt{font\_gpu}) rasterizes flattened outlines on the GPU with the same signed-area algorithm as the CPU, and writes 8-bit coverage straight into the atlas image, with no readback. It is the GPU half of Sharp when \texttt{RasterFont::useGpuBake(true)} is set.
+
+\begin{verbatim}
+bool init(VkDevice device, VkPhysicalDevice physicalDevice,
+          vfe::AssetReader& assets, VkCommandPool pool, VkQueue queue);
+void destroy();
+bool ready() const;
+bool bake(const std::vector<Job>& jobs, VkImage atlas,
+          uint32_t layers);
+bool blit(const uint8_t* pixels, uint32_t w, uint32_t h,
+          uint32_t page, uint32_t x, uint32_t y,
+          VkImage atlas, uint32_t layers);
+\end{verbatim}
+
+A \texttt{Job} names an \texttt{OutlineGlyph} and the page and texel offset where its coverage goes. \texttt{init} creates its scratch buffers and pipelines from the handles the host passes in (the engine never creates a device) and reads \texttt{shaders/glyph\_area.spv} and \texttt{shaders/glyph\_resolve.spv} through the reader; on failure it frees what it made and returns \texttt{false}. \texttt{bake} requires the atlas to be an R8 two-dimensional array image in \texttt{SHADER\_READ\_ONLY\_OPTIMAL}, and leaves it in that layout. It returns \texttt{false} when the baker is not ready, the job list is empty or the image is null; if a single glyph exceeds the scratch budget it is skipped with a log message and the call returns \texttt{false} at the end, while everything that fit is still written. \texttt{blit} copies raw bytes into a cell (used for the reserved opaque texel) and fails for a block above 4096 bytes after row alignment. \emph{Thread safety.} Not thread-safe: the baker owns single scratch buffers and submits to the queue it was given, so the host must call it from one thread at a time and must synchronize the queue with any other user.
+
+\begin{verbatim}
+GlyphBaker baker;
+if (!baker.init(dev, phys, reader, pool, queue)) return;
+std::vector<GlyphBaker::Job> jobs;
+for (const auto& cell : font.gpuCells())
+  jobs.push_back({&cell.glyph, cell.page, cell.x, cell.y});
+if (!baker.bake(jobs, atlasImage, font.atlasPages()))
+  fprintf(stderr, "some glyphs were not baked\n");
+\end{verbatim}
+
+\section{Other Public Headers}
+
+Table~\ref{tab:otherheaders} lists the remaining headers that a host or a tool may include. They have no state of their own beyond what the table says.
+
+\begin{apatable}{Other Public Headers}{tab:otherheaders}
+\begin{tabular}{@{}lL{4.4in}@{}}
+\toprule
+\stubhead{Header} & Content \\
+\midrule
+\texttt{sfnt.hh} & \texttt{sfnt::Font::parse} and bounds-checked table access (\texttt{head}, \texttt{hhea}, \texttt{hmtx}, \texttt{OS/2}, \texttt{cmap} formats 4 and 12, \texttt{name}). The buffer must outlive the font. \\
+\texttt{font.hh} & \texttt{Font}, a holder that owns the bytes and the parsed face (\texttt{load}, \texttt{loadFromMemory}, \texttt{destroy}). \\
+\texttt{gpos\_kern.hh} & \texttt{parseGposKernPairs}, bytes in and a table of kerning in em out, keyed by two code points; returns \texttt{false} when a face has no usable kerning. \\
+\texttt{raster\_tuning.hh} & \texttt{rasterTuning()}, the process-wide quality settings of Table~\ref{tab:defaults}. Change them before baking, from one thread. \\
+\texttt{area\_raster.hh} & \texttt{areaRasterize} and \texttt{areaRasterize16}, the CPU scan conversion. \\
+\texttt{cell\_key.hh} & The packing of the cache key (style, size, phase, code point) with compile-time checks. \\
+\bottomrule
+\end{tabular}
+\end{apatable}

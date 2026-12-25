@@ -1,0 +1,22 @@
+ 7/14 Test  #7: vfe_outline_cache_test ...........   Passed    0.08 sec
+      Start  8: vfe_sfnt_test
+ 8/14 Test  #8: vfe_sfnt_test ....................   Passed   41.03 sec
+      Start  9: vfe_outline_compare_test
+ 9/14 Test  #9: vfe_outline_compare_test .........   Passed   52.49 sec
+      Start 10: vfe_outline_synth_test
+10/14 Test #10: vfe_outline_synth_test ...........   Passed    0.02 sec
+      Start 11: vfe_fuzz_test
+11/14 Test #11: vfe_fuzz_test ....................   Passed   36.54 sec
+      Start 12: vfe_face_compare_test
+12/14 Test #12: vfe_face_compare_test ............   Passed  102.20 sec
+      Start 13: vfe_var_compare_test
+13/14 Test #13: vfe_var_compare_test .............   Passed   29.78 sec
+      Start 14: vfe_shaper_test
+14/14 Test #14: vfe_shaper_test ..................   Passed   46.84 sec
+
+100% tests passed out of 14
+
+Label Time Summary:
+unit    = 313.05 sec*proc (14 tests)
+
+Total Test time (real) = 313.05 sec

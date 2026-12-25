@@ -1,0 +1,3 @@
+T24/T25 effect of the overlap union on two apps (2026-12-24T00:03:45Z). Debug builds of Matrix_Player (matrix_ui_capture) and Klend-ario (klend_ario_capture) against the working engine (symlinked); captures compared pixel by pixel with the ones taken after T20 (docs/baseline/apps_T23.txt).
+Matrix_Player: 26 captures, 26 byte-identical. Klend-ario: 6 scenes, 6 byte-identical. The text they render contains no glyph with overlapping contours (NewCM and the UI font), so the union changes nothing for them. The tool prints '26 written, 6 failed' as before (not investigated).
+Apps with their own pinned copy of the engine and Manito were not rebuilt.

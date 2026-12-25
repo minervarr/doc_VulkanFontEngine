@@ -1,0 +1,117 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Building and Testing}\label{ch:building}
+
+This chapter explains how to build the engine on its own, how to run its tests, and how to read the result. It also states how a program that uses the engine must pull it into its own build. Every command below was checked against the root \texttt{CMakeLists.txt}, \texttt{core/CMakeLists.txt}, and the tool \texttt{CMakeLists.txt} files, and against the reference run described at the end of the chapter. Chapter~\ref{ch:catalogue} describes what each test checks.
+
+\textbf{Repository layout after the split.} The engine is kept in three sibling repositories, none inside another: \texttt{src\_VulkanFontEngine} (library, shaders, \texttt{cmake/}, \texttt{LICENSE}), \texttt{test\_VulkanFontEngine} (the tests, the tools, the test fonts, FreeType as the only submodule, and the top-level \texttt{CMakeLists.txt} that builds and registers everything), and \texttt{doc\_VulkanFontEngine} (this manual, the Lean proofs, the baselines). Where the text below says \texttt{tests/} it means \texttt{core/tests/} of the former single repository, now \texttt{test\_VulkanFontEngine/tests/}; \texttt{tools/} (except \texttt{tools/min\_text\_size}, the host tool that applications build, which stays in the engine repository) and \texttt{assets/} are in \texttt{test\_VulkanFontEngine}; \texttt{core/}, \texttt{shaders\_src/}, \texttt{tools/min\_text\_size}, the FreeType submodule \texttt{third\_party/freetype} and \texttt{cmake/VfeShaders.cmake} are in \texttt{src\_VulkanFontEngine}, and the root \texttt{CMakeLists.txt} is split between the two. The locations are cache variables with sibling defaults: \texttt{VFE\_SRC\_DIR}, \texttt{VFE\_DOC\_DIR}, and \texttt{VFE\_VKC\_DIR} (the sibling \texttt{src\_VkCompute}).
+
+\section{Prerequisites}
+
+The engine builds with a C++17 compiler and CMake 3.20 or newer. The product libraries have no third-party dependency: FreeType is compiled from \texttt{third\_party/} only for the Debug test programs, where it is the oracle that the first-party code is compared against. Table~\ref{tab:prereq} lists what else is needed and what happens when it is missing.
+
+\begin{apatable}{Prerequisites and What Happens Without Them}{tab:prereq}
+  \begin{tabular}{@{}L{2.1in}L{1.9in}L{1.9in}@{}}
+    \toprule
+    \stubhead{Requirement} & Needed for & If it is missing \\
+    \midrule
+    CMake 3.20 or newer & Everything & The configure step stops. \\
+    Vulkan headers and loader & The \texttt{font\_gpu} library and the GPU tools & Configuring fails, because the \texttt{font\_gpu} target requires Vulkan. \\
+    \texttt{slangc} from the Vulkan SDK \parencite{khronosvulkan} & Compiling the shaders to SPIR-V & A status line says the shaders were not built. No shader test is registered. \\
+    \texttt{spirv-val} & The SPIR-V validation test & That test is not registered. \\
+    HarfBuzz (found with pkg-config) & The test \texttt{vfe\_shaper\_test} & That test is not built. The product never links HarfBuzz. \\
+    Test fonts (\texttt{VFE\_TEST\_FONTS\_DIR}) & Most unit tests and the CFF gate & The test reports SKIPPED, or it is not registered. \\
+    Variable fonts (\texttt{VFE\_TEST\_VARFONTS\_DIR}) & The variable-font tests and the GPU checks & The test reports SKIPPED, or it is not registered. \\
+    \texttt{lake} (Lean 4) \parencite{demoura2021lean4} & The tests \texttt{vfe\_lean\_proofs} and \texttt{vfe\_lean\_proofs\_real} & The test reports SKIPPED. \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{The slangc program is looked up in this order: the CMake variable \texttt{VFE\_SLANGC}, the \texttt{VULKAN\_SDK} environment variable, and the \texttt{PATH}. Option \texttt{VFE\_BUILD\_SHADERS=OFF} turns the shader step off on purpose.}
+\end{apatable}
+
+The test fonts are not part of the repository. The directory given in \texttt{VFE\_TEST\_FONTS\_DIR} must contain a folder \texttt{newcomputermodern} with the file \texttt{NewCM10-Regular.otf}, and may hold any other \texttt{.otf} or \texttt{.ttf} files, because the comparison tests walk the whole directory. The variable-font directories, separated by colons, must contain \texttt{InterVariable.ttf} for the GPU checks and for the TrueType fidelity gate, and any variable font for \texttt{vfe\_var\_compare\_test}.
+
+\section{Configuring, Building, and Running}
+
+The build starts from the test repository, which adds the engine as a subproject. From the directory that holds the three siblings, the complete cycle is the following.
+
+\begin{verbatim}
+cmake -S test_VulkanFontEngine -B build \
+      -DVFE_TEST_FONTS_DIR=/path/to/fonts \
+      -DVFE_TEST_VARFONTS_DIR=/dir1:/dir2
+cmake --build build
+ctest --test-dir build --output-on-failure
+\end{verbatim}
+
+A standalone configure defaults to the Debug build type, because the test programs need assertions and link FreeType. In a Release build the \texttt{assert}-based unit tests are not built. The two font variables are cache entries, so they stay in the build directory after the first configure.
+
+To run one test, or a group, select it by name or by label. The CTest label \texttt{unit} marks most tests (including the two exact-coverage GPU tests), \texttt{gpu} marks the two raw-Vulkan checks \texttt{vfe\_baker\_check} and \texttt{vfe\_r16\_check}, and \texttt{proofs} marks the Lean proofs. The fidelity tests carry no label.
+
+\begin{verbatim}
+ctest --test-dir build -N
+ctest --test-dir build -R '^vfe_cell_key_test$' \
+      --output-on-failure
+ctest --test-dir build -L gpu --output-on-failure
+\end{verbatim}
+
+The first command only lists the registered tests; it is the quickest way to see which tests the current machine can run. The test programs are ordinary executables as well. They take the fonts directory as the first argument and may be run directly from \texttt{build/core/} and \texttt{build/tools/}; Chapter~\ref{ch:catalogue} gives the exact command of each one.
+
+\subsection{Options}
+
+Table~\ref{tab:options} lists the CMake variables that change what is built or tested.
+
+\begin{apatable}{CMake Variables of the Standalone Build}{tab:options}
+  \begin{tabular}{@{}L{2.05in}L{1.5in}L{2.35in}@{}}
+    \toprule
+    \stubhead{Variable} & Default & Effect \\
+    \midrule
+    \texttt{VFE\_TEST\_FONTS\_DIR} & Empty & Fonts directory passed to the tests; empty means the tests report SKIPPED or are not registered. \\
+    \texttt{VFE\_TEST\_VARFONTS\_DIR} & Empty & Colon-separated directories searched for variable fonts. \\
+    \texttt{VFE\_BUILD\_SHADERS} & ON & Compile the Slang shaders and register the SPIR-V validation test. \\
+    \texttt{VFE\_BUILD\_TOOLS} & ON & Build the inspection and gate tools under \texttt{tools/}. \\
+    \texttt{VFE\_SLANGC} & Empty & Full path of \texttt{slangc}, overriding the search. \\
+    \texttt{VFE\_VKC\_DIR} & Empty & Folder of the single \texttt{vk\_compute} of the program. \\
+    \texttt{VFE\_WITH\_VKC} & ON here, OFF in \texttt{add\_subdirectory} & Whether \texttt{font\_exact} uses \texttt{vk\_compute} for the GPU path. \\
+    \texttt{VFE\_REQUIRE\_GPU} & OFF & Fail the configure step when \texttt{vk\_compute} is not found. \\
+    \bottomrule
+  \end{tabular}
+\end{apatable}
+
+\section{Reading the Result}
+
+CTest reports each test as passed, failed, or skipped. The engine uses the return code 77 to say that a test could not run, and the registration declares it with the property \texttt{SKIP\_RETURN\_CODE 77}. CTest then prints the test as \texttt{Skipped} (older versions print \texttt{Not Run}) and does not count it as passed. A test returns 77 when its fonts are not found, when there is no Vulkan device, when the shaders were not built, or when \texttt{lake} is not installed. The rule is deliberate: a gate that cannot run must never look like a gate that passed.
+
+A skipped test is therefore not evidence of correctness. A run in which many tests are skipped says little about the engine, and the first thing to read in a result is the number of skipped tests. Some tests are not registered at all when their inputs are absent (for example the fidelity gates when no fonts directory is given); they do not appear in the list, so they cannot appear as skipped either. Comparing the output of \texttt{ctest -N} with the 28 names of Chapter~\ref{ch:catalogue} shows what is missing on a machine. The script \texttt{tools/check\_test\_catalog.py} makes the reverse comparison: it fails when a registered test has no entry in the catalogue.
+
+\section{The Reference Run}
+
+The reference run is stored in \texttt{docs/baseline/ctest\_E1.txt}. Its header records the time, the host, and the commit: 2026-12-24 at 07:22:10 UTC, Linux 7.3.8-arch1-1 on an 11th Gen Intel Core i7-11800H at 2.30 GHz with two graphics devices (RTX 3050 Laptop and Intel UHD TGL GT1), commit \texttt{5864369} plus the uncommitted changes of the night work, with the fonts in \texttt{/opt/matrix\_player/fonts} and the variable fonts of the Adwaita directory and of Inter. It ran 28 tests, and all 28 passed, with 0 skipped, in 97.46 s of real time. The file keeps the line of every test. The TrueType fidelity gate alone took 93.92 s and the next longest, the CFF gate, 63.00 s; the 28 times add up to 279.94 s, so CTest ran tests in parallel. Two tests are new since the earlier run of 26: \texttt{vfe\_catalog\_check} and \texttt{vfe\_lean\_proofs\_real}. Chapter~\ref{ch:catalogue} gives the time of each test.
+
+\section{Using the Engine From a Program}
+
+A program does not use the root \texttt{CMakeLists.txt}. It adds the \texttt{core} folder as a subdirectory and links the library it needs by name: \texttt{font\_core} for the CPU path, which has no Vulkan dependency, and \texttt{font\_gpu} for the Vulkan baker. The library \texttt{font\_exact}, which rasterizes glyphs at any matrix, is built only when something links it.
+
+\begin{verbatim}
+set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/vulkan_font_engine"
+    CACHE PATH "vulkan_font_engine checkout (shared)")
+set(VKC_DIR "${MINERVARR_ROOT}/vk_compute"
+    CACHE PATH "vk_compute checkout (shared, optional)")
+add_subdirectory(${FONT_ENGINE_DIR}/core font_engine)
+target_link_libraries(my_app PRIVATE font_core font_gpu)
+\end{verbatim}
+
+The applications of the workspace follow this pattern: the engine and \texttt{vk\_compute} are sibling checkouts of the application folder, and the variables \texttt{FONT\_ENGINE\_DIR} and \texttt{VKC\_DIR} point at them and can be overridden on the command line. In this mode the tests of the engine are not built, because the root project registers them; the application only gets the libraries. The option \texttt{VFE\_WITH\_VKC} is off by default in this mode, so the program decides whether the GPU path is added to its build.
+
+\subsection{The Single vk\_compute Rule}
+
+A program contains exactly one copy of \texttt{vk\_compute}. The engine never carries its own: it looks for the sibling folder \texttt{../vk\_compute}, or for the folder named in \texttt{VFE\_VKC\_DIR}, or for a \texttt{vkc} target that the program added before the engine. The module \texttt{cmake/VfeVkCompute.cmake} enforces the rule at configure time:
+
+\begin{itemize}
+  \item A copy found inside the engine tree stops the configure step and names the path.
+  \item Two different copies, one already added by the program and one at the engine's folder, stop it and name both paths.
+  \item No copy and \texttt{VFE\_REQUIRE\_GPU=ON} stops it; without that option the engine prints a status line and runs the exact-coverage code on the CPU, with the same algorithm.
+\end{itemize}
+
+The engine never creates a Vulkan device. The program owns its device and hands it to the engine with \texttt{vkc::import\_device}. The test \texttt{vfe\_vkc\_discovery\_test} tries these rules on dummy copies, so a change in the module that breaks them fails the test suite.
+
+\section{The Formal Proofs}
+
+There are two Lean 4 projects, built with \texttt{lake}: \texttt{proofs} (standard library only) and \texttt{proofs\_real} (real numbers, with Mathlib). The script \texttt{tools/lean\_check.sh [project]} is the test \texttt{vfe\_lean\_proofs} (default project) and, with the argument \texttt{proofs\_real}, the test \texttt{vfe\_lean\_proofs\_real}. It runs the build, elaborates every source file again so that the \verb|#print axioms| lines are read from fresh output, and fails on a build error, on any \texttt{sorry}, on \texttt{native\_decide} or \texttt{bv\_decide}, on an axiom outside the set \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and when no axiom line is seen. Without \texttt{lake} it returns 77. It checks models of the engine's arithmetic, not the C++ code itself; the chapter on formal verification states what is and is not proved.

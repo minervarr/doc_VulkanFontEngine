@@ -1,0 +1,9 @@
+# outline_synth_test (ASan+UBSan, Debug), 2026-12-23T19:02:27Z
+  truetype glyph 14 refused by both
+  truetype glyph 15 refused by both
+ok   truetype   glyphs=18 identical=15 empty=1 refused-by-both=2 mismatches=0
+  cff glyph 17 refused by both
+  cff glyph 19 refused by both
+  cff glyph 20 refused by both
+ok   cff        glyphs=130 identical=24 empty=103 refused-by-both=3 mismatches=0
+outline_synth_test: all identical to FreeType

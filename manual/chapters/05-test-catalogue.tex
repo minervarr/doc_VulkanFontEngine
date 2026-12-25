@@ -1,0 +1,245 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Test Catalogue}\label{ch:catalogue}
+
+This chapter lists every test that CTest registers in the engine's standalone build, and every measuring tool in \texttt{tools/}. Each entry says what the test checks (read from its source, not from its name), what it is compared against, the command that runs it, the condition that makes it pass, when it is skipped, its last recorded result, and what it does not cover. The last results come from the reference run described in Chapter~\ref{ch:building} (\texttt{docs/baseline/ctest\_E1.txt}, header time 2026-12-24T07:22:10Z, commit \texttt{5864369} plus uncommitted changes of the night work). The script \texttt{tools/check\_test\_catalog.py} is registered as a test and fails when a registered test is missing here, or when this chapter names a test with the engine's \texttt{vfe} prefix that does not exist.
+
+\section{How to Read the Entries}
+
+In the commands, \texttt{F} stands for the fonts directory given to \texttt{VFE\_TEST\_FONTS\_DIR}, \texttt{V} for a variable-font directory that holds \texttt{InterVariable.ttf}, and \texttt{build} for the build directory. Any test runs through CTest with the command \verb|ctest --test-dir build -R '^NAME$'|, where NAME is the test name. The direct commands below run the same executable without CTest and give the same exit code. An exit code of 0 is a pass, 1 a failure, and 77 a skip, as explained in Chapter~\ref{ch:building}.
+
+The oracle of a test is the thing it trusts to be right. Four kinds appear: FreeType, which is built only for the Debug tests; HarfBuzz, used only by one test; the exact double-precision coverage reference in \texttt{tools/fidelity/ref\_cov.hh}; and closed-form or hand-computed geometry. A test whose oracle is FreeType proves that the engine agrees with FreeType, which is evidence of fidelity but not of absolute correctness.
+
+All 28 tests of that run passed, with 0 skipped, in 97.46 s of real time, on an 11th Gen Intel Core i7-11800H host. The file keeps the individual line of every test, and its header states that no test returned the skip code 77 in that run. The 28 times add up to 279.94 s, which is more than the 97.46 s of the run, so CTest ran several tests at the same time; the file does not record the job count. Two of the 28 tests are new since the earlier run of 26: \texttt{vfe\_catalog\_check} (it runs \texttt{tools/check\_test\_catalog.py}) and \texttt{vfe\_lean\_proofs\_real} (it runs \texttt{tools/lean\_check.sh proofs\_real} with Mathlib). The host has two Vulkan devices, an RTX 3050 Laptop GPU and an Intel UHD (TGL GT1); a pass of a GPU test means that a device was present, and the file does not record which of the two ran each test.
+
+\section{Unit and Parsing Tests}
+
+These tests need no GPU. Most link only the narrowest set of sources that can answer their question, which is why they run in milliseconds. Table~\ref{tab:unit} lists them with their oracle and their last result; read the column of skips first, because it says what a missing font does.
+
+\begin{apatable}{Unit and Parsing Tests}{tab:unit}
+  \begin{tabular}{@{}L{2.4in}L{1.45in}L{1.15in}L{0.95in}@{}}
+    \toprule
+    \stubhead{Test} & Oracle & Skipped when & Last result \\
+    \midrule
+    \texttt{vfe\_shaders\_spirv\_valid} & \texttt{spirv-val} & Not registered without it & Passed, 0.03 s \\
+    \texttt{vfe\_vkc\_discovery\_test} & Expected messages & Never & Passed, 1.54 s \\
+    \texttt{vfe\_gpos\_kern\_test} & Known kern pairs & No fonts & Passed, 0.07 s \\
+    \texttt{vfe\_cell\_key\_test} & Arithmetic & Never & Passed, 0.00 s \\
+    \texttt{vfe\_shelf\_packer\_test} & Arithmetic & Never & Passed, 0.00 s \\
+    \texttt{vfe\_wide\_math\_test} & Native 128-bit & No \texttt{\_\_int128} & Passed, 0.41 s \\
+    \texttt{vfe\_area\_union\_test} & Closed-form areas & Never & Passed, 0.00 s \\
+    \texttt{vfe\_glyph\_raster\_test} & Known geometry & No fonts & Passed, 0.13 s \\
+    \texttt{vfe\_raster\_font\_test} & Pen positions & No fonts & Passed, 0.48 s \\
+    \texttt{vfe\_outline\_cache\_test} & FreeType & No fonts & Passed, 0.02 s \\
+    \texttt{vfe\_sfnt\_test} & FreeType & No fonts & Passed, 11.24 s \\
+    \texttt{vfe\_outline\_synth\_test} & FreeType & Never & Passed, 0.00 s \\
+    \texttt{vfe\_catalog\_check} & Registered test names & Never & Passed, 0.03 s \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Results are from the reference run of 2026-12-24T07:22:10Z.}
+\end{apatable}
+
+\textbf{\texttt{vfe\_shaders\_spirv\_valid}.} It runs \texttt{spirv-val} on every \texttt{.spv} file that the build produced from the Slang sources, and fails on the first invalid one. It also fails when the directory has no \texttt{.spv} file at all, so an empty build cannot pass. The oracle is the SPIR-V validator of the Vulkan SDK \parencite{khronosvulkan}. The command is below. It is not registered, rather than skipped, when \texttt{slangc} or \texttt{spirv-val} is missing. Last result: passed in 0.03 s. It does not run any shader; a valid module can still compute the wrong thing.
+
+\begin{verbatim}
+cmake -DSPV_VAL=$(which spirv-val) \
+  -DSPV_DIR=build/shaders \
+  -P cmake/ValidateSpv.cmake
+\end{verbatim}
+
+\textbf{\texttt{vfe\_vkc\_discovery\_test}.} It configures small dummy projects and checks the rules of the single \texttt{vk\_compute}: nothing found falls back to the CPU; nothing found with \texttt{VFE\_REQUIRE\_GPU} fails; a copy inside the engine fails and names the path; two different copies fail and name both; the same copy reached two ways is accepted. Each case checks the exit code and the message text. The oracle is the list of expected messages written in the script. Command: \verb|cmake -DENGINE=$PWD -DWORK=/tmp/w -P cmake/test_vkc_discovery.cmake|. It never skips. Last result: passed in 1.54 s. It uses a stand-in \texttt{vkc} target, so it does not prove that the real \texttt{vk\_compute} builds.
+
+\textbf{\texttt{vfe\_gpos\_kern\_test}.} It parses the GPOS kerning of New Computer Modern with \texttt{gpos\_kern.cc} alone. It asserts the classic pairs (A with V is $-0.111$ em, and the same for V with A and A with W), that a missing pair reads 0 instead of borrowing its mirror, that Bold and Italic carry their own tables, that a second parse does not double the table, that truncated and byte-corrupted copies neither crash nor invent pairs, and that a font with no kerning (the icon font) reports none. The oracle is the values known for that font. Command: \verb|build/core/gpos_kern_test $F/newcomputermodern|. It returns 77 when the font cannot be read. Last result: passed in 0.07 s. It checks one family; other fonts with exotic GPOS layouts are not covered here (the shaper test covers more).
+
+\textbf{\texttt{vfe\_cell\_key\_test}.} It checks the two key codecs of the raster cache: exhaustive round-trips over every style and a size sweep, independence of the style and size fields (the historical overlap bug), distinct inputs giving distinct keys, the zero meaning ``no key'', and distinct glyph keys over the whole Unicode range. The oracle is arithmetic. Command: \verb|build/core/cell_key_test|. It never skips. Last result: passed in 0.00 s. It says nothing about the cache that uses the keys.
+
+\textbf{\texttt{vfe\_shelf\_packer\_test}.} It checks the atlas allocator: cells advance and wrap along shelves, a shelf grows to its tallest cell, no cell leaves its page or overlaps another, a failed placement leaves the packer unchanged (the regression that once made a whole interface lose its text), oversized cells are refused, the page cap is honoured, the high-water mark is tracked, and reset works. The oracle is arithmetic. Command: \verb|build/core/shelf_packer_test|. It never skips. Last result: passed in 0.00 s. It does not test the GPU upload of the atlas.
+
+\textbf{\texttt{vfe\_wide\_math\_test}.} It compares the portable 128-bit multiply-add-divide, used where \texttt{\_\_int128} does not exist (for example 32-bit ARM), with the native one over an edge-case grid and a deterministic pseudo-random sweep. The result must be identical. Command: \verb|build/core/wide_math_test|. It returns 77 when the compiler has no \texttt{\_\_int128}, because there is nothing to compare against. Last result: passed in 0.41 s. It cannot run on the platform where the portable code is actually used.
+
+\textbf{\texttt{vfe\_area\_union\_test}.} It checks the union of overlapping contours (nonzero winding) on axis-aligned rectangles with fractional sides, where the exact coverage of a pixel is a product of interval overlaps. Cases include same winding, opposite winding, a plus sign, a nested rectangle, touching rectangles, and separate shapes, with and without the coarse filter; the worst error must not exceed 1/255 plus rounding, and shapes without overlap must come back untouched. The oracle is the closed-form area. Command: \verb|build/core/area_union_test|. It never skips. Last result: passed in 0.00 s. One case is printed but deliberately not asserted: a contour nested in another with the same winding and no crossing is not detected, a known limit. Only rectangles are tested, not curves.
+
+\textbf{\texttt{vfe\_glyph\_raster\_test}.} It rasterizes New Computer Modern glyphs and asserts what a screenshot cannot say: a glyph at size N is N-sized (twice the size gives twice the height, within 2 px), coverage is coverage and not a distance field, whitespace is a glyph and a missing code point is not, design metrics do not depend on size while grid-fitted ones do, the scripts the rewrite targets come out, bold CJK faces are bolder, a moved-from face does not double-free, and the per-phase outlines equal the plain outlines bit for bit. Fonts of other scripts are optional and are skipped with a printed note. The oracle is known geometry. Command: \verb|build/core/glyph_raster_test $F|. It returns 77 when New Computer Modern is missing. Last result: passed in 0.13 s. The optional faces are skipped silently when absent, so on a small font set the multi-script checks may not run.
+
+\textbf{\texttt{vfe\_raster\_font\_test}.} It measures how far a drawn glyph lands from the pen position. The spread of the error over a sweep of pen positions must equal the quantization step (1/\texttt{kPhaseCount} of a pixel; the test reads it from the code), so a phase field that shifts no ink cannot pass. It also checks the carry just below a pixel boundary, negative pen positions, advances that do not depend on the phase, the 16-bit atlas against the 8-bit atlas (at most 1/255 apart, with twice the bytes), and that a face opened by sharing another's tables gives identical metrics, keys, kerning and quads. Command: \verb|build/core/raster_font_test $F|. It returns 77 when the font cannot be opened. Last result: passed in 0.48 s. It measures positions, not the look of the ink.
+
+\textbf{\texttt{vfe\_outline\_cache\_test}.} It checks the outline cache that exact text is built on: a second lookup is a cache hit with no FreeType load (counted by the cache's own statistics), the box of H under a 90 degree rotation equals the rotated box with the pen included, contours are closed, advances equal FreeType's in em, kerning of A with V is about $-0.111$ em while H with H and invalid faces give 0, and the space glyph is empty with a positive advance. The oracle is FreeType. Command: \verb|build/core/outline_cache_test $F|. It returns 77 when the font is missing. Last result: passed in 0.02 s. It uses one face and one rotation.
+
+\textbf{\texttt{vfe\_sfnt\_test}.} It compares the first-party font-file reader with FreeType on every \texttt{.otf}, \texttt{.ttf} and \texttt{.ttc} under the directory: the fields of \texttt{head}, \texttt{hhea}, \texttt{OS/2} and \texttt{maxp}, the advance of every glyph, the whole Unicode cmap from U+0000 to U+10FFFF, and the family and style names. It then truncates at many lengths and corrupts random bytes; the parser must fail cleanly. The oracle is FreeType. Command: \verb|build/core/sfnt_test $F|. It returns 77 when no font is found. The test fails on any mismatch. Last result: passed in 11.24 s. The words ``fail cleanly'' become a checked statement only when the test is built with the address and undefined-behaviour sanitizers; the standard build does not enable them. The result depends on the fonts supplied.
+
+\textbf{\texttt{vfe\_outline\_synth\_test}.} It builds fonts in memory to reach paths that no bundled font uses: TrueType composites with every flag combination (scaled or rotated components, metrics taken from a component) and an OpenType-CFF font with rare charstring operators (seac, flex, arithmetic). Every glyph is compared with FreeType on the same bytes. The oracle is FreeType. Command: \verb|build/core/outline_synth_test|. It needs no font and never skips. Last result: passed in 0.00 s. The fonts are synthetic; they prove the operators, not real-world font quirks.
+
+\textbf{\texttt{vfe\_catalog\_check}.} It runs \texttt{tools/check\_test\_catalog.py}, which reads every \verb|add_test(NAME ...)| of the \texttt{CMakeLists.txt} files of the repository (not \texttt{third\_party/} or build folders) and fails when a registered name is not written as a code-font name in this chapter, or when this chapter writes a name with the engine's prefix that is not registered. The oracle is the registration itself. Command: \verb|python3 -I tools/check_test_catalog.py|, with an optional path of the chapter as argument or in the variable \verb|VFE_CATALOG_TEX|. It never skips. Last result: passed in 0.03 s. It checks that a test is documented, not that the description is true.
+
+\section{Comparison and Fidelity Tests}
+
+These tests compare the engine with an oracle on real fonts. They are the evidence that the output is faithful, and they are the slowest. Table~\ref{tab:fidelity} summarizes them; the last row shows the long TrueType gate.
+
+\begin{apatable}{Comparison and Fidelity Tests}{tab:fidelity}
+  \begin{tabular}{@{}L{2.4in}L{1.45in}L{1.15in}L{0.95in}@{}}
+    \toprule
+    \stubhead{Test} & Oracle & Skipped when & Last result \\
+    \midrule
+    \texttt{vfe\_area\_raster\_test} & FreeType & No fonts & Passed, 1.68 s \\
+    \texttt{vfe\_outline\_compare\_test} & FreeType & No fonts & Passed, 15.11 s \\
+    \texttt{vfe\_face\_compare\_test} & FreeType & No fonts & Passed, 49.63 s \\
+    \texttt{vfe\_var\_compare\_test} & FreeType variations & No variable fonts & Passed, 8.28 s \\
+    \texttt{vfe\_shaper\_test} & HarfBuzz & No fonts & Passed, 8.08 s \\
+    \texttt{vfe\_fidelity\_selftest} & Closed-form areas & Never & Passed, 0.00 s \\
+    \texttt{vfe\_fidelity\_gate\_cff} & Exact double reference & No font, or not registered & Passed, 63.00 s \\
+    \texttt{vfe\_fidelity\_gate\_truetype} & Exact double reference & No font, or not registered & Passed, 93.92 s \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Results are from the reference run of 2026-12-24T07:22:10Z.}
+\end{apatable}
+
+\textbf{\texttt{vfe\_area\_raster\_test}.} It is the quality gate of the area rasterizer, and it runs on the CPU. After sanity checks on small shapes it sweeps ASCII, Latin-1, Greek and Cyrillic (and Han, Kana and Hangul when those fonts exist) against FreeType. Section 3 only characterizes a known difference, since the engine flattens curves finer than FreeType: the mean absolute difference must be at most 1.5/255 and at most 8\% of pixels may differ by more than 1/255. Section 4 is the real gate: with the same geometry fed to both rasterizers (over 100000 pixels), the maximum difference is at most 4/255, no pixel differs by more than 8, and at least 90\% of pixels are identical. Section 5 checks the subpixel phases: no phase may produce a cell identical to another, every shift moves the ink right by more than half the smallest real shift, the mean centroid error is below 0.03 px and the worst below 0.15 px. The oracle is FreeType. Command: \verb|build/core/area_raster_test $F|. It returns 77 without the main font. Last result: passed in 1.68 s. The thresholds are what the algorithm measured when they were set; they bound regressions rather than prove exactness. Section 3 tolerates a real difference from FreeType by design.
+
+\textbf{\texttt{vfe\_outline\_compare\_test}.} It compares the first-party glyph outlines (glyf with loca, and CFF) with FreeType point by point on every glyph of every font under the directory: contour count, contour ends, point count, every coordinate, and every on-curve, off-curve and cubic tag, unscaled and unhinted. A glyph that FreeType refuses must be refused too. The oracle is FreeType. Command: \verb|build/core/outline_compare_test $F|, with an optional second argument that limits the glyphs per font. It returns 77 when no font is found. Last result: passed in 15.11 s. It covers the fonts supplied, and hinting is excluded on purpose.
+
+\textbf{\texttt{vfe\_face\_compare\_test}.} Per font, it compares the engine's face with FreeType: \texttt{hasCodepoint} over U+0000 to U+2FFFF, design metrics, grid-fitted vertical metrics at 12 sizes, and for a sample of glyphs at nine sizes and every subpixel phase the advance, bearings, width and height of the cell. The default stride of the sample is 29 code points; the recorded evidence in \texttt{docs/baseline} used 7. The oracle is FreeType with unhinted rendering. Command: \verb|build/core/face_compare_test $F|, with an optional stride. It returns 77 when no font is found. Last result: passed in 49.63 s. A sampled geometry check can miss a glyph the sample skips.
+
+\textbf{\texttt{vfe\_var\_compare\_test}.} It compares variable TrueType instances (\texttt{fvar}, \texttt{avar}, \texttt{gvar}, \texttt{HVAR}) with FreeType's variation engine, point for point and advance for advance, unscaled and at several pixel sizes, at random design-space positions (24 per font by default). The oracle is FreeType, with the engine's grid set to the FreeType-compatible mode. Command: \verb|build/core/var_compare_test $V|, with optional glyph stride, instances per font, and seed; the directories of \texttt{VFE\_TEST\_VARFONTS\_DIR} are searched as well. It returns 77 when no variable font is found. Last result: passed in 8.28 s. It does not cover CFF2, \texttt{avar} version 2, \texttt{MVAR}, or hinting, as the engine does not implement them.
+
+\textbf{\texttt{vfe\_shaper\_test}.} It shapes many short Latin strings with the first-party GSUB and GPOS shaper and with HarfBuzz, with the default features and with each optional feature switched on (ligatures, small caps, stylistic sets, numerals, fractions, case, and others), and compares glyph ids, x advances, and x and y offsets. A run that met an unimplemented lookup type is counted separately, not as a pass. The oracle is HarfBuzz; the behaviour both follow is the OpenType specification \parencite{microsoftopentype}. Command: \verb|build/core/shaper_test $F|, with optional strings per feature set and seed. It returns 77 when no font is found, and the test is not built when HarfBuzz is not installed. Last result: passed in 8.08 s. It covers Latin text only; Unicode normalization and complex scripts are outside the shaper's scope, and the shaper is not yet wired into the text path.
+
+\textbf{\texttt{vfe\_fidelity\_selftest}.} It checks the double-precision reference itself before it is used as a yardstick: a rectangle with known overlaps, a triangle with half pixels on its diagonal, closed-form column areas for quadratic and cubic arches, and the nonzero-winding reference on a fractional rectangle and on a plus sign. The oracle is closed-form geometry. Command: \verb|build/tools/fidelity/fidelity --selftest|. It never skips. Last result: passed in 0.00 s. A reference that passes its own self-test is trusted only as far as these shapes reach.
+
+\textbf{\texttt{vfe\_fidelity\_gate\_cff}.} It measures the shipped Sharp rasterizer against the exact double-precision reference built from the unscaled outline of New Computer Modern, at 12, 24, 48 and 120 px, over the ASCII code points and the three subpixel phases. The worst error must not exceed 1.2/255, and the worst on glyphs with overlapping contours must not exceed 1.2/255. A perfect 8-bit result cannot go below 0.5. The thresholds sit just above the measured values (0.92 for CFF at the time). The oracle is the exact reference of \texttt{tools/fidelity/ref\_cov.hh}. The command is below. It returns 77 when the font is not found, and it is not registered without \texttt{VFE\_TEST\_FONTS\_DIR}. Last result: passed in 63.00 s. It covers ASCII only and one font.
+
+\begin{verbatim}
+build/tools/fidelity/fidelity \
+  --font $F/newcomputermodern/NewCM10-Regular.otf \
+  --sizes 12,24,48,120 --cps ascii \
+  --assert-max 1.2 --assert-max-overlap 1.2
+\end{verbatim}
+
+\textbf{\texttt{vfe\_fidelity\_gate\_truetype}.} The same gate for the variable TrueType font Inter, with the threshold 1.3/255 for both the worst error and the worst error on overlapping glyphs (measured 0.95 at the time). The command is below. It is registered only when a directory of \texttt{VFE\_TEST\_VARFONTS\_DIR} holds \texttt{InterVariable.ttf}, and it returns 77 when the font is not found. Last result: passed in 93.92 s, the longest test of the run; the whole run took 97.46 s because the other tests ran beside it. It tests the default instance only.
+
+\begin{verbatim}
+build/tools/fidelity/fidelity \
+  --font $V/InterVariable.ttf \
+  --sizes 12,24,48,120 --cps ascii \
+  --assert-max 1.3 --assert-max-overlap 1.3
+\end{verbatim}
+
+\section{Graphics Processor Tests}
+
+These tests need a Vulkan device and the compiled shaders. They return 77 when either is missing. Table~\ref{tab:gpu} lists the four of them.
+
+\begin{apatable}{Graphics Processor Tests}{tab:gpu}
+  \begin{tabular}{@{}L{2.4in}L{1.45in}L{1.15in}L{0.95in}@{}}
+    \toprule
+    \stubhead{Test} & Oracle & Skipped when & Last result \\
+    \midrule
+    \texttt{vfe\_exact\_proto\_test} & CPU model, double reference & No device, font or shaders & Passed, 0.41 s \\
+    \texttt{vfe\_exact\_vkc\_test} & CPU backend & No Vulkan 1.2 device, font or shaders & Passed, 4.11 s \\
+    \texttt{vfe\_baker\_check} & CPU rasterizer & No device, shaders or font & Passed, 0.08 s \\
+    \texttt{vfe\_r16\_check} & CPU bilinear, 8-bit atlas & No device or format & Passed, 0.08 s \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Results are from the reference run of 2026-12-24T07:22:10Z. The host has an RTX 3050 and an Intel UHD; the file does not record which device ran each test.}
+\end{apatable}
+
+\textbf{\texttt{vfe\_exact\_proto\_test}.} It runs the prototype of exact GPU coverage on every Vulkan device in assert mode. It requires that the cell geometry equals the model's, that the CPU model equals the Sharp bytes (when the tolerance is the prototype's 1/128), that the GPU is within 1/255 of the CPU model with at most 4 plus 0.02\% of pixels differing, and that the GPU error against the double-precision reference stays below 4.5/255 scaled by the tolerance, for rotations too. The oracles are the CPU model and the double reference. The command is below. It returns 77 without a font, shaders, Vulkan instance or usable device. Last result: passed in 0.41 s. The prototype uses its own device, not \texttt{vk\_compute}, and one font.
+
+\begin{verbatim}
+build/tools/exact_proto/exact_proto --assert \
+  --font $F/newcomputermodern/NewCM10-Regular.otf \
+  --spv build/shaders
+\end{verbatim}
+
+\textbf{\texttt{vfe\_exact\_vkc\_test}.} It plays the host program: it creates its own Vulkan device, imports it into \texttt{vk\_compute}, and checks the exact rasterizer. The CPU backend works without a device and after a refused GPU initialization; the GPU backend stays within 1/255 of the CPU backend for scale, phase and rotation on every device; several batches are consistent; a too-small edge bound is detected and redone on the CPU, and the next batch is clean; coverage left in device memory can be read by address by a plain Vulkan shader; and cached curves give the bytes of an uncached call. The oracle is the CPU backend of the same code. The command is below. It returns 77 when there is no font, no shaders, or no Vulkan 1.2 device that \texttt{vk\_compute} accepts, and it exists only when a \texttt{vk\_compute} was found. Last result: passed in 4.11 s. The oracle is the engine's own CPU code, so a shared algorithmic mistake would not show here; the double-reference gate covers that.
+
+\begin{verbatim}
+build/tools/exact_proto/exact_vkc_test \
+  --font $F/newcomputermodern/NewCM10-Regular.otf \
+  --spv build/shaders
+\end{verbatim}
+
+\textbf{\texttt{vfe\_baker\_check}.} It bakes glyphs through the GPU baker into an R8 atlas on a real device, reads the atlas back, and compares every cell with the CPU rasterizer on the same edges, including glyphs whose contours overlap, which must reach the GPU already united. At least 8 glyphs must be compared, at least one must have overlapping contours, and the worst difference must be at most 1/255. The oracle is the CPU area rasterizer. Command, run from the build directory because the shaders are looked up there: \verb|cd build && tools/baker_check/baker_check $V/InterVariable.ttf|. It returns 77 when there is no device, no shaders, no font, or no overlapping glyph in the set (a check that proves nothing about overlaps is declared, not passed). It is registered only when \texttt{InterVariable.ttf} is found. Last result: passed in 0.08 s. It tests one font and the baker only, not the full canvas.
+
+\textbf{\texttt{vfe\_r16\_check}.} It checks that the GPU can hold, copy and linearly filter the 16-bit coverage atlas. It rasterizes glyphs in 16 and in 8 bits, uploads each atlas and reads it back (it must be exact), magnifies by 2 with a linear blit and compares with a CPU bilinear filter (the difference may not exceed 1/255), and compares the two formats' filtered results. The oracle is a CPU bilinear filter and the 8-bit atlas. Command: \verb|cd build && tools/r16_check/r16_check $V/InterVariable.ttf|. It returns 77 when the device lacks the format features or when there is no device or font. It is registered only when \texttt{InterVariable.ttf} is found. Last result: passed in 0.08 s. It proves the format on that device, not that every driver agrees, and it uses no surface or shader.
+
+\section{Fuzz Test}
+
+Table~\ref{tab:fuzz} gives the one test of this group, which asserts limits on time and memory instead of comparing with an oracle.
+
+\begin{apatable}{Fuzz Test}{tab:fuzz}
+  \begin{tabular}{@{}L{2.4in}L{1.45in}L{1.15in}L{0.95in}@{}}
+    \toprule
+    \stubhead{Test} & Oracle & Skipped when & Last result \\
+    \midrule
+    \texttt{vfe\_fuzz\_test} & Limits asserted in code & No fonts & Passed, 9.66 s \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{The result is from the reference run of 2026-12-24T07:22:10Z.}
+\end{apatable}
+
+\textbf{\texttt{vfe\_fuzz\_test}.} It is the engine's own seeded fuzzer for the font readers: no libFuzzer, no FreeType. It mutates two synthetic fonts and a spread of the real fonts, and it builds adversarial fonts (composite fan-out bombs, composite loops, runaway and exponential subroutines, a seac that names itself, a hundred stems). Each mutant goes through parsing, outline loading of several glyphs, and the cmap, hmtx and name lookups. It asserts that the adversarial fonts are refused, that each mutant takes under 2 s, and that memory stays bounded (peak live bytes at most 64 MiB, no single allocation above 16 MiB, measured by replacing \texttt{operator new}). The default is 40000 iterations with seed 1. The oracle is the set of limits written in the test. Command: \verb|build/core/fuzz_test $F 40000 1|. It returns 77 when no font is found. Last result: passed in 9.66 s. A crash is reported only by the sanitizers, so the check that no memory error happens is complete only in a build with \texttt{-fsanitize=address,undefined}, which is not the default build. A fixed seed explores a fixed set of mutants.
+
+\section{Formal Proofs}
+
+Table~\ref{tab:proofs} gives the one test of this group, which is the only one that does not run engine code.
+
+\begin{apatable}{Formal Proofs}{tab:proofs}
+  \begin{tabular}{@{}L{2.4in}L{1.45in}L{1.15in}L{0.95in}@{}}
+    \toprule
+    \stubhead{Test} & Oracle & Skipped when & Last result \\
+    \midrule
+    \texttt{vfe\_lean\_proofs} & The Lean kernel & No \texttt{lake} & Passed, 1.67 s \\
+    \texttt{vfe\_lean\_proofs\_real} & The Lean kernel with Mathlib & No \texttt{lake} & Passed, 10.28 s \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{The result is from the reference run of 2026-12-24T07:22:10Z.}
+\end{apatable}
+
+\textbf{\texttt{vfe\_lean\_proofs}.} It runs \texttt{tools/lean\_check.sh}, which builds the Lean 4 project in \texttt{proofs/} with \texttt{lake}. The script takes an optional project folder (default \texttt{proofs}). After the build it elaborates every source file again with \texttt{lake env lean}, so that the lines of \verb|#print axioms| are read from fresh output even when \texttt{lake build} was fully cached. It fails on a build error, on any \texttt{sorry}, on \texttt{native\_decide} or \texttt{bv\_decide}, on any axiom outside \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and when it sees no axiom line at all. The oracle is the Lean kernel \parencite{demoura2021lean4}. Command: \verb|sh tools/lean_check.sh|. It returns 77 without \texttt{lake}. Last result: passed in 1.67 s, with 28 axiom lines read in \texttt{proofs/} (33 since the union proof was added, after that run). Mutation tests were run on the script: a line with \texttt{native\_decide} and a line with \texttt{sorry} each make it fail, and the restored project passes. The proofs are about models of the engine's formulas written in Lean, not about the C++ code, so a transcription error between the model and the code is not caught.
+
+\textbf{\texttt{vfe\_lean\_proofs\_real}.} It runs \texttt{tools/lean\_check.sh proofs\_real}, the same checker on the real-number proofs in \texttt{proofs\_real/} (phase placement, flattening bound, linear-light blend), which need Mathlib; Chapter~\ref{ch:formal} lists their theorems. It reads 42 axiom lines in that project and applies the same rules as above, including the rejection of \texttt{native\_decide} and \texttt{bv\_decide} and the failure when no axiom line is printed. It is skipped (code 77) without \texttt{lake}; a tree without a built Mathlib would instead build it, which takes much longer than the usual test, hence its long time limit. Last result: passed in 10.28 s, with Mathlib already built. The proofs model real numbers, not \texttt{float}.
+
+\section{Measuring Tools}
+
+The tools in \texttt{tools/} are not all tests. Table~\ref{tab:tools} says which ones are gates in the CTest run and which ones only measure.
+
+\begin{apatable}{Measuring Tools in the tools Folder}{tab:tools}
+  \begin{tabular}{@{}L{1.3in}L{2.2in}L{2.4in}@{}}
+    \toprule
+    \stubhead{Tool} & Measures & Gate in CTest \\
+    \midrule
+    \texttt{fidelity} & Error against the exact reference & Yes, three tests above \\
+    \texttt{bake\_bench} & Time per stage and a hash of every byte & No \\
+    \texttt{exact\_proto} & Exact GPU coverage and its cost & Yes, in assert mode \\
+    \texttt{baker\_check} & GPU baker against the CPU & Yes \\
+    \texttt{r16\_check} & The 16-bit atlas on this GPU & Yes \\
+    \texttt{min\_text\_size} & Smallest legible text size of a font & No \\
+    \texttt{coverage\_test} & A CPU port of the tiling shaders & No, its own project \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{The first-party gates of the four tools marked ``Yes'' are described in the sections above; this section adds the other modes.}
+\end{apatable}
+
+\textbf{\texttt{fidelity}.} Besides the self-test and the gates, it prints the error of the engine's coverage against the exact reference for any font, with options for variable settings (\verb|--var wght=700|), sizes, code points, the nonzero-winding reference (\verb|--nz|), and FreeType's own error (\verb|--freetype|, Debug builds). The columns \texttt{max flat} (flattening and accumulation) and \texttt{max geom} (rounding of the outline to the 26.6 grid) separate the two sources of error. The result is a table of numbers, not a pass or fail, unless an \texttt{--assert-max} option is given. Command: \verb|build/tools/fidelity/fidelity --font FILE --sizes 12,24 --cps ascii|. Stored results: \texttt{docs/baseline/fidelity\_final\_T23.txt} and the earlier files of the series.
+
+\textbf{\texttt{bake\_bench}.} It times the single-thread CPU bake per glyph, split by stage, and hashes every byte it produces (geometry, advance, coverage). The hash is the ``same pixels'' gate for an optimization: the hash must not change. The command is below. It has no pass condition of its own; a person compares the hash with the stored one (\texttt{docs/baseline/bake\_T24.txt}). Timings depend on the machine, and the hash is not checked by any registered test.
+
+\begin{verbatim}
+build/tools/bake_bench/bake_bench --font FILE \
+  --sizes 12,24,48,120 --reps 5 --print-hash
+\end{verbatim}
+
+\textbf{\texttt{exact\_proto}.} Without \texttt{--assert}, it measures bytes against the Sharp path, absolute error against the double reference under rotation, and GPU milliseconds per frame on every device for 100, 1000 and 5000 glyphs at 12, 24 and 120 px, against the CPU model for the same load. The command is below. It is a prototype and an inspection tool, not product code. Timings are only valid for the device that ran them.
+
+\begin{verbatim}
+build/tools/exact_proto/exact_proto \
+  --font FILE --spv build/shaders --check --bench
+\end{verbatim}
+
+\textbf{\texttt{baker\_check}} and \textbf{\texttt{r16\_check}}. Their gate use is described above. Run by hand they take \texttt{--device N} to choose a device, and they print the device name and the worst difference, which the CTest log hides when the test passes. Stored results: \texttt{docs/baseline/gpu\_T29.txt} and \texttt{docs/baseline/r16\_check\_T31.txt}.
+
+\textbf{\texttt{min\_text\_size}.} It computes the smallest pixel size at which a font's thinnest stroke is still half a device pixel wide: for every glyph of the charset it rasterizes the outline at a high resolution with FreeType (unhinted, true area coverage) and finds the shortest run of pixels above 50\% coverage; the tenth percentile, converted to a fraction of the em, gives the minimum size. The question is geometric and does not compare rendering techniques. Its own project builds with \verb|cmake -S tools/min_text_size -B build_mts && cmake --build build_mts|, and the command is \verb|build_mts/min_text_size FILE.otf|. Its oracle is the stored output of the old implementation (\texttt{docs/baseline/min\_text\_size\_original.txt}), with which the port was compared (\texttt{min\_text\_size\_port\_vs\_original.txt}). It is not part of the CTest run, so a regression would go unnoticed until someone runs it, and a stroke criterion of half a pixel is a choice, not a law.
+
+\textbf{\texttt{coverage\_test}.} It is a CPU transliteration of the winding-fill logic of the tiling and coverage compute shaders, checked against hand-verified geometry: shared vertices on a scanline, a Y extremum on a scanline, the closing segment of a contour, and the capacity of a winding cell (a case that failed before the capacity was raised, and a known limitation that is reported without failing the suite). It has no FreeType or GPU dependency. Its own project builds with \verb|cmake -S tools/coverage_test -B build_cov && cmake --build build_cov|, and the command is \verb|build_cov/coverage_test|; it prints PASS or FAIL per case and exits 1 on a failure. It is not registered in CTest. An important limit: the shaders it mirrors (\texttt{tiling.slang}, \texttt{coverage.slang}) are no longer in this repository; they belong to the canvas framework. The port is therefore a copy that must be kept in step by hand, and it cannot tell whether the shipped shader still behaves like it.
+
+\section{What the Suite Does Not Cover}
+
+Five limits apply to the whole catalogue. First, rendering itself has no golden-image suite in this repository: the GPU probes of the canvas framework draw with these libraries, and nothing here compares final pixels on screen. Second, most comparison tests use FreeType as the oracle, so they show agreement with FreeType; only the fidelity gates and the exact tests measure against an exact reference. Third, the results depend on the fonts supplied: the reference run used the fonts of one host, and another font set can reveal differences or, when fonts are absent, skip tests. Fourth, a skipped test does not appear as a pass, but a test that is not registered does not appear at all, so the list of 28 is the list of one configuration. Fifth, the host has two Vulkan devices (RTX 3050 and Intel UHD) and the stored run does not say which of them ran each GPU test.

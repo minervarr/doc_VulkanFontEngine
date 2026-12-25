@@ -1,0 +1,24 @@
+glyph_area slang: 11936 bytes, 813 instructions, valid
+glyph_area glsl: 8732 bytes, 544 instructions, valid
+glyph_area compile time (avg of 5): slangc 166 ms, glslc -O 101 ms
+glyph_resolve slang: 4392 bytes, 272 instructions, valid
+glyph_resolve glsl: 2936 bytes, 164 instructions, valid
+glyph_resolve compile time (avg of 5): slangc 153 ms, glslc -O 92 ms
+text_vert slang: 1444 bytes, 72 instructions, valid
+text_vert glsl: 1380 bytes, 72 instructions, valid
+text_vert compile time (avg of 5): slangc 138 ms, glslc -O 89 ms
+text_frag slang: 1924 bytes, 95 instructions, valid
+text_frag glsl: 1840 bytes, 89 instructions, valid
+text_frag compile time (avg of 5): slangc 154 ms, glslc -O 91 ms
+glyph_area slang -O3/spirv-opt -O: raw 11936 B / 840 instr; after spirv-opt -O: 10452 B / 697 instr
+glyph_area slangO3 -O3/spirv-opt -O: raw 10452 B / 697 instr; after spirv-opt -O: 10452 B / 697 instr
+glyph_area glsl -O3/spirv-opt -O: raw 8732 B / 566 instr; after spirv-opt -O: 8716 B / 564 instr
+glyph_resolve slang -O3/spirv-opt -O: raw 4392 B / 294 instr; after spirv-opt -O: 3560 B / 219 instr
+glyph_resolve slangO3 -O3/spirv-opt -O: raw 3560 B / 219 instr; after spirv-opt -O: 3560 B / 219 instr
+glyph_resolve glsl -O3/spirv-opt -O: raw 2936 B / 182 instr; after spirv-opt -O: 2928 B / 180 instr
+text_vert slang -O3/spirv-opt -O: raw 1444 B / 85 instr; after spirv-opt -O: 1444 B / 85 instr
+text_vert slangO3 -O3/spirv-opt -O: raw 1444 B / 85 instr; after spirv-opt -O: 1444 B / 85 instr
+text_vert glsl -O3/spirv-opt -O: raw 1380 B / 82 instr; after spirv-opt -O: 1380 B / 82 instr
+text_frag slang -O3/spirv-opt -O: raw 1924 B / 112 instr; after spirv-opt -O: 1864 B / 107 instr
+text_frag slangO3 -O3/spirv-opt -O: raw 1864 B / 107 instr; after spirv-opt -O: 1864 B / 107 instr
+text_frag glsl -O3/spirv-opt -O: raw 1840 B / 104 instr; after spirv-opt -O: 1840 B / 104 instr

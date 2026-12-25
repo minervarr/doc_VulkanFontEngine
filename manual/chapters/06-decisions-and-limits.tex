@@ -1,0 +1,248 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Decisions and Limits}\label{chap:decisions}
+
+This chapter records who decided what, which pixels were changed on purpose, how large the measured errors are, how fast the engine is, and what is known not to work. It is translated from the decision log \texttt{docs/01\_decisiones\_y\_respondido.tex} and from the evidence lines of \texttt{docs/05\_plan\_de\_ejecucion.tex}. Every number comes from a file in \texttt{docs/baseline/}, named in the table or in the text. Errors are in units of 1/255 of coverage against the exact double-precision reference, as defined in the Introduction.
+
+\section{Decisions of the Author and Decisions Deduced by Claude}
+The log keeps two lists apart. What the author decided is firm (Table~\ref{tab:author-decisions}). What Claude deduced is always reversible, and the last column of Table~\ref{tab:claude-decisions} says how.
+
+\begin{apatable}{Decisions Taken by the Author}{tab:author-decisions}
+  \begin{tabular}{@{}L{1.8in}L{4.2in}@{}}
+    \toprule
+    \stubhead{Message and date} & Decision \\
+    \midrule
+    Message 2, 2026-12-23 (no time recorded) & Quality above everything. The author wants everything first party, and \texttt{vk\_compute} may help. \\
+    Message 3, 2026-12-23 (no time recorded) & The author uses the engine inside Manito and cares only about quality. \\
+    Message 4, 2026-12-23 17:33:07 UTC & From now on Claude speaks Spanish with the author; code, comments and identifiers stay in English. Conversations are stored verbatim with a timeline. \\
+    Message 6, 2026-12-23 17:42:48 UTC & MTSDF and MSDF are removed (``never used it, I do not think it is good''). Exact quality and GPU optimisation are preferred. The plan (own sfnt, exact curves on the GPU, GSUB and marks, PDF) is approved, with \texttt{vk\_compute}. \\
+    Message 7, 2026-12-23 17:46:50 UTC & MTSDF is removed also from \texttt{vk\_canvas} and from the other projects. \\
+    Message 9, 2026-12-23 17:53:10 UTC & \texttt{vk\_compute} exists once, as a sibling folder; the engine never carries it as a submodule, and this is documented in an alarming way. \\
+    Message 10, 2026-12-23 17:55:57 UTC & The task list is approved; the working rules of the earlier project are copied into this one. \\
+    Message 16, 2026-12-23 21:59:13 UTC & Approval of the design document for exact curves on the GPU; tasks T11 to T13 are programmed. \\
+    Message 17, 2026-12-23 22:27:12 UTC & Maximum fidelity: the idea is not to copy FreeType but to build something much better. \\
+    Message 18, 2026-12-23 22:31:08 UTC & New goal: fidelity above FreeType, measured against an exact reference (tasks T18 to T23). \\
+    Messages 19 and 20, 2026-12-24 00:24:12 UTC & ``Do them all'' for the three recommendations of the summary (T26 to T28) and again for T29. \\
+    Messages 21 to 23, 2026-12-24 01:20:12 UTC and following & One copy of the canvas, the engine and \texttt{vk\_compute} for all projects (T30). \\
+    Message 32, 2026-12-24 03:12:09 UTC & Connect Exact to Manito's renderer; drop the old remote of \texttt{streamer\_C}; open the player and streamer in the real session (T32). \\
+    Messages 33 and 34, 2026-12-24 (no time recorded) & ``I hate X11'' (T35), and ``the idea is to have high quality always'' (T37). \\
+    Standing rules & Use \texttt{git\_wrapper}; documentation in \texttt{.tex}; explain before doing something big; applications for a non-technical user ship as a \texttt{.zst} package; no multiple-choice menus. \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Source: section ``Decidido por el autor'' of \texttt{docs/01}, with times from \texttt{docs/08\_\allowbreak linea\_\allowbreak de\_\allowbreak tiempo/cronologia.csv}. Messages 33 and 34 are quoted from the session's memory and were not recorded with a time.}
+\end{apatable}
+
+\stepcounter{LT@tables}\begin{apalongtable}{@{}L{0.8in}L{0.6in}L{2.75in}L{1.45in}@{}}{Decisions Deduced by Claude (Reversible)}{tab:claude-decisions}
+  \toprule
+  \stubhead{Date} & Task & Decision and reason & How to reverse it \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  2026-12-23 & T1 & The submodules \texttt{freetype} and \texttt{msdfgen} had no changes of their own and pointed one commit past the registered one; they were returned to the registered commits. Tag \texttt{mtsdf-final} set in the engine and the canvas. & Delete the tag. \\
+  2026-12-23 & T2 & The baseline was measured with a test CMake outside the repository. The 208 ms frame of \texttt{canvas\_bench} comes from the Intel integrated GPU; the RTX 3050 was not used. & Measurements only. \\
+  2026-12-23 & T3 & The text shader was renamed \texttt{text\_vert} and \texttt{text\_frag} and kept with the coverage branch only; the push block fell from 32 to 16 bytes. The OpenType MATH reader of \texttt{atlas\_gen} left the product (kept in the tag). & \texttt{git revert}. \\
+  2026-12-23 & T3b & Error of Claude, corrected: T3 had deleted \texttt{tools/min\_text\_size}, which is not MSDF and is used by three applications. It was ported to FreeType and the own rasteriser. Lesson: before deleting a tool, search who uses it. & \texttt{git revert}. \\
+  2026-12-23 & T4, T5 & Canvas aliases \texttt{useMsdf}, \texttt{msdfFont} and \texttt{quadMsdfRect} removed; nine applications migrated; historical documents were kept. Moving or endlessly scaling text goes to Exact. & \texttt{git revert} per application. \\
+  2026-12-23 & T6 & The sfnt reader is its own file; FreeType is only an oracle. Fonts with more than 128 tables or a \texttt{head} without the signature are rejected, which is stricter than FreeType. & \texttt{git revert}. \\
+  2026-12-23 & T7 & CFF coordinates are stored in integer font units, reproducing \texttt{FT\_MulFix(0x400,v)>>10}, so outlines match bit by bit. Hard limits against hostile fonts: compound depth 16, 4,096 components, 65,535 points, stack 48, subroutines 10, 96 stems, 2,000,000 interpreted bytes. & \texttt{git revert}. \\
+  2026-12-23 & T8 & The fuzzer is its own (seeded mutation loop, ASan and UBSan). Limits of 2 s, 64 MiB and 16 MiB per allocation leave a margin of 1,000 times over what was measured. & Change a constant. \\
+  2026-12-23 & T9 & The prepared CFF object suggested by the plan was not built: the own loader takes 0.68 to 1.24 times the time of \texttt{FT\_Load\_Glyph} (release, 24 px, 3,000 glyphs). \texttt{RasterFace::render} left the product. & Site: \texttt{loadCffOutline}. \\
+  2026-12-23 & T10 & Design in \texttt{docs/06}. T11 to T13 wait for the author to read it (a gate of the author, not a technical block). Algorithm A first; $\varepsilon = 1/128$ px like Sharp. & Superseded by T22. \\
+  2026-12-23 & T14 & Own GSUB, GPOS and marks; HarfBuzz is only an oracle. Unimplemented lookups are reported, never ignored. The shaper does not normalise Unicode. A 1,024-bit filter per lookup cut the time from 17 to 6.6 times HarfBuzz with identical results. Not connected to \texttt{RasterFont}. & The author decides whether to connect it. \\
+  2026-12-23 & T15 & Variable TrueType fonts: one \texttt{RasterFace} is one instance. \texttt{avar} v2 and CFF2 are rejected with a reason and never drawn wrongly. CFF2 was not built because no CFF2 font exists in the corpus. & Add a CFF2 loader next to \texttt{cff\_outline.cc}. \\
+  2026-12-23 & T16 & Slang stays (GLSL: $-19$ to $-33\%$ instructions, compilation 40\% faster, but no GPU timing and no proof of identical bytes). Alias \texttt{vk\_font\_core} removed. Root CMake defaults to Debug. & Ports kept as evidence. \\
+  2026-12-23 & T11 & Algorithm A is enough; B is not prototyped. Budget: 5,000 glyphs up to 24 px in at most 2 ms (RTX 3050) and 6 ms (Intel UHD). Kernels compiled without FMA. The GPU is not bit-identical to the CPU: at most 1/255 in a few bytes. & The ctest bound watches the 1/255 limit. \\
+  2026-12-23 & T12 & The program hands its \texttt{vkc::Device} to the engine; the engine never creates devices. \texttt{VFE\_WITH\_VKC} is off for applications and on only in the engine's root CMake. A batch that overflows the edge count is redone on the CPU. & Flag \texttt{VFE\_WITH\_VKC}. \\
+  2026-12-23 & Message 17 & Every T13 optimisation is accepted only with an identical byte hash. The yardstick becomes the double-precision reference, not FreeType. & Policy. \\
+  2026-12-23 & T18, T19 & The exact reference starts from unscaled font units; subdivision at $2^{-16}$ px replaces the closed integral (declared). Sharp's total error splits into flattening ($\leq 7$), geometry at 1/64 px ($\leq 6$) and phase ($\leq 2.5$). Figures 4.3 and 2.1 of message 15 were flattening only and are superseded. & Measurements only. \\
+  2026-12-23 & T20 & Pixel change declared (Table~\ref{tab:pixel-changes}). & Two numbers, or parity mode. \\
+  2026-12-23 & T21 & Overlapping contours were not fixed at that point (up to 120/255 on crossing pixels, 122 of 315 glyphs of Inter variable affected); the blend contract was declared as linear coverage and blending in linear light. & Follow-up goal T25. \\
+  2026-12-23 & T22 & Exact uses 1/2048 px and 1,024 steps by default; the T11 prototype keeps 1/128 as a parity experiment. The curve cache is optional. Nothing is activated in the canvas or the applications. & Opt-in. \\
+  2026-12-23 & T23 & The fidelity goal is declared met because the final table was verified with numbers. Overlapping contours were proposed as the next goal. & --- \\
+  2026-12-24 & T24, T25 & Adaptive flattening is measured and not adopted (22 to 40\% more cost for at most 0.06/255). Overlap union is on by default in Sharp (Table~\ref{tab:pixel-changes}). Not done: more phases and 16-bit coverage (decided per application). & \texttt{unionOverlaps} off, or parity mode. \\
+  2026-12-24 & T26 to T28 & Cells with overlap are redone by the CPU in Exact. Four phases by default. 16-bit coverage is ready and measured but off in every application. & Constants and flags. \\
+  2026-12-24 & T29 & Eight phases by default; the phase field of the cell key grows to 4 bits (maximum 16). R16 and the baker are tested on a GPU. & A constant. \\
+  2026-12-24 & T30 & The three shared folders live in \texttt{minervarr/} and each application looks for them as siblings, so a single application no longer builds alone. \texttt{vk\_compute} was not pushed (no remote). & --- \\
+  2026-12-24 & T31 & Exact is connected to Manito as a coverage function. Timeline semaphores are enabled with \texttt{bufferDeviceAddress}. \texttt{vk\_compute} and \texttt{interactiveMap} were pushed to the addresses the author gave (no force). & --- \\
+  2026-12-24 & T31 (error) & Claude ended a headless \texttt{sway} with \texttt{pkill -x sway} and killed the author's real session. Rule since then: end only the PIDs Claude launched. The R16 probe on the RTX was replaced by \texttt{r16\_check}. & Rule. \\
+  2026-12-24 & T32 & The old remote history of \texttt{streamer\_C} was kept in a local branch instead of being deleted. Exact is an opt-in option of Manito (\texttt{--exact-text}). & --- \\
+  2026-12-24 & T34, T35 & The R16 probe received an unmapped X11 window as a last resort. After the author's objection the X11 bridge remains only the last resort for probes on NVIDIA. Exact in Manito runs on the GPU sharing the device. & Replace by a Wayland surface. \\
+  2026-12-24 & T37 & Exact is the default mode of Manito, also with \texttt{-j}; \texttt{--plain-text} turns it off. & \texttt{--plain-text}. \\
+  2026-12-24 & Audit & Language fixed to Spanish; commits made only by the orchestrator; declared that in T30 to T39 plain \texttt{git} was used for selective commits against rule 5 of the roadmap. A GPU Exact default in Manito conflicts with identical parts across machines. & Use \texttt{--plain-text} for \texttt{--parte}. \\
+  \tablenote{Source: section ``Deducido por Claude'' of \texttt{docs/01}.}
+\end{apalongtable}
+
+\section{Declared Pixel Changes}
+The engine changed pixels on purpose several times. Each change was measured first and is declared here with its numbers. Table~\ref{tab:pixel-changes} lists them; the sections that follow give the detail.
+
+\begin{apatable}{Declared Pixel Changes of the Sharp and Exact Paths}{tab:pixel-changes}
+  \begin{tabular}{@{}L{0.55in}L{1.6in}L{2.45in}L{1.2in}@{}}
+    \toprule
+    \stubhead{Task} & Change & Measured effect & Cost \\
+    \midrule
+    T20 & Flatten at 1/2048 px on a 1/1024 px grid (before: 1/128 px on the 26.6 grid of FreeType). & Maximum error 5.9--12.3 to 0.8--1.03. Every Sharp atlas changes bytes; advances go from 1/64 to 1/1024 px. Matrix\_Player: 15 of 26 captures change; Klend-ario: 6 of 6. & Bake 2 to 3 times slower. \\
+    T25 & Union of overlapping contours in Sharp. & Only glyphs with overlap change (Table~\ref{tab:overlap}); 4\% to 44\% of the glyphs of the test fonts overlap. Captures of both applications stay identical. & Bake 1.4--1.9 times; up to 3.7 on Inter variable. \\
+    T26 & Exact: overlapping cells redone by the CPU. & Exact error 0.75, 0.62 and 0.94 on three fonts. & CPU cost for flagged cells. \\
+    T27, T29 & Atlas phases 3, 4, then 8 (Table~\ref{tab:phases}). & T27: Matrix\_Player 15 of 26 captures (2,822--9,441 pixels), Klend-ario 6 of 6 (2,415--7,717). Worst placement error 48--50 to 34.5--37.6 to 18--19. & 4/3 more memory at T27; twice the bake at T29. \\
+    T28 & Optional 16-bit coverage. & Off by default: no pixel changes. Blend error 6.6 to 0.88 and 0.84 levels. & The atlas doubles. \\
+    T37 & Exact by default in Manito. & On the RTX, 2,045 of 921,600 pixels differ from plain text (maximum 59 per channel). & Video cost not measured. \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Sources: \texttt{fidelity\_\allowbreak T20\_\allowbreak candidates.txt}, \texttt{fidelity\_\allowbreak T24\_\allowbreak overlap.txt}, \texttt{exact\_\allowbreak overlap\_\allowbreak T26.txt}, \texttt{phases\_\allowbreak T27.txt}, \texttt{gpu\_\allowbreak T29.txt}, \texttt{blend\_\allowbreak T28.txt}, \texttt{apps\_\allowbreak T23.txt}, \texttt{apps\_\allowbreak T24.txt}, \texttt{manito\_\allowbreak exact\_\allowbreak gpu\_\allowbreak T35.txt}. Applications on Android also changed pixels when the shared folders were adopted; Table~\ref{tab:chronology} gives the counts (T33).}
+\end{apatable}
+
+The bake hashes (\texttt{tools/bake\_bench}, every byte of the bake over all letters and four sizes) show that the change is byte-exact and reproducible. Table~\ref{tab:hashes} lists them.
+
+\begin{apatable}{Bake Hashes Before and After the Declared Changes}{tab:hashes}
+  \begin{tabular}{@{}L{0.5in}L{1.5in}L{1.8in}L{1.8in}@{}}
+    \toprule
+    \stubhead{Task} & Font & Before & After \\
+    \midrule
+    T20 & NewCM10 & 48a2396964acb4ed & fc4d3d43472416dc \\
+    T20 & Inter variable & a022b8a4a164f0ae & 2d9c11a4002ea3da \\
+    T25 & NewCM10 & fc4d3d43472416dc & ebae688ae7e4422d \\
+    T25 & Inter SemiBold & 13d894f4a6d1cad3 & bf17cf4d147f6780 \\
+    T25 & Inter variable & 2d9c11a4002ea3da & 9b82a43835b2647e \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Sources: \texttt{fidelity\_\allowbreak T20\_\allowbreak candidates.txt} and \texttt{docs/01}. No hash was recorded for the move to 4 and 8 phases.}
+\end{apatable}
+
+Reverting each change is a constant or a flag: \texttt{RasterTuning::freetypeParity()} restores the old FreeType-grid behaviour of T20 and turns the union off; \texttt{unionOverlaps = false} turns off T25; the phase count is a constant; \texttt{--plain-text} turns off Exact in Manito. Applications that pin their own copy of the engine do not change.
+
+\section{Measured Error by Font}\label{sec:measured-error}
+Table~\ref{tab:fidelity-final} is the closing table of the fidelity goal (T23, 2026-12-23T23:10:10Z). It gives the maximum error of Sharp against the exact double-precision reference, worst over three subpixel phases and 315 to 319 code points. The column ``Before'' is the engine before T20 and ``After'' is the shipped default. A perfect 8-bit result cannot go below 0.5. The file also records that the maximum error is smaller than before for every font and every size listed.
+
+\stepcounter{LT@tables}\begin{apalongtable}{@{}L{2.2in}CCCC@{}}{Maximum Error of Sharp Against the Exact Reference, Before and After T20}{tab:fidelity-final}
+  \toprule
+  \stubhead{Font} & Size (px) & Before & After & Factor \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Inter SemiBold (TrueType) & 12 & 7.73 & 0.82 & 9.5 \\
+  & 24 & 8.86 & 0.92 & 9.6 \\
+  & 48 & 8.56 & 0.84 & 10.2 \\
+  & 120 & 12.34 & 0.79 & 15.6 \\
+  & Worst of all & 12.34 & 0.92 & 13.4 \\
+  NewCM10 Regular (CFF) & 12 & 5.25 & 0.72 & 7.3 \\
+  & 24 & 5.56 & 0.76 & 7.4 \\
+  & 48 & 5.73 & 0.76 & 7.5 \\
+  & 120 & 5.93 & 0.81 & 7.3 \\
+  & Worst of all & 5.93 & 0.81 & 7.3 \\
+  Inter variable, default & 12 & 8.00 & 0.78 & 10.2 \\
+  & 24 & 8.46 & 0.80 & 10.6 \\
+  & 48 & 8.60 & 0.78 & 11.1 \\
+  & 120 & 10.51 & 0.95 & 11.0 \\
+  & Worst of all & 10.51 & 0.95 & 11.0 \\
+  Inter variable, wght=700 & 12 & 7.52 & 0.85 & 8.8 \\
+  & 24 & 8.96 & 0.90 & 9.9 \\
+  & 48 & 9.36 & 0.95 & 9.8 \\
+  & 120 & 11.34 & 1.03 & 11.0 \\
+  & Worst of all & 11.34 & 1.03 & 11.0 \\
+  \tablenote{Error in units of 1/255. Source: \texttt{fidelity\_\allowbreak final\_\allowbreak T23.txt}. The last block is printed in the file as ``InterVariable.ttf (variabl\ldots'' and is read here as the \texttt{wght=700} instance, because its worst value of 1.03 equals the value that T20 gives for that instance. The Exact path reaches 0.88, 0.62, 0.83 and 0.81 for the same four rows (T22, \texttt{exact\_\allowbreak T22.txt}). The first 17.2 value reported in T19 for \texttt{wght=700} was an error of the reference and was corrected to 11.3.}
+\end{apalongtable}
+
+Glyphs whose contours overlap are not in Table~\ref{tab:fidelity-final}, because the area reference is the one that fails on them. They are measured against the exact union of the contours (T25, \texttt{fidelity\_T24\_overlap.txt}) and reported separately in Table~\ref{tab:overlap}.
+
+\begin{apatable}{Maximum Error on Overlapping Glyphs, Without and With the Union}{tab:overlap}
+  \begin{tabular}{@{}lCC@{}}
+    \toprule
+    \stubhead{Font} & Without union & With union \\
+    \midrule
+    Inter SemiBold & 122.2 & 0.84 \\
+    NewCM10 & 95.6 & 0.76 \\
+    Inter variable & 139.7 & 0.81 \\
+    Inter variable, wght=700 & 157.0 & 0.96 \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Error in units of 1/255, four sizes and three phases. Source: \texttt{fidelity\_\allowbreak T24\_\allowbreak overlap.txt}, \texttt{SUMMARY.tex}. The union reference carries about 0.3/255 of its own sampling noise. Glyphs without overlap do not change: their errors are 0.79, 0.81 and 0.78 before and 0.94 and 1.03 after for Inter variable and its \texttt{wght=700} instance, where the 0.94 comes from rounding in glyphs with tiny overlaps that the reference does not flag. FreeType was not measured on these glyphs.}
+\end{apatable}
+
+Table~\ref{tab:phases} shows how the placement error of a glyph at an arbitrary horizontal position falls as the number of subpixel phases grows.
+
+\begin{apatable}{Placement Error for 3, 4 and 8 Subpixel Phases (NewCM10)}{tab:phases}
+  \begin{tabular}{@{}lCCCCCC@{}}
+    \toprule
+    & \multicolumn{2}{c}{3 phases} & \multicolumn{2}{c}{4 phases} & \multicolumn{2}{c}{8 phases} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    \stubhead{Size (px)} & Max & Mean & Max & Mean & Max & Mean \\
+    \midrule
+    12 & 48.4 & 6.34 & 34.5 & 4.84 & 18.0 & 2.54 \\
+    24 & 50.2 & 5.91 & 37.5 & 4.52 & 19.4 & 2.37 \\
+    48 & 50.2 & 4.03 & 37.2 & 3.08 & 19.3 & 1.61 \\
+    120 & 48.0 & 1.90 & 37.6 & 1.45 & 19.3 & 0.76 \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Error in units of 1/255 against the exact reference; 317 code points, 48 offsets. Sources: \texttt{phases\_\allowbreak T27.txt} and \texttt{gpu\_\allowbreak T29.txt}. Max is the worst error and Mean the mean over edge pixels. The Exact path gives the exact position and has no placement error of this kind.}
+\end{apatable}
+
+\section{Performance}
+All timings come from one development machine. The CPU is an i7-11800H (named in the T2 evidence, compiled with \texttt{-O2}); the GPUs are an NVIDIA RTX 3050 and an Intel UHD Graphics (TGL GT1). Times are medians of seven runs unless the text says otherwise.
+
+Table~\ref{tab:perf-exact} gives the end-to-end cost of the Exact path for 5,000 glyphs of 24 px with a matrix rotated by 20 degrees, per call, with the bytes read back to host memory (T22, \texttt{exact\_T22.txt}, font NewCM10). Without the GPU curve cache the curves are uploaded on every call.
+
+\begin{apatable}{Time per Call of the Exact Path for 5,000 Glyphs of 24 px}{tab:perf-exact}
+  \begin{tabular}{@{}lCCCC@{}}
+    \toprule
+    \stubhead{Device} & CPU & GPU upload & GPU cache & Old GPU \\
+    \midrule
+    RTX 3050 & 153 & 14.4 & 6.4 & 9.9 \\
+    Intel UHD & 152 & 28 & 22 & 14.4 \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Times in ms. ``GPU upload'' uploads the curves on every call, ``GPU cache'' uses the curve cache, and ``Old GPU'' is the GPU time before T22. Before T22 the tolerance was 1/128 px and the CPU took 60 ms. The cost of 1/2048 px is real (four times more edges). With the cache the RTX is below the old cost without it, but the integrated Intel is not. The cache saves little on the Intel because the edge kernel, not the upload, is the bottleneck. An isolated 25 ms value on the RTX was not reproduced in three repetitions and is attributed to the clock of the card. In T31, with the machine free, the Intel measured 27.9 ms on the GPU against 396.9 ms on the CPU, and the RTX 14.2 ms.}
+\end{apatable}
+
+The pure GPU time measured in T11, without preparation and upload, is in Table~\ref{tab:perf-gpu}. The budget fixed in T11 was 5,000 glyphs up to 24 px in at most 2 ms on the RTX and 6 ms on the Intel; it is met (1.10 and 5.68 ms) but at 120 px it is not, and this is declared.
+
+\begin{apatable}{Graphics Processor Time of the T11 Prototype by Glyph Count and Size}{tab:perf-gpu}
+  \begin{tabular}{@{}lCCCCCC@{}}
+    \toprule
+    & \multicolumn{3}{c}{RTX 3050 (ms)} & \multicolumn{3}{c}{Intel UHD (ms)} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \stubhead{Size (px)} & 100 & 1,000 & 5,000 & 100 & 1,000 & 5,000 \\
+    \midrule
+    12 & 0.04 & 0.23 & 0.94 & 0.29 & 2.41 & 5.31 \\
+    24 & 0.05 & 0.29 & 1.10 & 0.39 & 2.80 & 5.68 \\
+    120 & 0.19 & 1.49 & 7.02 & 0.73 & 7.01 & 36.4 \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{Source: \texttt{exact\_\allowbreak proto\_\allowbreak T11.txt}, tolerance 1/128 px. One CPU thread needed 1.1, 11 and 56 ms (12 px), 1.6, 17 and 83 ms (24 px), and 7, 75 and 374 ms (120 px) for the same three counts.}
+\end{apatable}
+
+The Sharp bake is a once-per-size cost. In T13 it fell by at most 18\% per glyph with identical bytes (\texttt{bake\_T13\_before.txt}, \texttt{bake\_T13\_after.txt}); in microseconds per code point at 12, 24, 48 and 120 px with three phases, NewCM10 went from 12.9, 18.1, 29.3 and 71.8 to 10.6, 15.8, 24.6 and 62.0, and Inter from 6.9, 10.0, 17.4 and 51.1 to 5.8, 8.6, 15.4 and 45.3. This improvement is modest; the remaining 60 to 75\% is edge accumulation, still serial per glyph. T20, T25 and T29 later made the bake slower on purpose, as Table~\ref{tab:pixel-changes} shows. Other numbers: the shaper takes 24.8 \textmu s for a phrase of 84 characters, 6.6 times HarfBuzz (T14); the own variable-font loader takes 1.46 \textmu s per glyph against 1.09 \textmu s of FreeType (24 px, 3,000 glyphs, T15).
+
+\section{Known Limits and What Was Not Done}\label{sec:limits}
+This section is deliberately plain; Table~\ref{tab:limits} lists what the engine does not do, what was not verified, and where the evidence is thin.
+
+\stepcounter{LT@tables}\begin{apalongtable}{@{}L{1.5in}L{3.6in}L{0.8in}@{}}{Known Limits and Work Not Done}{tab:limits}
+  \toprule
+  \stubhead{Area} & Limit & Source \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Shaper and \texttt{RasterFont} & The first-party shaper is a finished and tested piece but is not connected to \texttt{RasterFont}, which still composes by code point with kerning. The applications do not use it. Whether to connect it, and with which features, is the author's decision. & T14 \\
+  Unicode and scripts & No Unicode normalisation (base plus mark composition; the test composes the input with HarfBuzz tables for both sides). No complex scripts (reordering, Arabic joining, Indic), no bidirectional text, and vertical text is read (metrics) but not positioned. & T14 \\
+  OpenType lookups & GSUB 8 (reverse chaining), GPOS 3 (cursive) and GPOS 5 (mark to ligature) and device tables (per-ppem adjustments) are not implemented. Unimplemented lookups are reported in \texttt{Result::skippedLookupTypes}. & T14 \\
+  Variable fonts & No CFF2 (no CFF2 font exists in the corpus, so there is no oracle), no \texttt{avar} v2, no MVAR and VVAR, and no hinting. No variable font is stored in the repository; the test looks for them in \texttt{VFE\_TEST\_VARFONTS\_DIR}. & T15 \\
+  sfnt coverage & The language preference in \texttt{name} is not covered (the corpus has no multilingual names) and neither are cmap formats 0, 2, 6, 13 and 14. FreeType accepts some broken fonts that this reader rejects. & T6 \\
+  Overlap union & (1) A contour nested in another with the same direction and no crossing, with its edge less than one pixel from the outside, is not detected (synthetic case 63.75/255; it does not occur in the four fonts). (2) Two consecutive segments of one contour that cross far from their common vertex are not detected. (3) Exact joins contours only on the CPU, so a flagged cell loses the advantage of the GPU, and the flag (decided at 48 px/em) is conservative. & T25, T26 \\
+  GPU determinism & Exact on the GPU is within 1/255 of the CPU model and is not bit-identical across GPUs. In Manito, the RTX and the Intel differ in 7 of 921,600 pixels (maximum 1 level). In the Exact tests of T12, 4,128 of 33,823,430 pixels differ from the CPU backend on the Intel (maximum 1/255). Parts of a video made on different machines may therefore differ by one level unless \texttt{--plain-text} or the CPU model is used. & T12, T35 \\
+  16-bit coverage & \texttt{RasterFont::setCoverage16} is ready and measured but off in every application. On the RTX and the Intel the text probe shows 316 and 476 differing pixels of 102,400, with a maximum difference of 3 and 2 levels. & T28, T34 \\
+  Exact in the canvas & Exact is connected to Manito only, not to the canvas queue nor to the other applications. On the integrated Intel at 120 px, 5,000 glyphs still take 55 to 80 ms (three batches). & T22, T31 \\
+  Phases & Eight phases are not exact positioning: the worst placement error is 18 to 19/255. Up to 16 phases is possible without changing the key. & T29 \\
+  GPU bake of Sharp & The GPU bake was not made faster. That \texttt{GlyphBaker} inherits the union was first checked by reading the code, and later run on both GPUs (0/255 difference on 14 glyphs of InterVariable, 6 with joined contours). & T26, T29 \\
+  Shaders & Slang against GLSL was decided without GPU timing and without a check of identical bytes. & T16 \\
+  Fuzzing & No fuzzing of FreeType paths. In T8 the fuzzer did not cover GSUB and GPOS; T14 added them. & T8, T14 \\
+  Applications and pixels & Application pixels were compared only on the first screen and, on Android, only in an emulator, not on a phone. Six applications have no capture tool and were not counted in T30. The Matrix\_Player capture tool reported ``6 failed'' in T23 and the cause was not investigated. No Android build was run on a device. & T30, T33 \\
+  camera\_\allowbreak without\_\allowbreak blood & Only run in the emulator (preview, buttons with the new text, mode switch), never on a real device. A dark rectangle without text appears on the left in video mode and is unexplained. No before and after count exists because the earlier version does not build. RAW, recording, photo, real sensor and arm64 are untested. & T38 \\
+  Exact in Manito & One scene and one frame were measured. The cost on video was not measured, and \texttt{--parte} does not use the GPU path identically across machines. & T35, T37 \\
+  min\_text\_size port & The port measures only glyphs the font has (the original drew \texttt{.notdef} for missing ones) and can differ by one raster pixel at 512 px/em. On the fonts the applications use the results are identical. & T3b \\
+  Not unified & \texttt{audio\_engine} and \texttt{archive\_engine} are copied inside several applications (counted on 2026-12-24 with find: audio\_engine in 5 checkouts, archive\_engine in 6); the duplication problem that was solved for the canvas, the engine and \texttt{vk\_compute} was not solved for them. & docs/01 \\
+  \tablenote{Sources: \texttt{SUMMARY.tex}, \texttt{docs/01\_\allowbreak decisiones\_\allowbreak y\_\allowbreak respondido.tex} and the evidence lines of \texttt{docs/05\_\allowbreak plan\_\allowbreak de\_\allowbreak ejecucion.tex}.}
+\end{apalongtable}
+
+\section{Open Decisions of the Author}
+Four decisions are left to the author, as recorded at the end of the session. First, to test the arm64 APK of \texttt{camera\_without\_blood} on a real device. Second, to decide whether to push; the suggested order is engine, canvas, applications, and Claude does not push without an order. Third, to approve or revert the pixel changes of T20, T25 and T29 and the default Exact mode in Manito. Fourth, to decide whether an application enables \texttt{setCoverage16} and whether the shaper is connected to \texttt{RasterFont}.

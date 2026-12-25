@@ -1,0 +1,53 @@
+adversary refused: tt composite fan-out bomb        by 'too many components' (peak 337514 B)
+adversary refused: tt composite loops               by 'composite nesting too deep' (peak 8872 B)
+adversary refused: cff self-recursive subr          by 'subroutines nested too deep' (peak 8913 B)
+adversary refused: cff exponential subr fan-out     by 'charstring too long' (peak 8913 B)
+adversary refused: cff seac naming itself           by 'nested seac' (peak 8882 B)
+adversary refused: cff 100 stems                    by 'too many stems' (peak 8882 B)
+adversary refused: cff operand stack overflow       by 'operand stack overflow' (peak 8913 B)
+fuzz_test: seed=20261223 iterations=300000 seeds=18 (2 synthetic + 16 real)
+  mutants run: 300007, parsed: 93423, glyph loads tried: 747384, accepted: 636305
+  worst time per mutant: 0.3883 s (limit 2.0 s)
+  worst peak live memory per mutant: 18970527 B (limit 67108864 B)
+  largest single allocation: 8388480 B (limit 16777216 B)
+  refusal reasons seen:
+        6802  CFF INDEX malformed
+         869  CFF has no Top DICT
+           8  CID font without FDArray/FDSelect
+         551  CharStrings INDEX missing
+         325  Private DICT malformed
+        1001  Top DICT malformed
+           1  add
+          10  call operand
+          22  callsubr without Subrs
+          10  component args truncated
+           3  component matrix truncated
+         983  component point index out of range
+           8  component scale truncated
+           8  component truncated
+        1076  composite nesting too deep
+         605  contours not ascending
+           7  endPts truncated
+         127  flag repeat overruns
+          85  flags truncated
+          36  glyph header truncated
+        8009  glyph id out of range
+       11271  glyph outside CharStrings
+        8752  glyph outside loca/glyf
+         136  instructions past glyph
+         155  no supported outline table (glyf/CFF)
+           1  not
+       69406  not a CFF1 table
+         140  operand stack overflow
+         190  rmoveto operands
+           2  seac component not found
+         308  subroutine index out of range
+          14  subroutines nested too deep
+          36  too many points
+           1  truncated escape
+           5  truncated number
+           5  unsupported escape operator
+          87  unsupported operator
+          15  x coordinates truncated
+           9  y coordinates truncated
+fuzz_test: ok

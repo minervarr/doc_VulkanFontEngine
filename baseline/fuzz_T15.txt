@@ -1,0 +1,56 @@
+adversary refused: tt composite fan-out bomb        by 'too many components' (peak 339818 B)
+adversary refused: tt composite loops               by 'composite nesting too deep' (peak 9385 B)
+adversary refused: cff self-recursive subr          by 'subroutines nested too deep' (peak 8913 B)
+adversary refused: cff exponential subr fan-out     by 'charstring too long' (peak 8913 B)
+adversary refused: cff seac naming itself           by 'nested seac' (peak 8882 B)
+adversary refused: cff 100 stems                    by 'too many stems' (peak 8882 B)
+adversary refused: cff operand stack overflow       by 'operand stack overflow' (peak 8913 B)
+fuzz_test: seed=20261223 iterations=300000 seeds=21 (2 synthetic + 19 real)
+  mutants run: 300007, parsed: 94303, glyph loads tried: 754424, accepted: 652911
+  worst time per mutant: 0.3305 s (limit 2.0 s)
+  worst peak live memory per mutant: 21639134 B (limit 67108864 B)
+  largest single allocation: 8388480 B (limit 16777216 B)
+  refusal reasons seen:
+        5813  CFF INDEX malformed
+         627  CFF has no Top DICT
+         461  CharStrings INDEX missing
+         292  Private DICT malformed
+         659  Top DICT malformed
+           1  add
+          14  call operand
+          40  component args truncated
+          10  component matrix truncated
+         816  component point index out of range
+          23  component scale truncated
+          18  component truncated
+         977  composite nesting too deep
+        1171  contours not ascending
+           1  div
+           5  endPts truncated
+         285  flag repeat overruns
+           2  flag repeat truncated
+         148  flags truncated
+           1  flex1 operands
+          42  glyph header truncated
+        6969  glyph id out of range
+       10152  glyph outside CharStrings
+       11789  glyph outside loca/glyf
+           7  hflex operands
+           1  hflex1 operands
+         253  instructions past glyph
+         157  no supported outline table (glyf/CFF)
+       60010  not a CFF1 table
+         125  operand stack overflow
+         155  rmoveto operands
+          10  seac component not found
+           1  sqrt
+         223  subroutine index out of range
+          30  subroutines nested too deep
+          20  too many points
+          19  truncated number
+           6  unsupported escape operator
+          54  unsupported operator
+           4  vmoveto operands
+          16  x coordinates truncated
+         106  y coordinates truncated
+fuzz_test: ok

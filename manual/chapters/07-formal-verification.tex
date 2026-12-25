@@ -1,0 +1,98 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Formal Verification}
+\label{ch:formal}
+
+This chapter lists the theorems that were proved in Lean~4 \parencite{demoura2021lean4} about the arithmetic of the engine. Lean proves a \emph{model} of each formula, written in unbounded integers or in real numbers, and not the C++ itself. Each theorem therefore names the C++ function it models and the test that covers the gap between the model and the code. A theorem is never used alone to justify a change of behaviour: an optimisation also needs identical output hashes, or a declared change of pixels.
+
+\section{What Is Checked and How}
+
+Table~\ref{tab:lean-files} lists the four Lean files of \texttt{proofs} and the C++ each one models. The proofs live in \texttt{proofs/} and use only the Lean standard library. The command \texttt{sh tools/lean\_check.sh [project]} (default \texttt{proofs}) builds them. After the build it elaborates every source file again with \texttt{lake env lean}, so the \verb|#print axioms| lines are read from fresh output even when \texttt{lake build} is fully cached. It fails on a build error, on any \texttt{sorry}, on \texttt{native\_decide} or \texttt{bv\_decide} (they add the axiom \texttt{Lean.ofReduceBool}), on any axiom outside \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and when it sees zero axiom lines. It reads 33 axiom lines in \texttt{proofs} and 42 in \texttt{proofs\_real}. The script is registered as the ctest \texttt{vfe\_lean\_proofs}, and with the argument \texttt{proofs\_real} as \texttt{vfe\_lean\_proofs\_real}; both report SKIPPED (code 77) when \texttt{lake} is not installed. Its failure paths were tried by mutation: a line with \texttt{native\_decide} and a line with \texttt{sorry} each make it exit with code 1, and the restored project passes.
+
+\begin{apatable}{Lean Files of proofs and the C++ Code They Model}{tab:lean-files}
+  \begin{tabular}{@{}L{1.5in}L{2.2in}L{2.2in}@{}}
+    \toprule
+    \stubhead{File} & Models & Gap covered by \\
+    \midrule
+    \texttt{CellKey.lean} & \texttt{encodeCell} and \texttt{decodeCell} in \texttt{core/cell\_key.hh} & \texttt{vfe\_cell\_key\_test} \\
+    \texttt{FixedAccum.lean} & Fixed-point accumulation and \texttt{areaResolveRow} in \texttt{core/area\_raster.hh}, and the same expression in \texttt{glyph\_resolve.slang} & \texttt{vfe\_glyph\_raster\_test}, \texttt{vfe\_baker\_check} \\
+    \texttt{ResolveRow.lean} & The skip-zeros resolve of task T13 against the plain resolve, and \texttt{areaFloorI}, \texttt{areaCeilI} & \texttt{vfe\_glyph\_raster\_test} and the \texttt{bake\_bench} hashes \\
+    \texttt{UnionWinding.lean} & The sweep of one slab of \texttt{areaUnionEdges} in \texttt{core/area\_union.hh}, for straight edges only & \texttt{vfe\_area\_union\_test}, \texttt{vfe\_fidelity}, \texttt{vfe\_baker\_check} \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{The model uses integers without a bound, so the wrap-around of 32-bit integers and the rounding of \texttt{float} are outside it, except where a theorem states a bound.}
+\end{apatable}
+
+\section{Cell Key}
+
+The cache key of a rendered cell packs four fields into 41 bits: the code point in 21 bits, the size in 13 bits, the style in 3 bits and the phase in 4 bits, at shifts 0, 21, 34 and 37. The proofs show that the shifts are the prefix sums of the widths (\texttt{shifts\_are\_prefix\_sums}), that the fields do not overlap (\texttt{fields\_disjoint}), that decoding undoes encoding for any in-range cell (\texttt{decode\_encode}) and that encoding is injective on in-range cells (\texttt{encode\_injective}). Two negative results are proved as well. An out-of-range field aliases another cell (\texttt{out\_of\_range\_aliases}), which is why the hypothesis is needed. The old packing, in which the size had 8 bits, decodes a 37~px cell of style 3 and code point U+0041 as a size of 50331685~px (\texttt{old\_size\_decode\_wrong}), which reproduces the bug that the 13-bit field fixed.
+
+\subsection{Finding} The model requires a phase below 8, as the engine uses 8 phases, while the \texttt{static\_assert} in the header only requires the phase to be below 16. The header comments that speak of three sub-positions are stale. They are a comment-only fix and are listed in the changelog.
+
+\section{Fixed-Point Accumulation}
+
+The area rasteriser adds signed contributions into a cell and resolves a row by a running sum. The proofs show that the sum of a cell does not depend on the order of the contributions (\texttt{cell\_perm}), so that unordered atomic additions on the GPU give the same result as the CPU, and that resolving a row whose cells are permuted gives the same bytes (\texttt{resolve\_perm}). The coverage formula is monotone in the absolute value of the sum (\texttt{cov\_mono}), is zero for a zero sum (\texttt{cov\_zero}) and reaches the scale exactly for a fully covered pixel (\texttt{cov8\_full}, \texttt{cov16\_full}).
+
+\subsection{Overflow Bound} The 8-bit resolve computes \texttt{v*255 + 2\^{}15} in a 32-bit signed integer. The theorem \texttt{no\_overflow8} shows that this is safe when the absolute value of the sum is at most 8\,421\,375, and \texttt{overflow8\_at\_B\_succ} shows that the next value overflows, so the bound is exact. It corresponds to 128 fully covered layers (\texttt{layers128\_ok}); 129 layers overflow (\texttt{layers129\_overflow}). With the default union of overlapping contours, the coverage of a pixel is at most 1.0 and the sum stays near 65\,536, far from the bound. With \texttt{freetypeParity()}, which turns the union off, a glyph with 129 or more overlapping layers would overflow, with undefined behaviour in C++ and a silent wrap on the GPU. No such glyph is known, but no check or clamp exists in the code. The independent reviewer confirmed both the bound and this reading of the code. This is recorded as a robustness limit, not as a live bug.
+
+\section{Skip-Zeros Resolve}
+
+Task T13 replaced the plain row resolve by a version that skips blocks of 16 zero deltas. The theorem \texttt{resolveB\_eq\_resolveA} shows that the two versions return the same list for every row, and \texttt{resolveB\_length} shows that every output byte is written. The replacement of \texttt{std::floor} and \texttt{std::ceil} by \texttt{areaFloorI} and \texttt{areaCeilI} is proved correct for exact rational inputs by \texttt{floorI\_eq}, \texttt{floorI\_spec}, \texttt{ceilI\_eq} and \texttt{ceilI\_spec}. The bake hashes before and after T13 are equal, which covers the gap that the model leaves.
+
+\section{Real-Number Proofs}
+
+The project \texttt{proofs\_real/} (Lean 4 with Mathlib) proves models over the real numbers. Its three files are \texttt{VfeReal/PhasePlacement.lean}, \texttt{VfeReal/Flatten.lean} and \texttt{VfeReal/LinearBlend.lean}. The model has no \texttt{float} rounding. A fourth file, \texttt{Smoke.lean}, only checks that Mathlib loads. Table~\ref{tab:real-files} lists the files, the C++ they model, and what covers the gap.
+
+\begin{apatable}{Real-Number Lean Files and the C++ Code They Model}{tab:real-files}
+  \begin{tabular}{@{}L{1.4in}L{2.5in}L{2.0in}@{}}
+    \toprule
+    \stubhead{File} & Models & Gap covered by \\
+    \midrule
+    \texttt{Phase\allowbreak Placement.lean} & \texttt{kPhaseCount} in \texttt{core/cell\_key.hh:73} and \texttt{phaseOffset26\_6} in \texttt{core/glyph\_raster.cc:238} & \texttt{fidelity\_T21.txt}, \texttt{vfe\_cell\_key\_test}, \texttt{vfe\_raster\_font\_test} \\
+    \texttt{Flatten.lean} & \texttt{stepsForDeviation} (\texttt{glyph\_raster.cc:147}), \texttt{stepsFor} (\texttt{exact\_cov.hh:38}), and the quadratic and cubic rules (\texttt{glyph\_raster.cc:204} and \texttt{222} to \texttt{225}) & \texttt{vfe\_area\_raster\_test}, \texttt{exact\_T22.txt} \\
+    \texttt{LinearBlend.lean} & \texttt{compositeCoverage} in \texttt{shaders\_src/text\_frag.slang} and \texttt{textCoverLinear} in the canvas (\texttt{text\_cover.hh:43}) & \texttt{blend\_T28.txt}, \texttt{r16\_check\_T31.txt} \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{All three are checked by \texttt{vfe\_lean\_proofs\_real}. Every theorem name in this section was checked with \texttt{grep} against the sources.}
+\end{apatable}
+
+\subsection{Phase Placement} The nearest of P phases is at most 1/(2P) px from the position (\texttt{phase\_quant\_err}), and the bound is reached (\texttt{phase\_quant\_err\_tight}). For every position some phase from 0 to P, with P read as phase 0 of the next pixel, is that close (\texttt{phase\_choice}), and different phases are different positions modulo one pixel (\texttt{phases\_distinct\_mod\_one}). The integer offset of \texttt{phaseOffset26\_6} is within half a unit of the ideal value (\texttt{off\_err}); the offsets increase strictly, stay inside one pixel and are pairwise different when the unit is at least P (\texttt{off\_strictMono}, \texttt{off\_lt\_unit}, \texttt{off\_injective\_mod\_unit}). With the shipped 8 phases and unit 1024 the offsets are exactly $128p$, so placement adds no rounding (\texttt{off\_shipped}); for 3 phases they are 0, 341 and 683 (\texttt{off\_three}). The byte-level worst case $255/(2P)$ is 42.5, 31.875, 15.9375 and 7.96875 for P = 3, 4, 8 and 16 (\texttt{table\_bounds}), and the measured worst errors of \texttt{fidelity\_T21.txt} (42.4, 31.8, 15.9 and 7.3) are below them. Not proved: that area coverage is 1-Lipschitz in the horizontal shift.
+
+\subsection{Flattening} The exact error of one piece of a quadratic is $s(1-s)h^2|D|$ with $D = P_0 - 2P_1 + P_2$ (\texttt{quad\_piece\_identity}). The piece bound is $h^2|D|/4$ (\texttt{quad\_piece\_bound}) and it is attained (\texttt{quad\_dev\_tight}). A polyline of $n$ uniform pieces is within $|D|/(4n^2)$ of the curve in both directions (\texttt{quad\_polyline\_hausdorff}, which uses \texttt{piece\_of\_param}). The step rule satisfies $d \le \mathrm{tol}\,n^2$, also after the clamp $n \ge 1$ (\texttt{steps\_sq\_ge}, \texttt{steps\_ok}). For the cubic, a piece deviates by at most $(3/4)h^2\max(|D_1|,|D_2|)$ (\texttt{cubic\_piece\_identity}, \texttt{cubic\_piece\_bound}), and with the C++ rule $d = 0.75\max(|D_1|,|D_2|)$ the deviation is at most the tolerance (\texttt{cubic\_cpp\_guarantee}). A tolerance four times larger halves the real step count (\texttt{steps\_real\_quarter\_tol}). The results for the quadratic with the C++ constant are the first finding below.
+
+\subsection{Linear-Light Blend} Quantising coverage to N levels moves it by at most 1/(2N) (\texttt{q\_err}), to the nearest level (\texttt{rnd\_nearest}), and keeps the order (\texttt{q\_mono}). The 8-bit levels are exact 16-bit levels, $a/255 = 257a/65535$ (\texttt{grid\_8\_in\_16}), so 16-bit coverage is never farther from the truth than 8-bit coverage (\texttt{q16\_le\_q8\_err}, \texttt{blend\_err\_q16\_le\_q8}). The blend error is the coverage error times $|T-D|$ (\texttt{blend\_diff}). It is at most $|T-D|/510$ for 8 bits (\texttt{blend\_err\_q8}) and $|T-D|/131070$ for 16 bits (\texttt{blend\_err\_q16}), which is at most 1/510 and 1/131070 of full scale (\texttt{blend\_err\_full\_scale}). The blend increases with coverage when $T \ge D$ and decreases otherwise (\texttt{blend\_mono}, \texttt{blend\_anti}), and the quantised pipeline keeps that order (\texttt{pipeline\_mono}). If the sRGB encode is $K$-Lipschitz, the final byte differs by at most $K|T-D|/2$ for 8 bits and $K|T-D|/514$ for 16 bits (\texttt{final\_byte\_bound}); with $K = 12.92$ this is 6.46 and 0.0251 levels per unit of range. With an engine coverage error of at most $\varepsilon$, the blend error is at most $(1/(2N)+\varepsilon)|T-D|$ (\texttt{blend\_err\_with\_engine\_err}). The toe of the sRGB encode is exactly 12.92-Lipschitz (\texttt{srgb\_toe\_lipschitz}).
+
+\subsection{Findings} The proofs found the following. None of them changed the C++ code.
+
+\begin{enumerate}
+  \item \emph{The comment at \texttt{glyph\_raster.cc:203} is wrong by a factor of two.} It says that $|D|/8$ is the maximum deviation of a quadratic from its chord, but the deviation of the whole curve is $|D|/4$ (\texttt{quad\_whole\_dev\_tight}). The code uses $d = |D|/8$ for the step count, so the real guarantee is $2\,\mathrm{tol}$, that is 1/1024 px and not 1/2048 px, and it is tight (\texttt{quad\_cpp\_guarantee}, \texttt{quad\_cpp\_stepsFor}). With $|D|/4$ the guarantee would be exactly the tolerance (\texttt{quad\_corrected\_guarantee}). The cubic constant 3/4 is correct (\texttt{cubic\_cpp\_guarantee}).
+  \item \emph{The cap of 1024 steps breaks the guarantee.} The proofs assume that the cap is not active, which holds when $d \le \mathrm{tol}\cdot 1024^2$, that is 512 px at the tolerance 1/2048. A curve above that limit is flattened with fewer pieces than the rule asks for.
+  \item \emph{The 16-bit blend error is not quantisation.} The measured error of 16-bit coverage is 0.88 levels (\texttt{blend\_T28.txt}), while the quantisation bound is 0.0251 levels. The rest comes from the engine's own coverage error $\varepsilon$ against the exact reference (\texttt{blend\_err\_with\_engine\_err}). For 8 bits the bound is 6.46 and the measured value 6.6, so quantisation explains the 8-bit case.
+  \item \emph{The Lipschitz constant of the sRGB power segment is a hypothesis, not a theorem.} Only the linear toe is proved (\texttt{srgb\_toe\_lipschitz}); \texttt{final\_byte\_bound} takes the constant as an input. The plan's word ``monotone'' for the blend also needs the sign of $T-D$ (\texttt{blend\_mono}, \texttt{blend\_anti}).
+  \item \emph{The proof of the nonzero-winding union is partial.} It covers only the sweep of one slab with straight edges; see the section on the union of overlapping contours.
+\end{enumerate}
+
+\section{Union of Overlapping Contours}
+
+The last planned proof was attempted and is partial. The file \texttt{proofs/VfeProofs/UnionWinding.lean} models, over integers, the inner loop of the slab sweep of \texttt{core/area\_union.hh}: the running winding \texttt{wind} is updated with the direction of each crossing, and the sweep emits an entry when the winding passes from zero to nonzero and an exit when it returns to zero. A slab is a list of crossings, each an abscissa and a direction, sorted by abscissa. The file is imported by \texttt{VfeProofs.lean} and compiles, and \texttt{sh tools/lean\_check.sh} reports 33 axiom lines in \texttt{proofs}, with no \texttt{sorry} and no axiom outside the three allowed ones.
+
+\subsection{Theorems Proved} The sweep telescopes: the winding of the input is followed step by step by the winding of the output (\texttt{sweep\_telescope}), so the output is exactly the indicator of nonzero winding (\texttt{union\_indicator}). The winding of the output is 0 or 1 at every abscissa, for any orientation of the input (\texttt{union\_winding\_01}). When the input directions add up to zero, the output is a list of disjoint intervals that covers the same abscissas as the input (\texttt{union\_is\_intervals}). Applying the union twice gives the same list as applying it once (\texttt{union\_idempotent}). The sweep keeps the list sorted (\texttt{sweepFrom\_sorted}). The theorem \texttt{accum\_bounded} adds an arithmetic link with the overflow bound above: for a full-height vertical edge at an integer abscissa, the product $2^{16}\cdot\text{winding}$ is at most $2^{16}$, below the exact bound of 8\,421\,375.
+
+\subsection{What Is Not Proved} The following are outside the model and are covered only by tests (\texttt{vfe\_area\_union\_test}, the overlap groups of \texttt{vfe\_fidelity}, \texttt{vfe\_baker\_check} and the bake hashes).
+
+\begin{itemize}
+  \item Curved edges and their flattening. The C++ union is exact only for straight edges.
+  \item The partition into slabs: the event heights, the merge of heights closer than $10^{-9}$, and the test that an edge spans the whole slab.
+  \item The coarse filter and the exact detection of overlap, which only decide whether the sweep runs. Nothing is proved about their completeness.
+  \item Float rounding, slanted edges (the model uses one abscissa per crossing), and the union across slabs.
+\end{itemize}
+
+\subsection{Independent Review} The independent review accepted the file with notes. First, when two crossings have the same abscissa, the theorems hold for any order, but the concrete output depends on the input order: the list $(0,+1),(2,+1),(2,-1),(5,-1)$ gives one interval from 0 to 5, and swapping the two crossings at 2 gives an interval of width zero at 2 in the output. The C++ uses an unstable sort, so the order of ties is not fixed. Second, the model accepts any integer as direction, while the C++ produces only $+1$ and $-1$; this is a generalisation, and the theorems hold for it. Third, and most important, \texttt{accum\_bounded} is an arithmetic illustration and not a proof of the bound of the real accumulator. It writes the running sum by hand as $2^{16}$ times the winding, it is not linked to the fixed-point accumulation model, and it holds only for full-height vertical edges at integer abscissas. Real edges are slanted, contribute fractional areas from several slabs, and round in float for each term, and none of that is modelled. The bound in the real code rests on the union area of a pixel being at most 1, which is not proved here.
+
+\section{Limits of These Proofs}
+
+\begin{itemize}
+  \item The model has no IEEE rounding, no NaN and no infinities.
+  \item The wrap-around of the 32-bit sum itself is outside the model; only the product bound is proved.
+  \item The SSE2 loads of the skip test are modelled as the condition that the 16 deltas are zero, which is not proved.
+  \item The real-number proofs also leave out float rounding (for example of $i/n$ and of the GPU blend), the area coverage being 1-Lipschitz in the shift, and the power segment of the sRGB encode. The nonzero-winding union is proved only for the sweep of one slab with straight edges; the rest of it is listed in the section on the union.
+\end{itemize}

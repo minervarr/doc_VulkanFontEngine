@@ -1,0 +1,107 @@
+# baseline 2026-12-23T18:03:20Z host=Linux 7.3.8-arch1-1 x86_64 cpu=11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz commit=d347c23 freetype=5336c0d msdfgen=e06c7ea build=Debug fonts=/home/nerio/code/minervarr/simpleClock/assets/fonts
+
+## gpos_kern_test
+[1] regular: 16341 pairs, spot values OK
+[2] bold: 20739 pairs, AV=-0.1280 (regular AV=-0.1110)
+[3] re-parse is idempotent (16341 pairs)
+[4] malformed input handled (0 pairs from corrupt copy)
+gpos_kern_test: all checks passed
+exit=0 wall=.062703686s
+
+## glyph_raster_test
+[1] 'H' 20px=15x14 adv=15.00, 40px=28x28 adv=30.00
+[2] 'H' 64px: solid=487 empty=1127 edge=322 ink=0.33
+[3] space adv=7.98, U+AC00 correctly absent
+[4] design asc=1.1270 desc=-0.2900 lh=1.4170 em; grid-fitted at 50px: 57.00/-15.00/71.00 (design*50 = 56.35/-14.50/70.85)
+[5] Han U+516B     22px -> 22x19, ink=0.11
+[5] Kana U+30A2    22px -> 17x17, ink=0.16
+[5] Hangul U+AC00  22px -> 20x21, ink=0.14
+[6] Han (Fandol Song)          ink regular=0.104 bold=0.192 (+84%)
+[6] Kana (Harano Aji Mincho)   ink regular=0.157 bold=0.226 (+44%)
+[6] Hangul (UnBatang)          ink regular=0.144 bold=0.182 (+27%)
+[7] move leaves the source closed and the target usable
+[8] outlinePhases == outline: 168 phase-glyphs, 33909 edges identical
+glyph_raster_test: all checks passed
+exit=0 wall=.030154046s
+
+## area_raster_test
+[1] known shapes exact
+[2] non-zero winding: holes are holes
+[3] vs FreeType:
+    ASCII        846 glyphs  max  51  mean 1.337  >1/255 5.5156%
+    Latin-1      576 glyphs  max  50  mean 1.287  >1/255 5.3399%
+    Greek        504 glyphs  max  48  mean 1.303  >1/255 6.0732%
+    Cyrillic     576 glyphs  max  52  mean 1.315  >1/255 5.8868%
+    Han          657 glyphs  max  47  mean 0.390  >1/255 2.1851%
+    Kana         846 glyphs  max  52  mean 1.537  >1/255 7.5151%
+    Hangul      1161 glyphs  max  22  mean 0.429  >1/255 3.5244%
+    TOTAL       5166 glyphs  max  52  mean 1.034  >1/255 4.6748%  (worst U+306C @ 120px)
+[4] same geometry, both rasterizers: exact 94.10%  <=1 5.44%  2-8 0.4569%  >8 0.0000%  max 4  (1704848 px)
+[5] subpixel phases: 60 comparisons, 0 identical, centroid shift error mean 0.0163 worst 0.0985 px (ideal 1/3 = 0.3333, worst U+0069 @ 12px)
+area_raster_test: all checks passed
+exit=0 wall=.725704053s
+
+## raster_font_test
+I/Raster: Raster: baked 126 cells (126 total) at 8 sizes — 1 pages (4.0 MB) in 3 ms
+[1]  12px  phased   spread 0.4251 px (ideal 0.3333)  worst U+0069
+[1]  18px  phased   spread 0.3997 px (ideal 0.3333)  worst U+0048
+[1]  24px  phased   spread 0.3801 px (ideal 0.3333)  worst U+0069
+[1]  37px  phased   spread 0.3635 px (ideal 0.3333)  worst U+0069
+[1]  48px  phased   spread 0.3580 px (ideal 0.3333)  worst U+0069
+[1]  64px  whole    spread 0.9970 px (ideal 1.0000)  worst U+0048
+[1]  96px  whole    spread 0.9970 px (ideal 1.0000)  worst U+0048
+[1] 120px  whole    spread 0.9970 px (ideal 1.0000)  worst U+0048
+[2] carry + negative pens: 1553 positions, worst offset error 0.2345 px (half a step = 0.1667)
+[3] advances are phase-independent
+[4] open from disk 92.5 ms -> shared 4.5 ms (21x)
+I/Raster: Raster: baked 162 cells (162 total) at 2 sizes — 1 pages (4.0 MB) in 11 ms
+I/Raster: Raster: baked 162 cells (162 total) at 2 sizes — 1 pages (4.0 MB) in 12 ms
+[4] openSharedWith: 6 fallback faces, 40 style probes, 20 cells byte-identical
+raster_font_test: all checks passed
+exit=0 wall=.255306085s
+
+## cell_key_test
+[1] cell key round-trip: 12288 combinations
+[2] style and size do not overlap
+[3] distinct inputs, distinct keys
+[3b] phase round-trip and independence: 6144 combinations
+[4] glyph key validity and zero contract
+[5] glyph keys distinct across Unicode
+cell_key_test: all checks passed
+exit=0 wall=.001839054s
+
+## shelf_packer_test
+[1] shelf advance and wrap
+[2] shelf height grows to its tallest cell
+[3] 400 cells, no overlap, all in bounds, 9 pages
+[4] a failed placement leaves the packer usable
+[5] oversized cells refused without opening pages
+[6] page cap honoured; 0 means unlimited
+[7] usedHeight high-water mark
+[8] reset
+shelf_packer_test: all checks passed
+exit=0 wall=.002166944s
+
+## outline_cache_test
+outline_cache_test: ok
+exit=0 wall=.022087030s
+
+## coverage_test (Release)
+coverage_test — CPU reference port of tiling.slang/coverage.slang
+
+PASS  A1 inside-just-right-of-left-edge @ shared-vertex scanline
+PASS  A2 outside-just-left-of-square @ shared-vertex scanline
+PASS  A3 outside-above-square (normal scanline, sanity)
+PASS  A4 inside-middle (normal scanline, sanity)
+PASS  B1 inside just under the arc's Y-extremum
+PASS  B2 outside far right of the arc at the extremum's scanline
+PASS  B3 outside just above the peak (sanity)
+PASS  C1 bottom edge scanline is exclusive (top-left fill rule), not filled
+PASS  C2 outside-just-left-of-square @ bottom-left shared vertex scanline
+INFO  D: cell true count=255, capacity=1024, within capacity
+PASS  D net-zero region stays empty despite many registrations in one cell
+INFO  E: cell true count=301, capacity=1024, within capacity
+PASS  E net-zero region stays empty despite many registrations in one cell (limitation not triggered this time)
+
+ALL PASS (0 failures)
+exit=0

@@ -1,0 +1,79 @@
+T20 AFTER (CORRECTED 2026-12-23T22:49:13Z): shipped defaults (flatten 1/2048 px, outline grid 1/1024 px) against the same corrected reference.
+
+selftest rectangle (known overlaps)            worst error 0 /255
+selftest triangle (half pixels on diagonal)    worst error 0 /255
+selftest quadratic arch, closed-form column area worst error 0.00519 /255 (column sum)
+selftest cubic     arch, closed-form column area worst error 0.00261 /255 (column sum)
+reference self-test: PASS
+
+######## Inter-SemiBold.ttf 
+# fidelity /home/nerio/code/minervarr/imgDito/assets/fonts/Inter-SemiBold.ttf | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels | FT max, FT mean (vs reference, nominal)
+   12   0 |     0.669    0.2132        4F |     0.669    0.2132 |     0.669     0.000 | 22924 |    19.623    2.3253
+   12   1 |     0.736    0.2140        AA |     0.673    0.2086 |     0.673     0.000 | 22499 |    21.464    2.5142
+   12   2 |     0.818    0.2188       119 |     0.743    0.2219 |     0.743     0.000 | 22480 |    19.961    2.3714
+   24   0 |     0.713    0.1778        DF |     0.713    0.1778 |     0.713     0.000 | 80058 |    22.818    2.1498
+   24   1 |     0.918    0.1828       119 |     0.765    0.1778 |     0.765     0.000 | 79886 |    24.115    2.1096
+   24   2 |     0.731    0.1793       10B |     0.687    0.1827 |     0.687     0.000 | 79849 |    28.374    2.3268
+   48   0 |     0.785    0.1315       172 |     0.785    0.1315 |     0.785     0.000 | 299144 |    27.020    1.4038
+   48   1 |     0.841    0.1327       153 |     0.837    0.1278 |     0.837     0.000 | 300237 |    29.898    1.3780
+   48   2 |     0.775    0.1302        38 |     0.723    0.1273 |     0.723     0.000 | 298702 |    26.161    1.5297
+  120   0 |     0.734    0.0729       172 |     0.734    0.0729 |     0.734     0.000 | 1807117 |    26.226    0.8469
+  120   1 |     0.793    0.0730        63 |     0.715    0.0730 |     0.715     0.000 | 1807549 |    25.892    0.8276
+  120   2 |     0.787    0.0731        B6 |     0.747    0.0725 |     0.747     0.000 | 1812880 |    25.661    0.9155
+# worst over all sizes and phases: nominal 0.918 /255, actual-offset 0.837 /255
+
+######## NewCM10-Regular.otf 
+# fidelity /home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf | 317 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels | FT max, FT mean (vs reference, nominal)
+   12   0 |     0.656    0.2016        A9 |     0.656    0.2016 |     0.592     0.233 | 21367 |    34.646    3.6233
+   12   1 |     0.719    0.1976        BE |     0.679    0.1941 |     0.571     0.233 | 21935 |    49.342    3.6752
+   12   2 |     0.722    0.2027       15A |     0.742    0.1998 |     0.600     0.261 | 21142 |    40.495    3.5708
+   24   0 |     0.662    0.1563        A3 |     0.662    0.1563 |     0.607     0.196 | 75935 |    42.300    3.2064
+   24   1 |     0.739    0.1573        DF |     0.751    0.1542 |     0.594     0.236 | 74434 |    42.948    3.3321
+   24   2 |     0.755    0.1577        A9 |     0.694    0.1579 |     0.588     0.214 | 74648 |    44.090    3.3223
+   48   0 |     0.693    0.1147        43 |     0.693    0.1147 |     0.588     0.197 | 286531 |    46.100    2.1279
+   48   1 |     0.763    0.1151        DE |     0.722    0.1129 |     0.586     0.241 | 286718 |    47.624    2.1870
+   48   2 |     0.748    0.1155        24 |     0.679    0.1139 |     0.593     0.204 | 284219 |    46.518    2.1562
+  120   0 |     0.694    0.0597        40 |     0.694    0.0597 |     0.604     0.202 | 1728223 |    50.939    1.2487
+  120   1 |     0.782    0.0604        40 |     0.711    0.0610 |     0.591     0.202 | 1724191 |    50.894    1.2948
+  120   2 |     0.810    0.0611       152 |     0.727    0.0606 |     0.605     0.181 | 1723830 |    47.253    1.2690
+# worst over all sizes and phases: nominal 0.810 /255, actual-offset 0.751 /255
+
+######## InterVariable.ttf 
+# fidelity /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels | FT max, FT mean (vs reference, nominal)
+   12   0 |     0.730    0.1996       153 |     0.730    0.1996 |     0.730     0.000 | 21408 |    18.402    2.5184
+   12   1 |     0.783    0.1967        DF |     0.704    0.1967 |     0.704     0.000 | 21325 |    20.946    2.5668
+   12   2 |     0.761    0.1949        4F |     0.678    0.1927 |     0.678     0.000 | 21446 |    18.568    2.7171
+   24   0 |     0.682    0.1718        D5 |     0.682    0.1718 |     0.682     0.000 | 74392 |    22.504    2.2260
+   24   1 |     0.795    0.1689       172 |     0.737    0.1704 |     0.737     0.000 | 75809 |    22.820    2.1414
+   24   2 |     0.775    0.1684       133 |     0.734    0.1682 |     0.734     0.000 | 75920 |    21.742    2.3475
+   48   0 |     0.730    0.1245       172 |     0.730    0.1245 |     0.730     0.000 | 280087 |    24.692    1.3641
+   48   1 |     0.776    0.1230       110 |     0.717    0.1208 |     0.717     0.000 | 281361 |    27.927    1.3786
+   48   2 |     0.756    0.1248        AA |     0.700    0.1249 |     0.700     0.000 | 282077 |    26.910    1.5091
+  120   0 |     0.829    0.0700       172 |     0.829    0.0700 |     0.829     0.000 | 1692254 |    25.023    0.8457
+  120   1 |     0.952    0.0706       119 |     0.786    0.0688 |     0.786     0.000 | 1699585 |    31.652    0.8441
+  120   2 |     0.801    0.0722        F0 |     0.718    0.0718 |     0.718     0.000 | 1699712 |    34.511    0.9298
+# worst over all sizes and phases: nominal 0.952 /255, actual-offset 0.829 /255
+
+######## InterVariable.ttf (variable: wght=700)
+# fidelity /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf var wght=700 | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.792    0.2153        67 |     0.792    0.2153 |     0.721     0.315 | 23284
+   12   1 |     0.854    0.2132        F0 |     0.785    0.2134 |     0.677     0.279 | 23344
+   12   2 |     0.829    0.2118        36 |     0.875    0.2110 |     0.684     0.248 | 23080
+   24   0 |     0.838    0.1832       172 |     0.838    0.1832 |     0.699     0.271 | 82746
+   24   1 |     0.863    0.1850       127 |     0.826    0.1838 |     0.855     0.252 | 82908
+   24   2 |     0.900    0.1865        D2 |     0.817    0.1831 |     0.758     0.269 | 82391
+   48   0 |     0.873    0.1242        61 |     0.873    0.1242 |     0.748     0.295 | 308261
+   48   1 |     0.955    0.1257        EB |     0.874    0.1267 |     0.702     0.295 | 308460
+   48   2 |     0.891    0.1229       16C |     0.822    0.1202 |     0.698     0.261 | 310621
+  120   0 |     0.900    0.0739       15A |     0.900    0.0739 |     0.717     0.370 | 1871012
+  120   1 |     1.031    0.0717       144 |     0.949    0.0718 |     0.711     0.357 | 1868605
+  120   2 |     0.904    0.0736        3F |     0.932    0.0729 |     0.760     0.312 | 1865469
+# worst over all sizes and phases: nominal 1.031 /255, actual-offset 0.949 /255

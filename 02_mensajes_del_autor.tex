@@ -1,0 +1,434 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{fvextra}
+\geometry{margin=2.5cm}
+
+\title{Mensajes del autor, en orden --- espacio de trabajo minervarr}
+\author{Nerio}
+\date{Creado el 2026-12-23T17:33:07Z}
+
+\begin{document}
+\maketitle
+
+\section*{Nota}
+Cada mensaje del autor se guarda palabra por palabra, sin corregir ni resumir, en el
+orden en que lleg\'o, siguiendo el m\'etodo de \texttt{musicAudioCreator/docs/02}.
+\textbf{Regla:} cada mensaje nuevo se agrega al final de este archivo, textual, y su
+hecho se anota en \texttt{linea\_de\_tiempo/generar.py}.
+
+Los mensajes 1 a 3 se guardaron despu\'es de haber llegado (en la sesi\'on del
+2026-12-23): su hora exacta no se registr\'o y no se inventa. Solo se sabe que son
+anteriores al mensaje 4. Los mensajes 2 y 4 son dictados y conservan sus dudas y
+repeticiones.
+
+\section*{Mensaje 1 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+check all the repos
+\end{Verbatim}
+
+\section*{Mensaje 2 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+`/home/nerio/code/minervarr/vulkan_font_engine` I  want to improve the code, maybe do all first party myself, `/home/nerio/code/minervarr/vk_compute` that can help to work that.
+[Request interrupted by user]
+
+Check the code, I want quality over everything, what can I do?
+\end{Verbatim}
+
+\section*{Mensaje 3 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+like I guess inside there is two ways to draw a font, right? msdf and bezier directly? (I remember the last one is super slow, like the GPU draws every time). Now I use it inside `Manito` project, and I think mstdf is also needed, but I just care about quality and I guess Bezier is the way... Help me
+\end{Verbatim}
+
+\section*{Mensaje 4 (2026-12-23T17:33:07Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Hola, ¿me escuchas? Bueno, voy a hablar en español a partir de ahora y quiero que todo lo demás se siga hablando pero sí entiendo, pero quiero que a partir de ahora hables en español. Y bueno, mira, quiero que guardes las conversaciones para que luego podamos crear una línea de tiempo. Igualito como en el proyecto Music Audio Creator. Tú puedes revisar ese proyecto y a eso me refiero. La idea es mantener un registro y para que evites hacer preguntas redundantes.
+\end{Verbatim}
+
+\section*{Mensaje 5 (2026-12-23T17:37:14Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Entonces lo que yo quiero es o sea, ¿sí entendiste mi mensaje? Yo quiero algo que me permita tener una fuente en alta calidad. Y eso es lo que usualmente voy a usar, porque voy a crear aplicaciones en C++ y voy a crear mis interfaces gráficas. Lo que yo necesito es de que se pueda leer todo de mejor forma. Incluso quisiera crear a futuro algo para leer PDFs. Y naturalmente yo quiero renderizarlo lo mejor posible. Entonces lo que yo quiero es que, o sea, entiendo que la fuente, el archivo fuente OTF o TTF son de los que tienen toda la información y lo que como tú los uses pues depende, ¿no? Puede ser destructivo o no. Mira, no sé cómo se puede hacer y quiero que me ayudes porque, claro que el sacrificio es el rendimiento, ¿no? Porque como anteriormente ha pasado que ha sido muy fiel, pero el problema es que costaba mucho. Requería mucho poder de cómputo. Entonces si tú pudieras averiguar cómo es que se puede trabajar sería chévere. Ya que MSDF o MSTDF funcionan, pero lo malo es de que esos métodos no tienen alta calidad. Por otro lado, las fuentes tienen sus como que claves, ¿no? A veces cuando la fuente te permite hacer, o sea, tiene como que parámetros de qué tan separado, qué tan junto, qué tan alto, qué tan abajo. ¿Sí o no? Entonces yo quisiera todo eso también. Y no sé cuál me conviene. La verdad que, como tú me entiendes hasta ahora, como que va a ser la filosofía de ese proyecto. Que las fuentes sean lo más fieles posibles. Y claro, no quisiera tampoco erradicar MSTDF o ese otro método. Porque creo que tiene su ventaja en algún lado, ¿no? Quiero que me expliques eso, porque si de otro modo es inútil y vale la pena quedarnos con solo uno y es suficiente, pues bueno, esa es el camino que deberíamos tomar.
+\end{Verbatim}
+
+\section*{Mensaje 6 (2026-12-23T17:42:48Z, hora de la sesi\'on al guardarlo; el mensaje lleg\'o cortado en ``¿S\'i me'')}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Entonces, hasta ahora el camino MSTDF o MTSDF es más especulativo o teórico, pero no lo veo práctico ahora en mis proyectos. Por otro lado, reducir la calidad no me agrada. Siempre hay yo sé que yo conozco muchas formas para optimizarlo con la GPU, entonces me parece pérdida de tiempo. Hoy en día, quiero que lo erradiques, pero tengo la esperanza de que se pueda guardar como en este control de versiones de Git en la nube, pues probablemente se pueda recuperar tarde o temprano, ¿no? ¿O tú crees que valga la pena No. Pensando lo mejor, solo quiero eliminarlo. Y sabes, no sé si es que cuando yo clone nuevamente tenga que clonar todos las ramas, etcétera. Entonces de alguna forma esté guardando una copia que esté oculta pero que sí mantenga el MTSDF. Entonces lo que yo quisiera es solamente copiar lo que actualmente tengo. No sé cómo funcione, tal vez sabes si es que así funciona. Mira, como resumen es que cuando yo estoy clonando el repositorio de la nube en este disco duro, pues que solamente clone o copie, ¿no?, lo que se ve. Y tal vez como que esto está en otra rama por AV, entonces tal vez se clone o no. A eso me refiero. O si es que lo borramos y quede como que un rastro, a eso me refiero también. Porque si es así, pues haz lo posible para erradicarlo. La cosa es que ya no lo quiero, nunca lo he usado, y no me parece bueno. Y la idea que propones de seguir tu plan, tu ruta de plan, me parece buena. Pero sí me encantaría que uses la computación con Vulkan. Hay ese proyecto, entonces ahí yo también quiero pensarlo mejor, porque mira, actualmente es como medio recursivo. Este proyecto utilizará la computación de Vulkan, ¿no? Entonces será un submódulo de este proyecto. Pero ¿y qué pasaría si es que hay otro proyecto grande que también usa ese submódulo, pero como parte del proyecto grande? No del submódulo de la de las fuentes, que también es otro, que también tiene un submódulo igual, el mismo submódulo. ¿Qué otra manera se podría trabajar? Porque parece un poco como que recursivo, ¿no? ¿Sí me
+\end{Verbatim}
+
+\section*{Mensaje 7 (2026-12-23T17:46:50Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, entonces si puedes solucionar eso, porque ya está programado en el la computación de Canvas, ese proyecto. Entonces no hay problema, ya. Igual tú tienes registro de qué es lo que puede salir mal, entonces podemos mejorar. Y sobre los demás proyectos, bueno, habría que transformarlos, porque tampoco me interesan seguir usando ese MSTDF o MTSDF. La idea es trabajar con las curvas de cierre directamente. Así que por ahí ya se va todo mejor. Ahora, voy a describir una meta que hay que lograr, entonces si yo quiero que tú trabajes todas todo lo de la ruta de mapa para así hacer una completa refacción de este proyecto, quiero que la hagas ahorita y para que yo copie y pegue y ya tú sepas qué hacer, pero además para que tú sepas también qué es lo que hay que hacer. Entonces ya tienes quiero que hagas un resumen primero antes que todo, lo leo y te aseguro qué partes hay bien.
+\end{Verbatim}
+
+\section*{Mensaje 8 (2026-12-23T17:49:43Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, ahora quiero que me expliques por en las reglas que cumplirás ahí en el último ítem sobre hacer una sola copia por aplicación. Y bueno, esto es porque sabemos que ya existen aplicaciones, pero si es que esto fuera un proyecto primero, proyecto único, entonces ¿cómo pondríamos cómo trabajaríamos, ¿no? Como yo he estado trabajando es pensar que este proyecto es uno único, entonces aquí mismo yo pongo todo, ¿no? Las librerías de primera fiesta, segunda y tercera fiesta, entonces esas librerías a veces se repiten en otros proyectos, pero es porque ese otro proyecto, digamos, de generar vídeos, ese proyecto necesita computarizar muchos datos y lo hago en Vulkan, entonces utilizo esa librería. Pero para usar las fuentes, las gráficas, o sea, para los textos, las letras, utilizo otra librería que dentro de esa misma librería también trabaja con la misma librería que trabajaba para procesar los datos computacionalmente con Vulkan. Entonces ahí ya me da como que una gran duda, ¿no? En resumen, ¿qué pasaría si es que no habrían otros proyectos? ¿Cómo es que dónde localizo, dónde pondría ese módulo, ¿no?
+\end{Verbatim}
+
+\section*{Mensaje 9 (2026-12-23T17:53:10Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, selecciona la mejor solución y la única solución creo que propusiste es la de usar una sola vez, pero entonces en el proyecto del renderizado de fuentes de letras quiero que documentes esto de manera alarmante tal vez, porque es muy importante, ¿no? Y es que en ese proyecto de la renderización de fuentes no va a existir el submódulo para computarizar datos con Vulkan. Entonces como es necesario tenerlo en algún lado del proyecto una sola vez, es necesario que el usuario sepa de que debe tener que clonar ese proyecto en algún otro lado, y de alguna forma tiene que relacionarlo para que ese procesador de fuentes de texto utilice ese proyecto, o sea, ese esa computación con Vulkan, y que el proyecto principal también utilice ese, ¿no? Ya entiendo. Bueno, solamente déjalo bien alarmante, como que, no sé, para que no pase de largo, ¿no? Y además, ahora ya quiero que generes una lista de qué es lo que tenemos que hacer, ¿no? Bueno, qué es lo que tienes que hacer. Y ya vemos si añadimos o quitamos algo. Pero sí tienes la idea, ¿no? Entonces la idea es repasar que sea de alta fidelidad y de que sea rápido, etcétera.
+\end{Verbatim}
+
+\section*{Mensaje 10 (2026-12-23T17:55:57Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, me parece bien. Ahora, pero quiero que antes que revises el proyecto de Music Audio Creator, porque adentro tiene como que unas indicaciones claras de cómo trabajar. Básicamente creo que tiene que crear una documentación en LaTeX, tiene que guardar una línea de tiempo, tiene que guardar mensajes, etcétera, etcétera, etcétera. Quiero que extraigas lo más importante, o todo de eso, ¿no? Pero que podamos utilizar acá. Para que tú también escribas esas indicaciones esas órdenes dentro del proyecto de renderizar para renderizar fuentes y así ya podemos continuar de largo y tú siempre lo tengas en cuenta.
+\end{Verbatim}
+
+\section*{Mensaje 11 (2026-12-23T17:57:36Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Me gusta, sí, eso ya está guardado, ¿verdad?
+\end{Verbatim}
+
+\section*{Mensaje 12 (2026-12-23T17:58:16Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+enviame el /goal mensaje
+\end{Verbatim}
+
+\section*{Mensaje 13 (2026-12-23T17:59:40Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+[El autor ejecutó /goal con el texto de docs/04, 4927 caracteres. Respuesta del sistema:]
+Goal condition is limited to 4000 characters (got 4927)
+\end{Verbatim}
+
+\section*{Mensaje 14 (2026-12-23T17:59:40Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+go
+\end{Verbatim}
+
+\section*{Mensaje 15 (2026-12-23T18:01:24Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, se tuvo que reducir la cantidad de palabras de 4900 a 4000 en la meta, pero lo que yo quiero es que la IA trabaje tal y como lo habíamos planeado. Entonces, si es que tú crees que va a funcionar porque la IA yo creo que funcionaría mejor si es que escribirías mucho de todo lo que con todos los detalles en un archivo y que pues, la IA lea ese archivo hasta y que itere hasta terminar ese archivo. Podría ser una idea. Una forma de trabajar, ¿no?
+\end{Verbatim}
+
+\section*{Mensaje 16 (2026-12-23T21:59:13Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+adelante
+\end{Verbatim}
+
+\section*{Mensaje 17 (2026-12-23T22:27:12Z, hora de la sesi\'on al guardarlo)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+recuerda, la máxima fidelidad. La idea no es hacer una copia, sino algo mucho mejor
+\end{Verbatim}
+
+\section*{Mensaje 18 (2026-12-23T22:31:08Z, hora de la sesi\'on al guardarlo)}
+El autor pregunt\'o ``como cambiar pixeles a prop\'osito'' y luego ``nueva meta entonces, \textquestiondown cu\'al ser\'ia?''. Claude propuso una meta y el autor la fij\'o con \texttt{/goal}, que sustituye a la anterior (texto en \texttt{docs/04\_goal.tex}, segunda meta):
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+fidelidad por encima de FreeType, medida contra una referencia exacta.
+
+1. Referencia propia. Construir una herramienta de pruebas que calcule la cobertura exacta de cada glifo en doble precisión, con la integral del área de la curva sin aplanar. Esa referencia sustituye a FreeType como vara de medir. FreeType queda solo como comparación informativa.
+2. Medir el error actual. Error máximo y medio de Sharp, por fuente (TrueType, CFF, variables), por tamaño y por fase de subpíxel. Hoy solo tengo medidas parciales: 4,3/255 en Inter y 2,1/255 en NewCM.
+3. Bajar el error a propósito. Probar tolerancias de aplanado (1/512, 1/2048) y, si no basta, un aplanado adaptativo por curvatura. Cada cambio se hace solo, con tabla de error y coste en µs por glifo. Se acepta únicamente si el error baja y el coste es razonable. Los hashes nuevos quedan declarados en docs/01.
+4. Casos donde un clon queda corto y se puede hacer mejor. Se miran por separado:
+   - contornos que se solapan en fuentes variables;
+   - fase de subpíxel con más resolución que los 3 pasos actuales;
+   - gamma y mezcla lineal bien definidas, medidas contra la referencia.
+5. Modo Exacto en 1/2048 por defecto. Se conecta a la caché de curvas por glifo en GPU, que es lo que hoy encarece el camino de punta a punta (8–10 ms para 5000 glifos de 24 px).
+6. Cierre honesto. SUMMARY.tex dice qué error tenía cada fuente antes y después, qué cambió de píxeles y qué queda para ti.
+
+Condición de término: no quedan casillas pendientes en docs/05, tools/cierre.py da ok, y para cada fuente de prueba el error máximo contra la referencia exacta es menor que el de antes, con la tabla guardada en docs/baseline.
+
+Reglas que se mantienen:
+
+- Nada de push.
+- Commits selectivos y sin trailers.
+- Todo en español.
+- Cada cambio de píxeles se declara.
+\end{Verbatim}
+
+\section*{Mensaje 19 (2026-12-24T00:24:12Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+has todos por favor
+\end{Verbatim}
+
+\section*{Mensaje 20 (2026-12-24T00:56:15Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+todos por favor
+\end{Verbatim}
+
+\section*{Mensaje 21 (2026-12-24T01:20:12Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Me gustaría que conectes con todos los proyectos que ya usen Vulkan Canvas. Entonces haría que hacer una refacción entre cómo se estructura, porque ahora tiene que ir afuera, ¿no? Y además la el proyecto de computarización con Vulkan tiene que también ir en la parte. separada para no usar dos veces, etcétera. ¿Podrías hacer eso por favor con todos los demás?
+\end{Verbatim}
+
+\section*{Mensaje 22 (2026-12-24T01:21:30Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Mira, no me importa, que tengan todo la última versión, todo lo que hemos hecho. Y no te olvides de empujar a la nube estos nuevos cambios. La idea es que lo último de lo último yo quiero que tengan todos los proyectos. Entonces, si ya lo tienes listo y hay que hacer otras refacciones en el medio, o sea, de paso, quiero que me envíes una meta. Entonces yo propongo esa meta y se continúa hasta terminarla.
+\end{Verbatim}
+
+\section*{Mensaje 23 (2026-12-24T01:21:53Z, hora UTC del archivo de sesi\'on)}
+El autor ejecut\'o \texttt{/goal} con el texto:
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Todos los proyectos que usan Vulkan Canvas comparten una sola copia del canvas, del motor de fuentes y de vk_compute, con todo lo hecho hasta T29, y los cambios están subidos a GitHub.
+
+Se da por cumplida solo si todo esto es verdad y está medido:
+1. Existen una sola vez, en /home/nerio/code/minervarr/, las carpetas vulkan_font_engine, Vk_Canvas_Lb_LAW y vk_compute. Ningún proyecto conserva una copia propia: ni submódulos, ni first_party/ anidados, ni la carpeta vk_canvas duplicada.
+2. Los once proyectos (audio_recorder, imgDito, interactiveMap, Klend-ario, Manito, Matrix_Player, simpleClock, streamer_C, Teleprompter_Vk, VideoPlayer, whisper_ui_cpp) apuntan a esas carpetas con FONT_ENGINE_DIR, VK_CANVAS_DIR y VKC_DIR.
+3. Cada proyecto compila y pasa sus pruebas con el motor actual (8 fases, unión de solapes, R16 opcional). Lo que no compile o no se pueda probar se declara, sin darlo por bueno.
+4. Cada cambio de píxeles de las apps se declara y se cuenta en capturas: antes y después, por app.
+5. Cada app tiene su paquete .zst (o equivalente) que arranca sin que el usuario haga nada con sudo.
+6. Se suben a GitHub solo los repos que cambiaron: el motor, el canvas y cada app. Sin force-push, con un commit selectivo por repo y sin trailers de atribución. Antes de cada push se comprueba que el repo compila.
+7. Pendientes de T29 incluidos: conectar el Exacto a una app (Manito), bufferDeviceAddress del canvas, el coste del Exacto en Intel, la sonda R16 en la RTX, y actualizar SUMMARY.tex y CLAUDE.md (todavía dicen 4 fases).
+8. Todo se documenta en .tex (docs/01, 05 y la línea de tiempo) y cierre.py da ok en cada repo con docs.
+\end{Verbatim}
+
+\section*{Mensaje 24 (2026-12-24T02:26:58Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+what do the monitor does?
+\end{Verbatim}
+
+\section*{Mensaje 25 (2026-12-24T02:27:35Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+now is not building anything
+\end{Verbatim}
+
+\section*{Mensaje 26 (2026-12-24T02:34:12Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+from 1 to 100 see how much it is now
+\end{Verbatim}
+
+\section*{Mensaje 27 (2026-12-24T02:35:50Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+cuales no tienen remoto?
+\end{Verbatim}
+
+\section*{Mensaje 28 (2026-12-24T02:42:40Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+`https://github.com/minervarr/streamer`
+\end{Verbatim}
+
+\section*{Mensaje 29 (2026-12-24T02:50:33Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+`https://github.com/minervarr/streamer` ahi lo quiero, el otro era un repositorio antiguo
+\end{Verbatim}
+
+\section*{Mensaje 30 (2026-12-24T02:52:46Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, quiero que hagas todo lo que queda por hacer, y si es que no ofrece Bueno, lo que entiendo es que con el sonda R16 en el RTX, o sea, ¿qué es eso? Pero entiendo de que no puedes ejecutar una versión sin encabezados, o sea, de manera, solamente invisible, diríamos, para que puedas tomar capturas, ¿no? Eso no se puede hacer, ¿o qué pasó? Porque creo que el canvas tiene una implementación que permite tomar capturas sin tener que abrir el programa como tal, ¿verdad? Pero si es que puedes implementarlo, implementalo y hazlo todo.
+\end{Verbatim}
+
+\section*{Mensaje 31 (2026-12-24T03:04:42Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+continue, you killed the session >:C
+\end{Verbatim}
+
+Nota de Claude: entre los mensajes anteriores y el siguiente el archivo de sesi\'on registra \texttt{[Request interrupted by user]} (2026-12-24T03:11:37Z), que no son palabras del autor.
+
+\section*{Mensaje 32 (2026-12-24T03:12:09Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+incluye todo conecta el exacto renderizador a manito, que es como ahora, ¿no? Lo que has hecho. Y el remoto de streamer _c, elimínalo. Solamente hay que quedarnos con el que es público. Y bueno, si quieres abre el video player en streamer. No importa, en sesión real.
+\end{Verbatim}
+
+\section*{Mensaje 33 (sin hora registrada (fuera del archivo de sesi\'on; texto citado de memoria de la sesi\'on, 2026-12-24))}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+nooo, I hate x11 :'(
+\end{Verbatim}
+
+\section*{Mensaje 34 (sin hora registrada (fuera del archivo de sesi\'on; texto citado de memoria de la sesi\'on, 2026-12-24))}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+The idea is instead have high quality always, duh
+\end{Verbatim}
+
+\section*{Mensaje 35 (sin hora registrada (fuera del archivo de sesi\'on; texto citado de memoria de la sesi\'on, 2026-12-24))}
+El autor ejecut\'o \texttt{/goal clear} (2026-12-24), sin hora registrada (fuera del archivo de sesi\'on; citado de memoria de la sesi\'on):
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+/goal clear
+\end{Verbatim}
+
+\section*{Mensaje 36 (2026-12-24T06:25:38Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+ask
+\end{Verbatim}
+
+\section*{Mensaje 37 (2026-12-24T06:26:24Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Eso lo haré luego. Lo que quiero saber ahora es de que ¿qué pasó con el trabajo en general?
+\end{Verbatim}
+
+\section*{Mensaje 38 (2026-12-24T06:28:10Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+antes de que compacte la conversación, quiero de que guardes todo lo más importante, todo lo que has hecho en memoria, de modo que luego podamos retomarlo
+\end{Verbatim}
+
+Nota de Claude: el archivo de sesi\'on registra aqu\'i el comando \texttt{/compact} (2026-12-24T06:29:44Z) y dos res\'umenes autom\'aticos de continuaci\'on; no son palabras del autor y no se guardan.
+
+\section*{Mensaje 39 (2026-12-24T06:31:29Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Entiende el presente proyecto. Ahora se trataba de que íbamos a mejorar la fuentes, el motor, y que pues íbamos a actualizar todos los demás. Sobre la refacción de este motor de texto de renderizado de texto, ¿qué hace falta?
+\end{Verbatim}
+
+\section*{Mensaje 40 (2026-12-24T06:31:56Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+lee todo lo que yo necesito en este proyecto. Debes tener ahí un archivo, creo que tienes que leer todo, lee todo y antes de todo léelo.
+\end{Verbatim}
+
+\section*{Mensaje 41 (2026-12-24T06:33:05Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Lee más, porque creo que hay una parte que te dice que hables en un cierto idioma. Tienes que leer todo.
+\end{Verbatim}
+
+\section*{Mensaje 42 (2026-12-24T06:33:34Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+No, no es lo único, porque si has cometido ese error pudiste haber hecho en otros, así que lee todo de vuelta.
+\end{Verbatim}
+
+\section*{Mensaje 43 (2026-12-24T06:36:12Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, ahora quiero que me digas qué es lo que hace falta hacer. Porque me gustaría que aceleremos todo esto orquestando muchos agentes. Entonces mira, tú revisa lo que había que hacer, lo que hace falta. Pero lo que yo ahora tengo en plan para arreglar o modificar es documentar muy bien todo y, si es posible, optimizarlo mediante una propuesta de teorema utilizando el lenguaje de programación Lean, Entonces tú puedes así como optimizar una fórmula por A/B, pero tienes que demostrarlo haciendo eso. Y además, sabes, me encantaría que lo documentes todo bien documentado, utilizando LaTeX con el tipo de estilo APA7X. Creo que hay un proyecto que es la LaTeX APA, algo así. Puedes revisar más detalles, ya lo tengo instalado en la computadora. Entonces quiero que hagas eso también.
+\end{Verbatim}
+
+\section*{Mensaje 44 (2026-12-24T06:40:57Z, hora UTC del archivo de sesi\'on)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Mira, ahorita la prioridad es los motores todos los motores. Y quiero comenzar con el motor de las letras, de renderizado de fuente. Luego quisiera hacer el de del canvas, después el del audio, el de los archivos, si no me equivoco, luego el de la computarización con Vulkan, tal vez podemos hacer, pero lo que esencialmente quiero que trabaje es arduamente son los motores, que los documentes muy bien que los pruebes muy bien y que las pruebas estén documentadas naturalmente. O sea, va a ser un trabajo súper extenso. Entonces, dime si es que tú puedes hacer eso, si es que tú puedes orquestar muchos agentes que tal vez ellos también generen subagentes, La cosa es que tienes toda la noche, yo voy a estar fuera, no voy a poder tocar nada, entonces tal vez un loop sea mejor que una meta, no sé, dime tú.
+\end{Verbatim}
+
+\section*{Mensaje 45 (2026-12-24T06:43:35Z, hora UTC del archivo de sesi\'on)}
+El autor ejecut\'o \texttt{/goal} con el texto:
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+documentar, probar y verificar formalmente los cinco motores, en este orden: E1 vulkan_font_engine, E2 Vk_Canvas_Lb_LAW, E3 audio_engine, E4 archive_engine, E5 vk_compute.
+
+TRABAJA ASI: lee vulkan_font_engine/CLAUDE.md, docs/01, docs/02 y sobre todo docs/07_plan_lean_y_manuales.tex (tu memoria; tras compactar, relee docs/07 y docs/01). Toma la primera casilla pendiente cuyas dependencias esten hechas y marcala SOLO con evidencia (comandos y numeros). Orquesta hasta 6 trabajadores a la vez en archivos distintos; los trabajadores NO hacen commit; un revisor distinto revisa cada tarea. Habla en ESPANOL; codigo, comentarios e identificadores en ingles. Decide por defecto y registralo en docs/01; no hagas preguntas.
+
+CADA MOTOR TERMINA CON: (1) manual APA 7 en docs/manual (apa7x, mode=long, ingles; sigue latexApaSeveTemplate/docs/ai-guide.tex) con latexmk sin avisos; (2) catalogo de pruebas con una entrada por cada prueba de ctest y script tools/check_test_catalog.py que falla si falta una; (3) corrida completa guardada en docs/baseline, con las saltadas (rc=77) listadas como saltadas; (4) teoremas Lean (proofs/, sin sorry ni axiomas nuevos, #print axioms) de las formulas que lo permitan, diciendo que funcion de C++ modelan.
+
+INNEGOCIABLE: NUNCA push ni cambiar remotos ni force-push. Commits solo del orquestador con git_wrapper, repo por repo y con el arbol limpio de otros cambios; sin trailers. NO tocar Matrix_Player/framework/audio_engine (tiene trabajo del autor sin guardar): E3 se hace en una copia en /home/nerio/pkg_t30/e3. No unificar las copias de audio_engine/archive_engine: solo declararlo. Matar procesos solo por el PID que yo lance, nunca pkill ni killall. Compilar en /home/nerio/pkg_t30, no en /tmp. Horas solo con date -u. Calidad primero: ninguna optimizacion sin teorema Y hashes iguales (o cambio de pixeles declarado). Lean demuestra el modelo, no el C++: dilo. Tras cada tarea: docs/02, generar.py, docs/01, docs/07, python3 -I tools/cierre.py, y clangd-ready ensure si cambia CMake.
+
+SE CUMPLE CUANDO: docs/07 no tiene casillas pendientes de E1 a E5, cierre.py da ok, y SUMMARY.tex dice con honestidad que se hizo, que no y que te toca a ti. Si algo bloquea, anotalo en docs/01 (Bloqueos) y sigue con otra tarea. Si se agota el tiempo, deja docs/07 al dia para retomar.
+\end{Verbatim}
+
+\section*{Mensaje 46 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+continue
+\end{Verbatim}
+
+\section*{Mensaje 47 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+nueva meta entoncea, dime cual podria zer
+\end{Verbatim}
+
+\section*{Mensaje 48 (sin hora registrada)}
+El autor ejecut\'o \texttt{/goal} con el texto (la propuesta de Claude, aceptada tal cual):
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+corregir los hallazgos reales que encontró la noche, empezando por el de seguridad. Cada corrección llevaría una prueba que falla antes y pasa después, y un teorema Lean donde se pueda. Es lo que más valor deja: la noche encontró los defectos, pero no arregló ninguno.
+
+El orden que propongo:
+
+1. archive_extract escribe fuera del destino por un enlace simbólico dentro del tar. Es lo más grave porque el defecto está copiado en 6 apps. No cambia píxeles ni comportamiento legítimo, así que el riesgo de la corrección es bajo. También entra sanitize_filename, que puede devolver "..". Además arreglaría que un archivo ilegible se pierda en silencio al comprimir, y que un tar cortado se extraiga como éxito.
+2. canvas_scene_hash: regrabar las líneas de la RTX 3050 y de la Intel 1003×611, que quedaron obsoletas. Con la RTX hace falta correr el banco en esa GPU.
+3. Audio: guardas para bits <= 0 y RingBuffer(0), y corregir el comentario del NaN a 16 bits, que dice "silencio" y no lo es.
+4. Aplanado: el comentario |D|/8 es falso por factor 2. Corregirlo mejora la garantía real a 1/2048 px, pero sube los segmentos por √2 y cambia píxeles. Eso lo decides tú, así que lo dejaría fuera de la meta automática
+\end{Verbatim}
+
+\section*{Mensaje 49 (2026-12-24T18:24:57Z, hora de este registro)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+no olvides las documentscionea
+\end{Verbatim}
+
+\section*{Mensaje 50 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Hay una aplicación que es llamada Matrix Player, seguro la puedes verificar. Lo que yo quiero es que hagas una auditoría con agentes y que utilices la documentación de LaTeX y la documentación de Lian para poder optimizar ciertos detalles. Y en este caso, como es una auditoría muy compleja, quiero que lo hagas desde cero, paso por paso. Y si es que hay fórmulas que se está utilizando y no son fáciles de referenciar, quiero que las referencias demostrándolas con Lian y que las documentes con LaTeX. Demorará mucho, así que tómate tu tiempo y hazlo uno por uno. Tengo todo el tiempo. Entonces, para continuar, quiero que me mandes una meta para que la podamos definir y así puedas trabajar hasta cumplir esa meta.
+\end{Verbatim}
+
+\section*{Mensaje 51 (sin hora registrada)}
+El autor ejecut\'o \texttt{/goal} con el texto (la propuesta de Claude, aceptada tal cual):
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Auditar Matrix_Player desde cero, módulo por módulo y en este orden: core (decodificador, EQ, estadísticas, biblioteca/DB), luego gui, luego la parte de la app que usa el framework. En cada módulo: (1) inventario de lo que hace y de cada fórmula numérica que usa (dB, ganancias, filtros del EQ, remuestreo, promedios y estadísticas, escalas de la GUI, tiempos y animaciones), con archivo:línea; (2) por cada fórmula que no tenga una referencia fácil (norma, libro, artículo), una demostración en Lean 4 del modelo, diciendo qué función de C++ modela, sin sorry ni axiomas nuevos, con #print axioms; (3) búsqueda de defectos y de optimizaciones reales, cada una con medición y, si cambia el resultado, declarada como cambio de comportamiento; (4) documentación en LaTeX, el manual APA 7 (apa7x) de Matrix_Player ampliado con un capítulo de auditoría por módulo, con las fórmulas y sus referencias o pruebas, compilado con latexmk sin avisos, y un catálogo de pruebas con check_test_catalog.py. Cada módulo lo hacen trabajadores en paralelo y lo revisa otro agente distinto. Corregir solo con prueba que falla antes y pasa después. Sin push. No tocar framework/audio_engine (tiene tu trabajo sin guardar): se audita en una copia. Se cumple cuando cada módulo tiene su capítulo, su catálogo y sus teoremas, docs/ y cierre.py están al día y el SUMMARY dice con honestidad qué se hizo, qué no y qué te toca.
+\end{Verbatim}
+
+\section*{Mensaje 52 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Try again
+\end{Verbatim}
+
+\section*{Mensaje 53 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Try again
+\end{Verbatim}
+
+\section*{Mensaje 54 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+continue
+\end{Verbatim}
+
+\section*{Mensaje 55 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Entonces, para aclarar el asunto, se está haciendo todo esto como para optimizar sin que se pierda, sin degradar la calidad, ¿verdad? O sea, que sea 100% fideligno a lo que el archivo de música puede hacer, o tal vez no en Matrix Player, pero tal vez en otro ámbito, ¿verdad? Entonces, quiero que me hagas un resumen ahorita porque estoy como que después de mucho tiempo, estás trabajando, ya perdí la onda. ¿En qué estás haciendo? Y porque la idea era trabajar primero los motores, ¿verdad?
+\end{Verbatim}
+
+\section*{Mensaje 56 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+No entiendo, la identidad de las pistas en las bibliotecas. No entiendo nada de eso. Luego la rotación de la clave. Eso es para Android, si no me equivoco. Para poder compilar con versión de lanzamiento y que esté firmado, ¿no? Mira, creo que Matrix Player ya tiene eso, así que solamente copia y pégalo. Porque sí me importa que todas las aplicaciones de Android ya tengan esa clave, esa llave. Y que hagas empujes todo lo que has hecho ahorita, que lo empujes le mandes un commit, ¿no? O un envío con el mensaje todo actualizado. Quiero que todo ya esté actualizado. No quiero guardar nada. Quiero que, imagínate pues que voy a formatear esto mañana o incluso hoy día más tarde, ¿no? Entonces necesito que todo ya esté en la nube, listo para que si es que esto se borra no pase ningún problema.
+\end{Verbatim}
+
+\section*{Mensaje 57 (sin hora registrada; interrumpido por el autor, ver 58)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Sobre el framework Audio Engine, bueno, el motor de audio creo que es un proyecto único también. Me gustaría que, si lo has revisado, que me digas, ¿no? Si es que está solucionado el asunto de que hay como iteraciones o, bueno, recursividad en los módulos que se usen, los proyectos. Sucede que como en la librería para generar fuentes con Vulkan se tenía un proyecto de computarización con Vulkan que tiene que estar usado para que el renderizador de fuentes de Vulkan funcione, pero entonces ese computarizador de Vulkan tenía que estar dentro de la carpeta del proyecto principal al lado de del motor para renderizar las fuentes, y no que el computarizador de Vulkan esté dentro de del renderizador de fuentes. Esa es una idea. Por eso que el motor de audio creo que también tiene algo similar, y si podrías revisarlo y corregirlo sería chévere. Y ya, no importa si es que lo mandas, o sea, todo tiene que estar guardado. ¿A qué te refieres que tengo trabajo sin guardar? Quiero que esté en la nube, y si es que lo puedes terminar esos trabajos, termínalos, y que sincronices todo, porque la cosa es tener un solo motor de audio, ¿no? Si hagas mezcla, o sea, si tienes varias versiones, algunos con algunas mejoras, otros con otras, es como una mezcla, un merge. Luego en Streamer sí, ese es un proyecto que está en privado, no vas a poder subir si no me equivoco. Olvídate de ese, porque ese es como un backup, un respaldo, pero no importa. Lo que yo quiero es que hay otro, ¿no? Hay otro repositorio que sí es público de Streamer. Sube ahí todos los cambios, que ese sea el único oficial, el que te di, el Streamer _c, que esté olvidado, porque de hecho elimínalo completamente. Y obviamente antes de eliminarlo haz que todo esté dentro de solamente Streamer. Ese es el repositorio público. Finalmente, Music Audio Creator. Ahorita te voy a pasar
+\end{Verbatim}
+
+\section*{Mensaje 58 (sin hora registrada; el mismo texto completo, con el bloque pegado)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Sobre el framework Audio Engine, bueno, el motor de audio creo que es un proyecto único también. Me gustaría que, si lo has revisado, que me digas, ¿no? Si es que está solucionado el asunto de que hay como iteraciones o, bueno, recursividad en los módulos que se usen, los proyectos. Sucede que como en la librería para generar fuentes con Vulkan se tenía un proyecto de computarización con Vulkan que tiene que estar usado para que el renderizador de fuentes de Vulkan funcione, pero entonces ese computarizador de Vulkan tenía que estar dentro de la carpeta del proyecto principal al lado de del motor para renderizar las fuentes, y no que el computarizador de Vulkan esté dentro de del renderizador de fuentes. Esa es una idea. Por eso que el motor de audio creo que también tiene algo similar, y si podrías revisarlo y corregirlo sería chévere. Y ya, no importa si es que lo mandas, o sea, todo tiene que estar guardado. ¿A qué te refieres que tengo trabajo sin guardar? Quiero que esté en la nube, y si es que lo puedes terminar esos trabajos, termínalos, y que sincronices todo, porque la cosa es tener un solo motor de audio, ¿no? Si hagas mezcla, o sea, si tienes varias versiones, algunos con algunas mejoras, otros con otras, es como una mezcla, un merge. Luego en Streamer sí, ese es un proyecto que está en privado, no vas a poder subir si no me equivoco. Olvídate de ese, porque ese es como un backup, un respaldo, pero no importa. Lo que yo quiero es que hay otro, ¿no? Hay otro repositorio que sí es público de Streamer. Sube ahí todos los cambios, que ese sea el único oficial, el que te di, el Streamer _c, que esté olvidado, porque de hecho elimínalo completamente. Y obviamente antes de eliminarlo haz que todo esté dentro de solamente Streamer. Ese es el repositorio público. Finalmente, Music Audio Creator. Ahorita te voy a pasar 
+
+[pegado por el autor]
+echo "# musicAudioCreator" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/minervarr/musicAudioCreator.git
+git push -u origin main
+\end{Verbatim}
+
+\section*{Mensaje 59 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Claro, no puedo utilizar Windows ahora, tampoco me importa utilizarlo, necesito certificados para poder instalarlo, así que por ahora no me importa Windows, solamente Android y Linux.
+\end{Verbatim}
+
+\section*{Mensaje 60 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Stavo pensando y quiero comenzar con algún motor y lo que quiero es que ahora cuando tengo un repositorio no es que únicamente sea el código fuente y lo necesario para compilarlo, ¿no? Tal vez shaders o CMake, pero si no es que existe además documentación, existe pruebas, o sea, tests. Y eso contamina el repositorio. Quiero que sea opcional clonarlo. A lo que voy es que puedo crear otro repositorio dedicado como documentación de la computarización con Vulkan, o pruebas de la computarización con Vulkan. Entonces eso ya son submódulos que estén dentro del repositorio principal. Pero incluso ni siquiera haría falta Entonces esa es la idea, de modo que no haya contaminación y lo que mínimamente veas sea el código como tal. Incluso el readme.md eso sería eliminado, porque básicamente ya habría un archivo para las documentaciones, un repositorio para eso. Y si tú quieres ver algo más detallado, podrías redirigirte a una página web donde yo explique todo eso, ¿no? Yo siento que se está perdiendo mucho la esencia de que es un repositorio donde mi idea es donde debe estar únicamente código y a todo lo demás administrativo, publicitario. Debe estar aparte y no debe contaminar. Entonces, quiero que me des una idea de cuántos repositorios debería crear si quisiera hacer eso. Y si es que, ¿qué podrías necesitar tú para que tú lo hagas? En otro caso, entonces podríamos automatizar con un programa, ¿no? Algo así. O sea, lo que al final quiero como resultado es que cuando yo esté creando un proyecto nuevo y solo necesite un motor de audio, no es que tenga que clonar la documentación, clonar los ejemplos. O sea, únicamente listo para usar como si yo ya supiera cómo usar. Y si es que en caso necesito documentación, pues clono el repositorio de documentación y listo. A veces siento que es como que mucha contaminación al proyecto, donde hay documentación en el código fuente, los ejemplos y las pruebas. O sea, no me gusta.
+\end{Verbatim}
+
+\section*{Mensaje 61 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Entonces ya tienes la idea de lo que yo quiero. Y por lo tanto, lo que propongo es que estos códigos que ya estén todos en la nube. Revisa en serio que todo esté en la nube. Entonces, una vez estemos asegurados de que todo está en la nube y que si yo tengo por una suposición tengo que formatear la computadora, podría recuperar esos mismos archivos tal cual. Esa es la meta. Ahora, esto va a ser paulatino. La idea es que poco a poco yo vaya poniendo en privado los repositorios antiguos, históricos, en donde tengan todo el historial. Y vaya a crear uno nuevo en donde no tenga nada. Tenga lo mínimo. Entonces, ya se pueda comenzar desde un buen punto el asunto de la organización. Etcétera. Lo último que quiero es clonar y tener que demorarme un ciclo para una cosita. Entonces quiero que me hagas una lista, porque yo voy a tener que crear los repositorios uno por uno. O si tal vez tú podrías ayudarme a crear un programa que no necesite del de GitHub, pero que sí me pueda... un script de Python tal vez, en donde, bueno, sea mucho más fácil tal vez que yo registre con un token o ejecute, no sé, mi token, algo así, ¿no? Un cookies, galletas, algo así que no necesite yo utilizar el programa GitHub, pero que me permita crear repositorios automáticamente y tal vez incluso cambiar su estado de público a privado, etcétera. O tal vez ya existe algo que sí sirva. Lo que yo no quiero es que pueda interferir con mis comandos de git o git wrapper, etcétera. Yo quiero tener el control. Y solo quiero que tú me ayudes a generar una lista en donde el programa lea y esa lista la genere con sus parámetros de público, privado, etcétera. O como te repito, si existe un programa que podamos como adecuar ciertas cositas y o a un programa que necesite una importación para pues trabajar, sería chévere, porque así tú te asegurarías de que todo funcione bien.
+\end{Verbatim}
+
+\section*{Mensaje 62 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+No creo que `
+
+[pegado por el autor]
+New personal access token (classic)
+
+` permita manejar los repositorios...
+\end{Verbatim}
+
+\section*{Mensaje 63 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+listo, continue
+\end{Verbatim}
+
+\section*{Mensaje 64 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Bueno, ahora que puedes crear repositorios y borrar o cambiar de público a privado, primero quiero que todos los motores sean privados. Ahora, si es que están al día hazlo, y si es que no está al día, pues sube todo lo necesario. Y bueno, bueno, no te olvides hacer merge, mezcla todas las ramas, solo necesito una rama ya. La rama principal tiene que tener todo al día. Los demás las demás ramas mézclalas, no importa. Entonces luego de eso, y luego de que esté en privado, en lugar de público, quiero que generes un nuevo repositorio. Ahí únicamente va a estar el código fuente y su licencia. Nada más, código fuente y licencia. Luego va a haber otro repositorio para la documentación de ese código fuente, otro repositorio para los ejemplos, las pruebas de ese motor. Entonces serían tres repositorios en general. Ninguno es submódulo de otro, o sea, todos son independientes. Pero ¿cómo podríamos ejecutar las pruebas? He estado pensando de que si tenemos una carpeta raíz como minervar, dentro de esa carpeta podemos tener los tres repositorios. Entonces, cmake de las pruebas se encargaría de revisar alrededor, ¿no? Pero nunca debe estar adentro para evitar esa recursividad de que la documentación clona esto, pero a la vez el mismo archivo que requiere la documentación está clonando el otro y así. Aunque no va a suceder, pero para evitar situaciones así. Que no esté junto. Entonces el primer paso es hacer eso con todos los motores. Luego es hacer lo mismo pero con los programas como tal. Por ejemplo, Matrix Player, que utiliza muchos motores, tendría que tener solamente en su proyecto, en su repositorio del código fuente, ese código fuente con los submódulos de los motores, ¿no? Y como deba estar ordenado. O sea, el canvas necesita la computarización, o de que la fuente y entonces para evitar recursividad, etcétera, etcétera, etcétera. El punto es de que únicamente debe haber la licencia y el código fuente. El readme, las documentaciones, los ejemplos van aparte de la misma forma. Entonces la nomenclatura es con prefijos. Doc subguión y el nombre en modo camello, ¿no? Camel case. El punto es que es con prefijos. Doc para documentación, test y source code, src, ¿verdad? Y chévere, creo que eso estaría todo. Hagamos una primera prueba con lo que te dije, los motores, y luego comenzamos con todo lo demás.
+\end{Verbatim}
+
+\section*{Mensaje 65 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Me gusta, entonces quiero que los vayas empujando y que esté al día. No quiero que guardes el historial del repositorio que está en privado, ¿vale? Solamente desde cero y utiliza git wrapper para hacer el push y el commit. Porque solamente crea el repo y asegúrate de usar git wrapper.
+\end{Verbatim}
+
+\section*{Mensaje 66 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+Me gusta. Ahora coordinemos para crear una meta. Quiero que eso esté en todo, desde matrix hasta todo. Al menos claro, todo. ¿Me entiendes? Y para eso quiero darte una meta para que lo cumplas. Y no termines de trabajar hasta cumplir esa meta.
+\end{Verbatim}
+
+\section*{Mensaje 67 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+[/goal] Dejar cada proyecto propio de Nerio dividido en tres repositorios de GitHub independientes y sin historial: src_Nombre, doc_Nombre y test_Nombre (texto completo de la meta, fijado con /goal; ver SUMMARY.tex, seccion de la division en tres repositorios).
+\end{Verbatim}
+
+\end{document}

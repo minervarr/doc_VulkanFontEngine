@@ -1,0 +1,40 @@
+# T9 fuzz_test seed 20261223, 300000 mutants, ASan+UBSan, scaled 4096 px load + walkOutline included, 2026-12-23T20:03:38          1118  CFF has no Top DICT
+         828  CharStrings INDEX missing
+         410  Private DICT malformed
+        1492  Top DICT malformed
+           1  add
+          13  call operand
+          13  callsubr without Subrs
+          14  component args truncated
+           1  component matrix truncated
+         799  component point index out of range
+           8  component scale truncated
+           7  component truncated
+         920  composite nesting too deep
+         764  contours not ascending
+          12  endPts truncated
+         127  flag repeat overruns
+           1  flag repeat truncated
+          98  flags truncated
+           1  flex operands
+          55  glyph header truncated
+        7697  glyph id out of range
+       18893  glyph outside CharStrings
+       11740  glyph outside loca/glyf
+         192  instructions past glyph
+         250  no supported outline table (glyf/CFF)
+       92616  not a CFF1 table
+         120  operand stack overflow
+         138  rmoveto operands
+           6  seac component not found
+         225  subroutine index out of range
+          14  subroutines nested too deep
+          34  too many points
+           3  truncated escape
+           3  truncated number
+          10  unsupported escape operator
+         106  unsupported operator
+           1  vmoveto operands
+          17  x coordinates truncated
+           7  y coordinates truncated
+fuzz_test: ok

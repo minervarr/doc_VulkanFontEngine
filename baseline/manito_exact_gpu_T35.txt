@@ -1,0 +1,12 @@
+T35 (2026-12-24T05:07:03Z): Manito --exact-text now runs the Exact coverage on the GPU.
+Manito commit fd15172: FrameRenderer::init_exact_gpu imports the renderer's own Vulkan device into vk_compute and initializes vfe::exact::Rasterizer on it (one device, no second context). CPU model stays as the fallback, and the CLI prints which one it uses.
+vk_compute commit d965741: import_device falls back to vkWaitSemaphoresKHR / vkGetSemaphoreCounterValueKHR / vkGetBufferDeviceAddressKHR when the renderer's device sits under a Vulkan 1.1 instance (the core names resolve to null there; the first Intel run crashed with a null call in wait_ticket).
+Run: QuadraticFormula 1280x720 t=2.
+  RTX 3050: "exact text: GPU (vk_compute on the renderer's device)".
+  Intel UHD: same line.
+  Intel vs RTX: 7 of 921,600 px differ, max channel diff 1.
+  plain vs exact (either GPU): 2,045 px changed, max 59 (same scale as the CPU-model counts in T32).
+Tests: Manito ctest 25/25; vk_compute "ninja check" exit 0 on both GPUs.
+Limits: one scene, one frame; video cost of the GPU path not measured; -j / --parte still do not use --exact-text.
+
+T39 (2026-12-24T05:50:57Z): direct evidence for the canvas's bufferDeviceAddress. Manito now prints Rasterizer::deviceOutputAvailable() (true only when the imported device has bufferDeviceAddress): RTX 3050 -> yes, Intel UHD -> yes, on the device the canvas Renderer itself created.

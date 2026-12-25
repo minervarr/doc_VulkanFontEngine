@@ -1,0 +1,68 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry,longtable,array,enumitem}
+\geometry{margin=2.2cm}
+\title{Meta: refacci\'on completa del motor de fuentes (BORRADOR para revisi\'on del autor)}
+\author{Nerio; redacta Sonnet 5.5}
+\date{Borrador del 2026-12-23; no se ejecuta hasta que el autor lo apruebe}
+\begin{document}\maketitle
+
+\section*{Objetivo}
+Un motor de fuentes y texto de \textbf{m\'axima fidelidad} a los archivos OTF/TTF, todo propio (``first party''),
+para las interfaces gr\'aficas C++ del autor y, a futuro, un lector de PDF. La calidad manda sobre la velocidad;
+el rendimiento se consigue con cach\'es y con la GPU (\texttt{vk\_compute}), nunca bajando la calidad.
+
+\section*{Reglas permanentes (del autor)}
+\begin{itemize}[nosep]
+  \item Responder en espa\~nol; c\'odigo, comentarios e identificadores en ingl\'es.
+  \item Antes de leer nada: \texttt{registro/01\_decisiones\_y\_respondido.tex}. No repetir preguntas ya respondidas.
+  \item Guardar cada mensaje nuevo en \texttt{registro/02\_mensajes\_del\_autor.tex} y su evento en \texttt{registro/linea\_de\_tiempo/generar.py}. Horas solo con \texttt{date -u}.
+  \item Escribir con \texttt{git\_wrapper}; \textbf{nunca push} ni cambiar remotos sin orden expl\'icita.
+  \item Documentaci\'on en \texttt{.tex}. Medir antes de afirmar; ninguna mejora de velocidad que cambie la calidad.
+  \item Una optimizaci\'on debe dar los mismos p\'ixeles, o un error medido y declarado.
+  \item \textbf{DECIDIDO (mensaje 9):} \texttt{vk\_compute} existe \emph{una sola vez} por proyecto, como carpeta hermana en \texttt{framework/}. El motor de fuentes y \texttt{vk\_canvas} \textbf{no} lo traen como submódulo; la alerta est\'a en \texttt{vulkan\_font\_engine/docs/00\_LEER\_PRIMERO\_vk\_compute.tex}.
+\end{itemize}
+
+\section*{Fases (en orden; cada una termina con pruebas verdes y registro actualizado)}
+\begin{enumerate}[label=\textbf{F\arabic*.},leftmargin=*]
+  \setcounter{enumi}{-1}
+  \item \textbf{L\'inea base y seguridad.} Resolver los submódulos sucios de \texttt{vulkan\_font\_engine}; ejecutar y guardar los resultados de \texttt{area\_raster\_test}, \texttt{raster\_font\_test}, \texttt{text\_paths\_test} y \texttt{coverage\_test}; etiquetar \texttt{mtsdf-final} en \texttt{vulkan\_font\_engine} y \texttt{Vk\_Canvas\_Lb\_LAW}.
+  \item \textbf{Eliminar MTSDF/MSDF.} Borrar \texttt{msdf.*}, shaders \texttt{msdf\_*}, \texttt{tools/atlas\_gen}, \texttt{tools/msdf\_readability}, el submódulo \texttt{msdfgen} y la ruta de texto MTSDF de \texttt{vk\_canvas}. Migrar cada aplicaci\'on (\texttt{Manito}, \texttt{Matrix\_Player}, \texttt{simpleClock}, \texttt{VideoPlayer}, \texttt{whisper\_ui\_cpp}, \texttt{imgDito}, \texttt{Teleprompter\_Vk}, \texttt{audio\_recorder}, \texttt{Klend-ario}). Texto en movimiento: provisionalmente Sharp por tama\~no y Exact, hasta F3. Sin reescribir historia.
+  \item \textbf{Analizador \texttt{sfnt} propio.} Tablas \texttt{head, maxp, hhea, hmtx, cmap (4, 12), loca, glyf (simples y compuestos), CFF}, m\'as \texttt{OS/2} y \texttt{name}. Todo acotado y con l\'imite de recursi\'on; fuzz propio. Prueba diferencial contra FreeType, glifo por glifo, en todas las fuentes incluidas (los contornos CFF deben coincidir exactamente en unidades de fuente). Migrar \texttt{outline\_cache}, \texttt{glyph\_raster} y \texttt{font}; FreeType queda \emph{solo} como or\'aculo de pruebas, no en el producto.
+  \item \textbf{Curvas exactas en la GPU.} Primero un documento de dise\~no que se muestra al autor. Las curvas de cada glifo se suben una vez; el shader calcula cobertura exacta por p\'ixel; rotar o escalar solo cambia una matriz. Usa \texttt{vk\_compute} donde convenga, con respaldo por CPU. Criterio: error contra la referencia de Sharp medido y declarado, y milisegundos por fotograma medidos.
+  \item \textbf{Funciones de la fuente.} GSUB (ligaduras, alternos, versalitas), posicionamiento de marcas (GPOS), m\'etricas verticales completas, y fuentes variables (\texttt{fvar, avar, gvar, HVAR, CFF2}) con tama\~no \'optico.
+  \item \textbf{Higiene.} \texttt{CMakeLists.txt} ra\'iz con presets y \texttt{ctest} en Linux; borrar \texttt{platform/android} retirado y el alias \texttt{vk\_font\_core}; Slang $\to$ GLSL si la medici\'on y la simplicidad lo justifican; documentaci\'on en \texttt{.tex}.
+  \item \textbf{Informe final} \texttt{SUMMARY.tex}: qu\'e se hizo, mediciones, lo que queda al autor. (El lector de PDF es otra meta, posterior.)
+\end{enumerate}
+
+\section*{Lista de tareas (borrador; se a\~nade o se quita lo que el autor diga)}
+\begin{enumerate}[leftmargin=*,label=\textbf{T\arabic*.}]
+  \item \textbf{F0} Resolver los subm\'odulos sucios; guardar resultados base de las 4 pruebas; etiquetar \texttt{mtsdf-final} (motor y \texttt{Vk\_Canvas\_Lb\_LAW}).
+  \item \textbf{F0} Medir y guardar la base de rendimiento (\texttt{canvas\_bench}, tiempo de bake de Sharp) y de fidelidad (error contra FreeType por glifo y tama\~no).
+  \item \textbf{F1} Quitar MTSDF del motor (c\'odigo, shaders, herramientas, \texttt{msdfgen}).
+  \item \textbf{F1} Quitar la ruta MTSDF de \texttt{vk\_canvas} y sus pruebas; ajustar \texttt{text\_paths\_test}.
+  \item \textbf{F1} Migrar las 9 aplicaciones; comprobar que compilan y que el texto sale igual de bien.
+  \item \textbf{F2} Analizador \texttt{sfnt}: \texttt{head, maxp, hhea, hmtx, cmap, OS/2, name}.
+  \item \textbf{F2} Contornos: \texttt{loca/glyf} (simples y compuestos) y CFF (subrutinas, flex, \texttt{seac}).
+  \item \textbf{F2} Pruebas diferenciales contra FreeType (todas las fuentes incluidas) y fuzz propio con l\'imites de memoria y recursi\'on.
+  \item \textbf{F2} Migrar \texttt{outline\_cache}, \texttt{glyph\_raster}, \texttt{font}; sacar FreeType del producto (solo pruebas).
+  \item \textbf{F3} Documento de dise\~no de curvas exactas en la GPU (se muestra al autor antes de programar).
+  \item \textbf{F3} Prototipo con cobertura exacta por p\'ixel; medir error vs Sharp y ms por fotograma; elegir con n\'umeros.
+  \item \textbf{F3} Conexi\'on con \texttt{vk\_compute} una sola vez (\texttt{import\_device}); CMake falla claro si hay dos copias o ninguna; respaldo por CPU.
+  \item \textbf{F3} Revisar la velocidad de Sharp (bake paralelo y en GPU) \emph{sin cambiar ning\'un p\'ixel}.
+  \item \textbf{F4} GSUB (ligaduras, alternos, versalitas) y marcas; m\'etricas verticales completas.
+  \item \textbf{F4} Fuentes variables con tama\~no \'optico.
+  \item \textbf{F5} \texttt{CMakeLists.txt} ra\'iz, presets, \texttt{ctest}; borrar demo Android y alias \texttt{vk\_font\_core}; decidir Slang $\to$ GLSL.
+  \item \textbf{F6} Revisi\'on final de fidelidad y velocidad (n\'umeros antes/despu\'es), \texttt{SUMMARY.tex}, registro y l\'inea de tiempo al d\'ia.
+\end{enumerate}
+
+\section*{Supuestos de Claude (el autor los corrige)}
+\begin{itemize}[nosep]
+  \item ``Curvas de cierre'' = contornos cerrados de curvas B\'ezier, rellenados con cobertura exacta.
+  \item MTSDF se retira conservando una etiqueta de Git; no se borra la historia.
+  \item Hinting sigue descartado (deforma el dise\~no).
+  \item Los idiomas complejos (\'arabe, devanagari) quedan fuera por ahora; se cubre lat\'in y matem\'aticas.
+\end{itemize}
+\end{document}

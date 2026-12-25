@@ -1,0 +1,82 @@
+#version 450
+layout(local_size_x = 64) in;
+struct CellDesc { uint w; uint h; uint accOff; uint covOff; };
+layout(push_constant) uniform Push { uint edgeCount; uint pad0, pad1, pad2; } push;
+layout(std430, set = 0, binding = 0) readonly buffer Edges { vec4 edges[]; };
+layout(std430, set = 0, binding = 1) readonly buffer EdgeCell { uint edgeCell[]; };
+layout(std430, set = 0, binding = 2) readonly buffer Cells { CellDesc cells[]; };
+layout(std430, set = 0, binding = 3) buffer Acc { int acc[]; };
+layout(std430, set = 0, binding = 4) buffer Cov { uint cov[]; };
+const float kAreaScale = 65536.0;
+void addFixed(uint rowBase, int xi, int w, float v) {
+  if (xi < 0 || xi > w) return;
+  float f = v * kAreaScale;
+  int q = int(f < 0.0 ? f - 0.5 : f + 0.5);
+  if (q == 0) return;
+  atomicAdd(acc[rowBase + uint(xi)], q);
+}
+void main() {
+  uint i = gl_GlobalInvocationID.x;
+  if (i >= push.edgeCount) return;
+  vec4 e = edges[i];
+  CellDesc c = cells[edgeCell[i]];
+  int w = int(c.w);
+  int h = int(c.h);
+  if (w <= 0 || h <= 0) return;
+  if (e.y == e.w) return;
+  float p0x = e.x, p0y = e.y, p1x = e.z, p1y = e.w;
+  float dir = 1.0;
+  if (p0y > p1y) {
+    float t;
+    t = p0x; p0x = p1x; p1x = t;
+    t = p0y; p0y = p1y; p1y = t;
+    dir = -1.0;
+  }
+  int stride = w + 1;
+  float dxdy = (p1x - p0x) / (p1y - p0y);
+  int yi = int(floor(p0y));
+  int yEnd = int(ceil(p1y));
+  float x = p0x;
+  if (yi < 0) { x += dxdy * (0.0 - p0y); yi = 0; }
+  for (; yi < h && yi < yEnd; ++yi) {
+    float rowTop = float(yi);
+    float segTop = max(p0y, rowTop);
+    float segBottom = min(p1y, rowTop + 1.0);
+    float dy = segBottom - segTop;
+    if (dy <= 0.0) continue;
+    float xnext = x + dxdy * dy;
+    float d = dy * dir;
+    float x0 = min(x, xnext);
+    float x1 = max(x, xnext);
+    x0 = clamp(x0, 0.0, float(w));
+    x1 = clamp(x1, 0.0, float(w));
+    float x0floor = floor(x0);
+    float x1ceil = ceil(x1);
+    int x0i = clamp(int(x0floor), 0, w);
+    int x1i = clamp(int(x1ceil), 0, w);
+    uint rowBase = c.accOff + uint(yi) * uint(stride);
+    if (x1i <= x0i + 1) {
+      float xmf = 0.5 * (x + xnext) - x0floor;
+      addFixed(rowBase, x0i, w, d - d * xmf);
+      addFixed(rowBase, x0i + 1, w, d * xmf);
+    } else {
+      float s = 1.0 / (x1 - x0);
+      float x0f = x0 - x0floor;
+      float a0 = 0.5 * s * (1.0 - x0f) * (1.0 - x0f);
+      float x1f = x1 - x1ceil + 1.0;
+      float am = 0.5 * s * x1f * x1f;
+      addFixed(rowBase, x0i, w, d * a0);
+      if (x1i == x0i + 2) {
+        addFixed(rowBase, x0i + 1, w, d * (1.0 - a0 - am));
+      } else {
+        float a1 = s * (1.5 - x0f);
+        addFixed(rowBase, x0i + 1, w, d * (a1 - a0));
+        for (int xi = x0i + 2; xi < x1i - 1; ++xi) addFixed(rowBase, xi, w, d * s);
+        float a2 = a1 + float(x1i - x0i - 3) * s;
+        addFixed(rowBase, x1i - 1, w, d * (1.0 - a2 - am));
+      }
+      addFixed(rowBase, x1i, w, d * am);
+    }
+    x = xnext;
+  }
+}

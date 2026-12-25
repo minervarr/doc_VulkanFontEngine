@@ -1,0 +1,4 @@
+ok   InterVariable.ttf                  axes=2 instances=35 mismatches=0
+ok   AdwaitaSans-Italic.ttf             axes=2 instances=35 mismatches=0
+ok   AdwaitaSans-Regular.ttf            axes=2 instances=35 mismatches=0
+var_compare_test: 3 fonts, 105 instances, 1226960 glyph loads (1226960 identical, 0 both refuse), 0 mismatches

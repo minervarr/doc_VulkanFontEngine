@@ -1,0 +1,88 @@
+T12 exact_vkc_test + vk_compute discovery, 2026-12-23T22:19:48Z. vk_compute = sibling folder ../vk_compute (v1.0.0, commit 5032191), imported with vkc::import_device; the test plays the host program.
+Font NewCM10-Regular.otf, 27 glyphs. Gate: GPU within 1/255 of the CPU backend, <= 4 + 0.02% of pixels differing.
+
+######## exact_vkc_test --bench
+[CPU backend] 27 cells, 0 differ from the model; stats cpuBatches=1
+
+#### device: Intel(R) UHD Graphics (TGL GT1) (host queues 1, bufferDeviceAddress yes)
+  [scale       0.0 deg  12 px] 27 cells, 1728 px: GPU vs CPU differing 0, max 0/255
+  [scale       0.0 deg  24 px] 27 cells, 6055 px: GPU vs CPU differing 1, max 1/255
+  [scale       0.0 deg 120 px] 27 cells, 137520 px: GPU vs CPU differing 13, max 1/255
+  [phase 1/3   0.0 deg  24 px] 27 cells, 5871 px: GPU vs CPU differing 1, max 1/255
+  [rot 15     15.0 deg  24 px] 27 cells, 9164 px: GPU vs CPU differing 1, max 1/255
+  [rot 45     45.0 deg  24 px] 27 cells, 12194 px: GPU vs CPU differing 1, max 1/255
+  [rot 90     90.0 deg  24 px] 27 cells, 6186 px: GPU vs CPU differing 0, max 0/255
+  [rot 45     45.0 deg 120 px] 27 cells, 285246 px: GPU vs CPU differing 15, max 1/255
+  [4000 cells 120 px] 2 GPU batches, 33823430 px: differing 2277, max 1/255
+  [forced overflow] fallbacks=1, bytes equal to the CPU backend: yes
+  -- wall ms per call of Rasterizer::rasterize (bytes back in host memory; median of 7 after 2 warm-ups), matrix: rot 20 deg
+  glyphs    px |  GPU(vkc) GPU no-read       CPU | batches
+    phases per call (ms): plan 0.09, upload 0.01, gpu submit+wait 0.18, read 0.01
+     100    12 |      0.29        0.60      0.88 | 1
+    phases per call (ms): plan 0.90, upload 0.17, gpu submit+wait 2.81, read 0.05
+    1000    12 |      3.90        3.82      9.10 | 1
+    phases per call (ms): plan 4.46, upload 1.03, gpu submit+wait 8.01, read 0.25
+    5000    12 |     13.27       13.80     45.55 | 1
+    phases per call (ms): plan 0.09, upload 0.01, gpu submit+wait 0.52, read 0.02
+     100    24 |      0.65        0.79      1.15 | 1
+    phases per call (ms): plan 0.89, upload 0.14, gpu submit+wait 4.10, read 0.08
+    1000    24 |      5.21        5.08     12.09 | 1
+    phases per call (ms): plan 4.47, upload 0.92, gpu submit+wait 8.55, read 0.45
+    5000    24 |     14.30       12.15     60.46 | 1
+    phases per call (ms): plan 0.09, upload 0.01, gpu submit+wait 1.50, read 0.09
+     100   120 |      1.71        2.04      3.25 | 1
+    phases per call (ms): plan 0.90, upload 0.16, gpu submit+wait 10.22, read 1.91
+    1000   120 |     12.51       10.73     34.16 | 1
+    phases per call (ms): plan 4.52, upload 0.96, gpu submit+wait 50.75, read 10.54
+    5000   120 |     63.82 (3 batches)    170.85 | 3
+  [device address] address 0x755000000, 10104 bytes read by a plain-Vulkan shader, 0 of 9164 differ from the host output
+
+#### device: NVIDIA GeForce RTX 3050 Laptop GPU (host queues 2, bufferDeviceAddress yes)
+  [scale       0.0 deg  12 px] 27 cells, 1728 px: GPU vs CPU differing 0, max 0/255
+  [scale       0.0 deg  24 px] 27 cells, 6055 px: GPU vs CPU differing 2, max 1/255
+  [scale       0.0 deg 120 px] 27 cells, 137520 px: GPU vs CPU differing 9, max 1/255
+  [phase 1/3   0.0 deg  24 px] 27 cells, 5871 px: GPU vs CPU differing 2, max 1/255
+  [rot 15     15.0 deg  24 px] 27 cells, 9164 px: GPU vs CPU differing 1, max 1/255
+  [rot 45     45.0 deg  24 px] 27 cells, 12194 px: GPU vs CPU differing 1, max 1/255
+  [rot 90     90.0 deg  24 px] 27 cells, 6186 px: GPU vs CPU differing 1, max 1/255
+  [rot 45     45.0 deg 120 px] 27 cells, 285246 px: GPU vs CPU differing 13, max 1/255
+  [4000 cells 120 px] 2 GPU batches, 33823430 px: differing 1573, max 1/255
+  [forced overflow] fallbacks=1, bytes equal to the CPU backend: yes
+  -- wall ms per call of Rasterizer::rasterize (bytes back in host memory; median of 7 after 2 warm-ups), matrix: rot 20 deg
+  glyphs    px |  GPU(vkc) GPU no-read       CPU | batches
+    phases per call (ms): plan 0.09, upload 0.02, gpu submit+wait 0.39, read 0.01
+     100    12 |      0.39        0.19      0.87 | 1
+    phases per call (ms): plan 0.89, upload 0.26, gpu submit+wait 1.09, read 0.05
+    1000    12 |      1.81        1.37      9.12 | 1
+    phases per call (ms): plan 4.41, upload 1.26, gpu submit+wait 2.76, read 0.21
+    5000    12 |      7.41        6.84     45.47 | 1
+    phases per call (ms): plan 0.09, upload 0.02, gpu submit+wait 0.63, read 0.01
+     100    24 |      0.61        0.21      1.15 | 1
+    phases per call (ms): plan 0.90, upload 0.23, gpu submit+wait 3.47, read 0.10
+    1000    24 |      3.64        1.78     12.10 | 1
+    phases per call (ms): plan 4.45, upload 1.24, gpu submit+wait 8.83, read 0.46
+    5000    24 |      9.47        7.91     60.60 | 1
+    phases per call (ms): plan 0.09, upload 0.03, gpu submit+wait 1.20, read 0.12
+     100   120 |      1.47        1.20      3.27 | 1
+    phases per call (ms): plan 0.90, upload 0.24, gpu submit+wait 8.86, read 1.74
+    1000   120 |     11.14        8.50     34.17 | 1
+    phases per call (ms): plan 4.43, upload 1.25, gpu submit+wait 43.33, read 8.70
+    5000   120 |     57.23 (3 batches)    171.22 | 3
+  [device address] address 0xdfa3fe0000, 10104 bytes read by a plain-Vulkan shader, 0 of 9164 differ from the host output
+
+all checks passed on 2 device(s)
+
+######## cmake -P cmake/test_vkc_discovery.cmake (dummy vk_compute folders)
+-- PASS none_falls_back_to_cpu
+-- PASS none_but_required
+-- PASS copy_inside_engine
+-- PASS two_copies
+-- PASS same_copy_is_fine
+-- all vk_compute discovery cases passed
+
+######## manual run of the same cases with the REAL vk_compute (messages the user sees):
+none + VFE_REQUIRE_GPU=ON ->  'vk_compute not found (looked for ...) and VFE_REQUIRE_GPU=ON. Clone vk_compute as a sibling folder of the engine, or pass -DVFE_VKC_DIR=<path>.'
+copy inside engine        ->  'found a copy of vk_compute INSIDE the engine: <path>  ... must exist ONCE per program, as a sibling folder'
+two copies                ->  'TWO different copies of vk_compute: already in this build: <A> / the engine's folder: <B>'
+
+######## mutation check: the discovery test fails when the 'inside the engine' rule is removed (run once by hand; case copy_inside_engine FAILED, exit 1)

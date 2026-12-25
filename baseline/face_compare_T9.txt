@@ -1,0 +1,2 @@
+# T9 face_compare_test (RasterFace first party vs FreeType oracle), stride 7, ASan+UBSan, 2026-12-23T19:58:47Z
+face_compare_test: 69 fonts (0 not openable by either), 13565952 codepoint lookups, 828 metric checks, 616230 glyph cells, 0 mismatches

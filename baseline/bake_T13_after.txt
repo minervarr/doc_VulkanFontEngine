@@ -1,0 +1,25 @@
+T13 AFTER, 2026-12-23T22:27:26Z. Same method as bake_T13_before.txt (Release -O2, single thread, minimum of 25 repetitions).
+== before NewCM10-Regular.otf
+   12 |     1.51     3.51      7.86    12.89 |         67 | 5252dbf5db68eecc
+   24 |     1.51     3.96     12.40    17.88 |        235 | 5d854943d4bc6188
+   48 |     1.52     5.61     22.20    29.34 |        896 | 057060e68afb5589
+  120 |     1.52     8.76     61.61    71.89 |       5409 | 86ccd4930c7b345c
+# combined hash 48a2396964acb4ed
+== after NewCM10-Regular.otf
+   12 |     1.52     2.96      6.10    10.57 |         67 | 5252dbf5db68eecc
+   24 |     1.51     4.33      9.97    15.82 |        235 | 5d854943d4bc6188
+   48 |     1.52     4.53     18.54    24.59 |        896 | 057060e68afb5589
+  120 |     1.52     7.84     52.68    62.04 |       5409 | 86ccd4930c7b345c
+# combined hash 48a2396964acb4ed
+== before InterVariable.ttf
+   12 |     0.61     2.14      4.19     6.95 |         67 | 12dbf79aef51296e
+   24 |     0.61     2.31      7.13    10.05 |        238 | 57e2a91adbabb9a8
+   48 |     0.62     2.58     14.23    17.43 |        887 | dea933904449ae48
+  120 |     0.62     3.00     47.61    51.22 |       5353 | 60d4f4e6ef402160
+# combined hash a022b8a4a164f0ae
+== after InterVariable.ttf
+   12 |     0.61     1.77      3.40     5.78 |         67 | 12dbf79aef51296e
+   24 |     0.61     1.93      6.07     8.61 |        238 | 57e2a91adbabb9a8
+   48 |     0.61     2.17     12.66    15.44 |        887 | dea933904449ae48
+  120 |     0.61     2.64     42.07    45.33 |       5353 | 60d4f4e6ef402160
+# combined hash a022b8a4a164f0ae

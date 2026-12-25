@@ -1,0 +1,3 @@
+T27 effect of 4 subpixel phases on two apps. Debug builds against the working engine; captures compared pixel by pixel with the ones after T24 (apps_T24.txt).
+Matrix_Player: 26 captures, 11 identical, 15 changed (2,822-9,441 pixels each of 921,600; max channel difference 126). Klend-ario: 6 scenes, 6 changed (2,415-7,717 pixels each; max channel difference 108). Text only: glyph positions move to the nearest quarter pixel instead of the nearest third.
+Not rebuilt: apps with their own pinned engine copy, Manito.

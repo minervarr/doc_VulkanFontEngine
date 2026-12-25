@@ -1,0 +1,16 @@
+T31 r16_check (2026-12-24): the R16 coverage atlas on the RTX, WITHOUT the canvas (raw Vulkan, no surface), because text_r16_probe needs VK_EXT_headless_surface and the NVIDIA ICD does not offer it.
+What it checks: R16_UNORM / R8_UNORM format features, exact upload+readback of the atlas, and the texture unit's LINEAR filter (2x blit) against a CPU bilinear. It does NOT run the text shader or the sRGB blend (that stays measured only on Intel, text_r16_probe).
+r16_check on Intel(R) UHD Graphics (TGL GT1): 16 glyphs of 24 px in a 128x128 atlas
+  R16_UNORM: optimal-tiling features sampled=1 linear-filter=1 blit-src=1 blit-dst=1 transfer=11
+  R16_UNORM: upload+readback EXACT; 2x LINEAR blit vs CPU bilinear: worst 0.002 /255
+  R8_UNORM : optimal-tiling features sampled=1 linear-filter=1 blit-src=1 blit-dst=1 transfer=11
+  R8_UNORM : upload+readback EXACT; 2x LINEAR blit vs CPU bilinear: worst 0.500 /255
+  filtered R16 vs filtered R8: worst 0.872 /255, 1524 of 65536 texels differ by more than 0.5/255
+r16_check: ok
+r16_check on NVIDIA GeForce RTX 3050 Laptop GPU: 16 glyphs of 24 px in a 128x128 atlas
+  R16_UNORM: optimal-tiling features sampled=1 linear-filter=1 blit-src=1 blit-dst=1 transfer=11
+  R16_UNORM: upload+readback EXACT; 2x LINEAR blit vs CPU bilinear: worst 0.002 /255
+  R8_UNORM : optimal-tiling features sampled=1 linear-filter=1 blit-src=1 blit-dst=1 transfer=11
+  R8_UNORM : upload+readback EXACT; 2x LINEAR blit vs CPU bilinear: worst 0.500 /255
+  filtered R16 vs filtered R8: worst 0.872 /255, 1530 of 65536 texels differ by more than 0.5/255
+r16_check: ok

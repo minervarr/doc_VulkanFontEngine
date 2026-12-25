@@ -1,0 +1,12 @@
+ppem 0: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 5: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 9: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 12: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 13: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 17: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 24: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 48: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 120: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 300: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 1000: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches
+ppem 4096: outline_compare_test: 69 fonts, 187092 glyphs, 20395646 points compared, 0 refused by both, 0 mismatches

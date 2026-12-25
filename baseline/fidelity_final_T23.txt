@@ -1,0 +1,31 @@
+T23 CLOSING TABLE (2026-12-23T23:10:10Z): maximum error of the engine's Sharp coverage against the exact double-precision reference, in /255, worst over the 3 subpixel phases and 315-319 code points.
+BEFORE = the engine before T20 (flatten 1/128 px, FreeType's 1/64 px grid; docs/baseline/fidelity_T19_before.txt).
+AFTER  = shipped defaults (flatten 1/2048 px, outline grid 1/1024 px; docs/baseline/fidelity_T20_after.txt).
+A perfect 8-bit result cannot go below 0.5. Both columns use the same corrected reference.
+
+font                          px |   before ->    after | improvement
+Inter-SemiBold.ttf            12 |     7.73 ->     0.82 | x9.5
+Inter-SemiBold.ttf            24 |     8.86 ->     0.92 | x9.6
+Inter-SemiBold.ttf            48 |     8.56 ->     0.84 | x10.2
+Inter-SemiBold.ttf           120 |    12.34 ->     0.79 | x15.6
+Inter-SemiBold.ttf           all |    12.34 ->     0.92 | x13.4   <== worst over all sizes
+
+NewCM10-Regular.otf           12 |     5.25 ->     0.72 | x7.3
+NewCM10-Regular.otf           24 |     5.56 ->     0.76 | x7.4
+NewCM10-Regular.otf           48 |     5.73 ->     0.76 | x7.5
+NewCM10-Regular.otf          120 |     5.93 ->     0.81 | x7.3
+NewCM10-Regular.otf          all |     5.93 ->     0.81 | x7.3   <== worst over all sizes
+
+InterVariable.ttf             12 |     8.00 ->     0.78 | x10.2
+InterVariable.ttf             24 |     8.46 ->     0.80 | x10.6
+InterVariable.ttf             48 |     8.60 ->     0.78 | x11.1
+InterVariable.ttf            120 |    10.51 ->     0.95 | x11.0
+InterVariable.ttf            all |    10.51 ->     0.95 | x11.0   <== worst over all sizes
+
+InterVariable.ttf (variabl    12 |     7.52 ->     0.85 | x8.8
+InterVariable.ttf (variabl    24 |     8.96 ->     0.90 | x9.9
+InterVariable.ttf (variabl    48 |     9.36 ->     0.95 | x9.8
+InterVariable.ttf (variabl   120 |    11.34 ->     1.03 | x11.0
+InterVariable.ttf (variabl   all |    11.34 ->     1.03 | x11.0   <== worst over all sizes
+
+Max error smaller than before for every font AND every size listed: YES

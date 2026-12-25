@@ -1,0 +1,14 @@
+# T9 ctest, Debug ASan+UBSan, 2026-12-23T20:05:25Z
+ 1/12 Test  #1: vfe_gpos_kern_test ...............   Passed    0.23 sec
+ 2/12 Test  #2: vfe_glyph_raster_test ............   Passed    0.09 sec
+ 3/12 Test  #3: vfe_area_raster_test .............   Passed    3.25 sec
+ 4/12 Test  #4: vfe_raster_font_test .............   Passed    0.61 sec
+ 5/12 Test  #5: vfe_cell_key_test ................   Passed    0.00 sec
+ 6/12 Test  #6: vfe_shelf_packer_test ............   Passed    0.00 sec
+ 7/12 Test  #7: vfe_outline_cache_test ...........   Passed    0.08 sec
+ 8/12 Test  #8: vfe_sfnt_test ....................   Passed   28.51 sec
+ 9/12 Test  #9: vfe_outline_compare_test .........   Passed   52.14 sec
+10/12 Test #10: vfe_outline_synth_test ...........   Passed    0.02 sec
+11/12 Test #11: vfe_fuzz_test ....................   Passed   14.77 sec
+12/12 Test #12: vfe_face_compare_test ............   Passed  106.62 sec
+100% tests passed out of 12

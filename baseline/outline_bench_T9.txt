@@ -1,0 +1,11 @@
+# T9 bench: first-party loadOutline vs FT_Load_Glyph(NO_HINTING) at 24 px, Release -O2, first 3000 glyphs x3
+computermodern/NewCM10-Regular.otf CFF  glyphs=3000  mine    1.79 us/glyph   freetype    2.56 us/glyph  ratio 0.70x
+newcomputermodern/NewCM10-Bold.otf CFF  glyphs=3000  mine    1.66 us/glyph   freetype    2.43 us/glyph  ratio 0.68x
+ts/fonts/unfonts-core/UnBatang.ttf TT   glyphs=3000  mine    1.17 us/glyph   freetype    1.15 us/glyph  ratio 1.02x
+onts/unfonts-core/UnBatangBold.ttf TT   glyphs=3000  mine    1.32 us/glyph   freetype    1.30 us/glyph  ratio 1.01x
+fonts/fandol/FandolKai-Regular.otf CFF  glyphs=3000  mine    4.38 us/glyph   freetype    5.83 us/glyph  ratio 0.75x
+onts/fandol/FandolFang-Regular.otf CFF  glyphs=3000  mine    4.11 us/glyph   freetype    5.96 us/glyph  ratio 0.69x
+haranoaji/HaranoAjiMincho-Bold.otf CFF  glyphs=3000  mine    4.87 us/glyph   freetype    5.03 us/glyph  ratio 0.97x
+anoaji/HaranoAjiMincho-Regular.otf CFF  glyphs=3000  mine    4.76 us/glyph   freetype    4.87 us/glyph  ratio 0.98x
+s/fandol/FandolBraille-Display.otf CFF  glyphs=257  mine    6.37 us/glyph   freetype    5.53 us/glyph  ratio 1.15x
+s/fandol/FandolBraille-Regular.otf CFF  glyphs=257  mine    2.92 us/glyph   freetype    2.38 us/glyph  ratio 1.23x

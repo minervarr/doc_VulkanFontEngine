@@ -1,0 +1,154 @@
+T24: overlapping contours, measured against the exact reference (2026-12-24T00:02:15Z). Hybrid yardstick (tools/fidelity default): each glyph is measured against the exact AREA reference, except glyphs whose contours overlap (the nonzero-union reference, 1024 sub-scanlines, differs from the area reference by more than 0.75/255 in some pixel of any of the 3 phases): those are measured against the union and reported as their own group. 'no-union' = the engine with unionOverlaps=false (what T20-T23 shipped); 'with-union' = shipped now. Errors in /255; a perfect 8-bit result cannot go below 0.5; the union reference carries ~0.3/255 of its own sampling noise.
+
+######## Inter-SemiBold no-union
+# fidelity /home/nerio/code/minervarr/imgDito/assets/fonts/Inter-SemiBold.ttf | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.669    0.2128        4F |     0.669    0.2128 |     0.669     0.000 | 21093 | overlapping glyphs (vs union): 24 cells, max 108.948 mean  1.7490
+   12   1 |     0.736    0.2134        AA |     0.673    0.2081 |     0.673     0.000 | 20658 | overlapping glyphs (vs union): 24 cells, max  82.535 mean  1.8177
+   12   2 |     0.735    0.2182        38 |     0.729    0.2214 |     0.729     0.000 | 20650 | overlapping glyphs (vs union): 24 cells, max 107.629 mean  1.8131
+   24   0 |     0.713    0.1774        DF |     0.713    0.1774 |     0.713     0.000 | 73485 | overlapping glyphs (vs union): 24 cells, max 117.744 mean  1.3925
+   24   1 |     0.762    0.1819        40 |     0.697    0.1770 |     0.697     0.000 | 73298 | overlapping glyphs (vs union): 24 cells, max  85.051 mean  1.0028
+   24   2 |     0.731    0.1789       10B |     0.687    0.1826 |     0.687     0.000 | 73196 | overlapping glyphs (vs union): 24 cells, max 120.455 mean  1.1633
+   48   0 |     0.706    0.1314        E0 |     0.706    0.1314 |     0.706     0.000 | 275801 | overlapping glyphs (vs union): 23 cells, max 113.057 mean  0.8584
+   48   1 |     0.792    0.1325        DF |     0.709    0.1278 |     0.709     0.000 | 276879 | overlapping glyphs (vs union): 23 cells, max  99.168 mean  0.8764
+   48   2 |     0.775    0.1305        38 |     0.723    0.1273 |     0.723     0.000 | 275291 | overlapping glyphs (vs union): 23 cells, max 122.227 mean  0.8239
+  120   0 |     0.711    0.0729        B5 |     0.711    0.0729 |     0.711     0.000 | 1665414 | overlapping glyphs (vs union): 23 cells, max 118.762 mean  0.5821
+  120   1 |     0.793    0.0729        63 |     0.710    0.0732 |     0.710     0.000 | 1666069 | overlapping glyphs (vs union): 23 cells, max 112.187 mean  0.5765
+  120   2 |     0.787    0.0732        B6 |     0.707    0.0725 |     0.707     0.000 | 1670882 | overlapping glyphs (vs union): 23 cells, max 116.827 mean  0.5662
+# worst over all sizes and phases: nominal 0.793 /255, actual-offset 0.729 /255
+# overlapping glyphs (measured against the nonzero union, 282 glyph cells): worst 122.227 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+
+######## Inter-SemiBold with-union
+# fidelity /home/nerio/code/minervarr/imgDito/assets/fonts/Inter-SemiBold.ttf | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.669    0.2128        4F |     0.669    0.2128 |     0.669     0.000 | 21093 | overlapping glyphs (vs union): 24 cells, max   0.682 mean  0.2509
+   12   1 |     0.736    0.2134        AA |     0.673    0.2081 |     0.673     0.000 | 20658 | overlapping glyphs (vs union): 24 cells, max   0.754 mean  0.2536
+   12   2 |     0.735    0.2182        38 |     0.729    0.2214 |     0.729     0.000 | 20650 | overlapping glyphs (vs union): 24 cells, max   0.754 mean  0.2550
+   24   0 |     0.713    0.1774        DF |     0.713    0.1774 |     0.713     0.000 | 73485 | overlapping glyphs (vs union): 24 cells, max   0.695 mean  0.2622
+   24   1 |     0.762    0.1819        40 |     0.697    0.1770 |     0.697     0.000 | 73298 | overlapping glyphs (vs union): 24 cells, max   0.752 mean  0.2641
+   24   2 |     0.731    0.1789       10B |     0.687    0.1826 |     0.687     0.000 | 73196 | overlapping glyphs (vs union): 24 cells, max   0.794 mean  0.2626
+   48   0 |     0.706    0.1314        E0 |     0.706    0.1314 |     0.706     0.000 | 275801 | overlapping glyphs (vs union): 23 cells, max   0.690 mean  0.2592
+   48   1 |     0.792    0.1325        DF |     0.709    0.1278 |     0.709     0.000 | 276879 | overlapping glyphs (vs union): 23 cells, max   0.796 mean  0.2631
+   48   2 |     0.775    0.1305        38 |     0.723    0.1273 |     0.723     0.000 | 275291 | overlapping glyphs (vs union): 23 cells, max   0.753 mean  0.2630
+  120   0 |     0.711    0.0729        B5 |     0.711    0.0729 |     0.711     0.000 | 1665414 | overlapping glyphs (vs union): 23 cells, max   0.719 mean  0.2634
+  120   1 |     0.793    0.0729        63 |     0.710    0.0732 |     0.710     0.000 | 1666069 | overlapping glyphs (vs union): 23 cells, max   0.772 mean  0.2691
+  120   2 |     0.787    0.0732        B6 |     0.707    0.0725 |     0.707     0.000 | 1670882 | overlapping glyphs (vs union): 23 cells, max   0.835 mean  0.2628
+# worst over all sizes and phases: nominal 0.793 /255, actual-offset 0.729 /255
+# overlapping glyphs (measured against the nonzero union, 282 glyph cells): worst 0.835 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+
+######## NewCM10 no-union
+# fidelity /home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf | 317 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.656    0.2014        A9 |     0.656    0.2014 |     0.592     0.233 | 20380 | overlapping glyphs (vs union): 14 cells, max  25.296 mean  0.7264
+   12   1 |     0.719    0.1974        BE |     0.679    0.1940 |     0.571     0.233 | 20886 | overlapping glyphs (vs union): 14 cells, max  31.609 mean  0.7126
+   12   2 |     0.722    0.2024       15A |     0.742    0.1997 |     0.600     0.261 | 20165 | overlapping glyphs (vs union): 14 cells, max  28.574 mean  0.7196
+   24   0 |     0.662    0.1562        A3 |     0.662    0.1562 |     0.607     0.196 | 72416 | overlapping glyphs (vs union): 14 cells, max  64.201 mean  0.7119
+   24   1 |     0.739    0.1574        DF |     0.689    0.1543 |     0.594     0.199 | 70950 | overlapping glyphs (vs union): 14 cells, max  76.830 mean  0.6634
+   24   2 |     0.755    0.1575        A9 |     0.694    0.1578 |     0.588     0.214 | 71154 | overlapping glyphs (vs union): 14 cells, max  58.654 mean  0.6879
+   48   0 |     0.693    0.1145        43 |     0.693    0.1145 |     0.588     0.197 | 273207 | overlapping glyphs (vs union): 14 cells, max  71.092 mean  0.4904
+   48   1 |     0.763    0.1152        DE |     0.722    0.1129 |     0.586     0.199 | 273253 | overlapping glyphs (vs union): 14 cells, max  80.024 mean  0.5197
+   48   2 |     0.748    0.1156        24 |     0.679    0.1140 |     0.593     0.185 | 271002 | overlapping glyphs (vs union): 14 cells, max  95.561 mean  0.4861
+  120   0 |     0.694    0.0597        40 |     0.694    0.0597 |     0.604     0.202 | 1656145 | overlapping glyphs (vs union): 13 cells, max  84.869 mean  0.3860
+  120   1 |     0.782    0.0604        40 |     0.711    0.0611 |     0.591     0.202 | 1652116 | overlapping glyphs (vs union): 13 cells, max  77.892 mean  0.3816
+  120   2 |     0.810    0.0612       152 |     0.727    0.0606 |     0.605     0.181 | 1651837 | overlapping glyphs (vs union): 13 cells, max  82.883 mean  0.3761
+# worst over all sizes and phases: nominal 0.810 /255, actual-offset 0.742 /255
+# overlapping glyphs (measured against the nonzero union, 165 glyph cells): worst 95.561 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+
+######## NewCM10 with-union
+# fidelity /home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf | 317 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.656    0.2014        A9 |     0.656    0.2014 |     0.592     0.233 | 20380 | overlapping glyphs (vs union): 14 cells, max   0.637 mean  0.2569
+   12   1 |     0.719    0.1974        BE |     0.679    0.1940 |     0.571     0.233 | 20886 | overlapping glyphs (vs union): 14 cells, max   0.709 mean  0.2628
+   12   2 |     0.722    0.2024       15A |     0.742    0.1997 |     0.600     0.261 | 20165 | overlapping glyphs (vs union): 14 cells, max   0.662 mean  0.2616
+   24   0 |     0.662    0.1562        A3 |     0.662    0.1562 |     0.607     0.196 | 72416 | overlapping glyphs (vs union): 14 cells, max   0.654 mean  0.2549
+   24   1 |     0.739    0.1574        DF |     0.689    0.1543 |     0.594     0.199 | 70950 | overlapping glyphs (vs union): 14 cells, max   0.630 mean  0.2508
+   24   2 |     0.755    0.1575        A9 |     0.694    0.1578 |     0.588     0.214 | 71154 | overlapping glyphs (vs union): 14 cells, max   0.703 mean  0.2554
+   48   0 |     0.693    0.1145        43 |     0.693    0.1145 |     0.588     0.197 | 273207 | overlapping glyphs (vs union): 14 cells, max   0.624 mean  0.2553
+   48   1 |     0.763    0.1152        DE |     0.722    0.1129 |     0.586     0.199 | 273253 | overlapping glyphs (vs union): 14 cells, max   0.717 mean  0.2570
+   48   2 |     0.748    0.1156        24 |     0.679    0.1140 |     0.593     0.185 | 271002 | overlapping glyphs (vs union): 14 cells, max   0.692 mean  0.2519
+  120   0 |     0.694    0.0597        40 |     0.694    0.0597 |     0.604     0.202 | 1656145 | overlapping glyphs (vs union): 13 cells, max   0.673 mean  0.2544
+  120   1 |     0.782    0.0604        40 |     0.711    0.0611 |     0.591     0.202 | 1652116 | overlapping glyphs (vs union): 13 cells, max   0.719 mean  0.2517
+  120   2 |     0.810    0.0612       152 |     0.727    0.0606 |     0.605     0.181 | 1651837 | overlapping glyphs (vs union): 13 cells, max   0.764 mean  0.2522
+# worst over all sizes and phases: nominal 0.810 /255, actual-offset 0.742 /255
+# overlapping glyphs (measured against the nonzero union, 165 glyph cells): worst 0.764 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+
+######## InterVariable no-union
+# fidelity /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.708    0.1976        38 |     0.708    0.1976 |     0.708     0.000 | 11065 | overlapping glyphs (vs union): 136 cells, max 113.858 mean  2.0056
+   12   1 |     0.783    0.1966        DF |     0.704    0.1957 |     0.704     0.000 | 10976 | overlapping glyphs (vs union): 136 cells, max 116.172 mean  1.8524
+   12   2 |     0.761    0.1914        4F |     0.678    0.1882 |     0.678     0.000 | 11001 | overlapping glyphs (vs union): 136 cells, max 109.628 mean  1.9023
+   24   0 |     0.682    0.1716        D5 |     0.682    0.1716 |     0.682     0.000 | 37191 | overlapping glyphs (vs union): 138 cells, max 117.461 mean  1.0245
+   24   1 |     0.773    0.1698       10B |     0.737    0.1687 |     0.737     0.000 | 37975 | overlapping glyphs (vs union): 138 cells, max 117.461 mean  1.0545
+   24   2 |     0.775    0.1684       133 |     0.734    0.1697 |     0.734     0.000 | 38121 | overlapping glyphs (vs union): 138 cells, max 117.461 mean  0.9121
+   48   0 |     0.694    0.1216        40 |     0.694    0.1216 |     0.694     0.000 | 146264 | overlapping glyphs (vs union): 133 cells, max 115.547 mean  0.6837
+   48   1 |     0.770    0.1198        35 |     0.717    0.1187 |     0.717     0.000 | 146843 | overlapping glyphs (vs union): 133 cells, max 131.086 mean  0.6391
+   48   2 |     0.755    0.1233        B3 |     0.688    0.1218 |     0.688     0.000 | 147431 | overlapping glyphs (vs union): 133 cells, max 113.814 mean  0.6608
+  120   0 |     0.698    0.0708        25 |     0.698    0.0708 |     0.698     0.000 | 855081 | overlapping glyphs (vs union): 136 cells, max 120.631 mean  0.5115
+  120   1 |     0.759    0.0711       15B |     0.705    0.0693 |     0.705     0.000 | 858582 | overlapping glyphs (vs union): 136 cells, max 118.637 mean  0.4877
+  120   2 |     0.778    0.0721       15B |     0.706    0.0728 |     0.706     0.000 | 858188 | overlapping glyphs (vs union): 136 cells, max 139.715 mean  0.5074
+# worst over all sizes and phases: nominal 0.783 /255, actual-offset 0.737 /255
+# overlapping glyphs (measured against the nonzero union, 1629 glyph cells): worst 139.715 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+
+######## InterVariable with-union
+# fidelity /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.884    0.1977        3E |     0.884    0.1977 |     0.884     0.000 | 11065 | overlapping glyphs (vs union): 136 cells, max   0.706 mean  0.2419
+   12   1 |     0.783    0.1966        DF |     0.723    0.1957 |     0.723     0.000 | 10976 | overlapping glyphs (vs union): 136 cells, max   0.750 mean  0.2328
+   12   2 |     0.936    0.1916        3E |     0.912    0.1883 |     0.912     0.000 | 11001 | overlapping glyphs (vs union): 136 cells, max   0.722 mean  0.2415
+   24   0 |     0.682    0.1716        D5 |     0.682    0.1716 |     0.682     0.000 | 37191 | overlapping glyphs (vs union): 138 cells, max   0.713 mean  0.2468
+   24   1 |     0.773    0.1698       10B |     0.737    0.1687 |     0.737     0.000 | 37975 | overlapping glyphs (vs union): 138 cells, max   0.765 mean  0.2476
+   24   2 |     0.775    0.1684       133 |     0.734    0.1697 |     0.734     0.000 | 38121 | overlapping glyphs (vs union): 138 cells, max   0.741 mean  0.2460
+   48   0 |     0.694    0.1216        40 |     0.694    0.1216 |     0.694     0.000 | 146264 | overlapping glyphs (vs union): 133 cells, max   0.721 mean  0.2524
+   48   1 |     0.770    0.1198        35 |     0.717    0.1187 |     0.717     0.000 | 146843 | overlapping glyphs (vs union): 133 cells, max   0.766 mean  0.2539
+   48   2 |     0.755    0.1233        B3 |     0.688    0.1218 |     0.688     0.000 | 147431 | overlapping glyphs (vs union): 133 cells, max   0.770 mean  0.2539
+  120   0 |     0.698    0.0708        25 |     0.698    0.0708 |     0.698     0.000 | 855081 | overlapping glyphs (vs union): 136 cells, max   0.709 mean  0.2547
+  120   1 |     0.759    0.0711       15B |     0.705    0.0693 |     0.705     0.000 | 858582 | overlapping glyphs (vs union): 136 cells, max   0.809 mean  0.2577
+  120   2 |     0.778    0.0721       15B |     0.706    0.0728 |     0.706     0.000 | 858188 | overlapping glyphs (vs union): 136 cells, max   0.790 mean  0.2587
+# worst over all sizes and phases: nominal 0.936 /255, actual-offset 0.912 /255
+# overlapping glyphs (measured against the nonzero union, 1629 glyph cells): worst 0.809 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+
+######## InterVariable-wght700 no-union
+# fidelity /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf var wght=700 | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.792    0.2145        67 |     0.792    0.2145 |     0.721     0.193 | 12029 | overlapping glyphs (vs union): 138 cells, max 121.320 mean  1.7163
+   12   1 |     0.828    0.2166        63 |     0.785    0.2165 |     0.677     0.211 | 11971 | overlapping glyphs (vs union): 138 cells, max 118.915 mean  1.6578
+   12   2 |     0.829    0.2180        36 |     0.875    0.2188 |     0.671     0.210 | 11714 | overlapping glyphs (vs union): 138 cells, max 135.631 mean  1.8010
+   24   0 |     0.801    0.1881        B0 |     0.801    0.1881 |     0.687     0.271 | 42204 | overlapping glyphs (vs union): 137 cells, max 123.013 mean  1.0373
+   24   1 |     0.840    0.1877       13F |     0.757    0.1856 |     0.690     0.242 | 42197 | overlapping glyphs (vs union): 137 cells, max 117.461 mean  1.0435
+   24   2 |     0.900    0.1879        D2 |     0.817    0.1865 |     0.681     0.221 | 41950 | overlapping glyphs (vs union): 137 cells, max 119.092 mean  1.1077
+   48   0 |     0.873    0.1237        61 |     0.873    0.1237 |     0.707     0.259 | 156252 | overlapping glyphs (vs union): 137 cells, max 124.790 mean  0.6636
+   48   1 |     0.849    0.1263        DF |     0.824    0.1278 |     0.702     0.272 | 156186 | overlapping glyphs (vs union): 137 cells, max 157.026 mean  0.7462
+   48   2 |     0.891    0.1243       16C |     0.821    0.1186 |     0.697     0.261 | 157621 | overlapping glyphs (vs union): 137 cells, max 112.294 mean  0.6534
+  120   0 |     0.900    0.0753       15A |     0.900    0.0753 |     0.702     0.304 | 1026548 | overlapping glyphs (vs union): 125 cells, max 120.527 mean  0.5574
+  120   1 |     1.031    0.0715       144 |     0.949    0.0719 |     0.711     0.326 | 1026420 | overlapping glyphs (vs union): 125 cells, max 154.078 mean  0.5827
+  120   2 |     0.904    0.0746        3F |     0.853    0.0744 |     0.704     0.279 | 1024253 | overlapping glyphs (vs union): 125 cells, max 120.527 mean  0.5730
+# worst over all sizes and phases: nominal 1.031 /255, actual-offset 0.949 /255
+# overlapping glyphs (measured against the nonzero union, 1611 glyph cells): worst 157.026 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+
+######## InterVariable-wght700 with-union
+# fidelity /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf var wght=700 | 315 code points | reference: font units, double, tol 2^-16 px | engine flatTol 0.000488281 geomBits 4
+# error = |engine byte - unrounded reference| in /255; 'edge' = pixels not fully empty/full in both; even a perfect 8-bit result has max 0.5
+   px  ph |   max nom  mean nom  worst cp |   max act  mean act |  max flat  max geom | pixels
+   12   0 |     0.792    0.2145        67 |     0.792    0.2145 |     0.721     0.193 | 12029 | overlapping glyphs (vs union): 138 cells, max   0.782 mean  0.2457
+   12   1 |     0.828    0.2166        63 |     0.785    0.2165 |     0.677     0.211 | 11971 | overlapping glyphs (vs union): 138 cells, max   0.843 mean  0.2555
+   12   2 |     0.829    0.2180        36 |     0.875    0.2188 |     0.671     0.210 | 11714 | overlapping glyphs (vs union): 138 cells, max   0.809 mean  0.2525
+   24   0 |     0.801    0.1881        B0 |     0.801    0.1881 |     0.687     0.271 | 42204 | overlapping glyphs (vs union): 137 cells, max   0.808 mean  0.2565
+   24   1 |     0.840    0.1877       13F |     0.757    0.1856 |     0.690     0.242 | 42197 | overlapping glyphs (vs union): 137 cells, max   0.847 mean  0.2581
+   24   2 |     0.900    0.1879        D2 |     0.817    0.1865 |     0.681     0.221 | 41950 | overlapping glyphs (vs union): 137 cells, max   0.806 mean  0.2656
+   48   0 |     0.873    0.1237        61 |     0.873    0.1237 |     0.707     0.259 | 156252 | overlapping glyphs (vs union): 137 cells, max   0.863 mean  0.2435
+   48   1 |     0.849    0.1263        DF |     0.824    0.1278 |     0.702     0.272 | 156186 | overlapping glyphs (vs union): 137 cells, max   0.964 mean  0.2492
+   48   2 |     0.891    0.1243       16C |     0.821    0.1186 |     0.697     0.261 | 157621 | overlapping glyphs (vs union): 137 cells, max   0.900 mean  0.2449
+  120   0 |     0.900    0.0753       15A |     0.900    0.0753 |     0.702     0.304 | 1026548 | overlapping glyphs (vs union): 125 cells, max   0.864 mean  0.2608
+  120   1 |     1.031    0.0715       144 |     0.949    0.0719 |     0.711     0.326 | 1026420 | overlapping glyphs (vs union): 125 cells, max   0.941 mean  0.2610
+  120   2 |     0.904    0.0746        3F |     0.853    0.0744 |     0.704     0.279 | 1024253 | overlapping glyphs (vs union): 125 cells, max   0.884 mean  0.2610
+# worst over all sizes and phases: nominal 1.031 /255, actual-offset 0.949 /255
+# overlapping glyphs (measured against the nonzero union, 1611 glyph cells): worst 0.964 /255 (the union reference carries about 0.3/255 of its own sampling noise)
+

@@ -1,0 +1,1 @@
+sfnt_test: 69 fonts, 69 faces, 830175 checks (15 with vertical metrics), 0 mismatches

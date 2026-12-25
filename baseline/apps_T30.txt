@@ -1,0 +1,22 @@
+T30 shared checkouts: pixel change per app (2026-12-24). Debug builds, headless captures, same machine (Intel UHD), compared pixel by pixel (any channel differs = changed pixel).
+"Before" = the app as it was in its own repo (its pinned canvas + engine copy) unless noted; "after" = the app built against the shared Vk_Canvas_Lb_LAW + vulkan_font_engine (8 phases, overlap union, Sharp text).
+
+Matrix_Player (matrix_ui_capture, 26 captures of 2560x1440 = 3,686,400 px):
+  vs T27 (4 phases):   11 identical, 15 changed, 2,352-6,762 px each, max channel difference 200.
+  vs T17-era (cap_old): 10 identical, 16 changed, 1,791-14,153 px each, max channel difference 232.
+Klend-ario (klend_ario_capture, 6 scenes of 1280x720 = 921,600 px), after vs T27: 6/6 changed, 1,634-4,460 px each, max difference 73.
+whisper_ui_cpp (whisper_ui_capture, 13 PNG of 1280x720; before = its pinned old canvas 7a07166 + engine 9ea7d23 rebuilt from git): 0 identical, 13 changed, 4,798-12,746 px each, max difference 250.
+interactiveMap (probes, before = build/ of 2026-11-21 with its old pinned copies): m4_panel 27,484 of 1,024,000 px; m4_scroll 21,166 of 819,200; text_probe 7,063 of 302,400; m2_map (no text) 0 of 969,408.
+streamer_C (MSDF -> Sharp port, 1280x800 = 1,024,000 px, "Bjork 東京"): search 7,718 (max 242), library 6,916 (214), settings 14,629 (250).
+
+Not measured (stated, not assumed): VideoPlayer, Teleprompter_Vk, Manito, audio_recorder, imgDito, simpleClock. They have no capture tool that works headless here (or only pixels without text: Manito render probes). Their text changes the same way (small text moves to the nearest eighth of a pixel; edges differ by up to ~1/4 of the range), but no count exists. 
+Out of scope, untouched: camera_without_blood (nested in camera-phone-desktop, pinned to a canvas from before the refactor and written against the old font API) and test/Klend-ario (an old loose copy, not a repo).
+
+streamer note (2026-12-24): the app's repository is minervarr/streamer (streamer_C was an old repo). The pixel counts above were measured on the old streamer_C base (MSDF -> Sharp). The port was redone on top of streamer/main (28 more commits) and pushed there (3809354 -> 8a8bb35); the before state of streamer/main could not be rebuilt (its pinned canvas is not reachable), so no new count exists for it.
+
+T31 additions (2026-12-24): the six apps that had no count. Method: the SAME current source of each app built twice, once against the canvas and engine it had before this goal (Vk_Canvas_Lb_LAW 7a07166 + vulkan_font_engine 9ea7d23: 3 phases, no overlap union) and once against the shared current ones (8 phases, union); the real app run in a headless sway at 1280x800 and photographed with grim (Teleprompter, audio_recorder) or rendered with `manito --png` (Manito); compared pixel by pixel.
+Teleprompter_Vk (library screen, 1280x800 = 1,024,000 px): 15,944 px changed, max channel difference 81. (The screen shows the author's recent scripts; only the count is kept.)
+audio_recorder (main window, 1280x800): 8,999 px changed, max channel difference 91.
+Manito (manito --png at t=2 s, 1280x720 = 921,600 px, scenes FibonacciSpiral, QuadraticFormula, GraphDemo, FibonacciShort): 4 of 4 identical, 0 px changed (text is paths and the canvas did not change any shape).
+STILL NOT MEASURED, and why: VideoPlayer (its window opens but presents no frame in the headless compositor: black before and after, so the capture proves nothing); imgDito and simpleClock (Android-only apps, no desktop executable and no device here). Their text changes the same way as the others but no count exists.
+streamer package: the .zst extracted from the build passes `streamer_gui --selftest` (rc 0); the windowed launch hangs silently before mapping a window in the headless compositor and was not tried on the author's real session (it would read their config and accounts). Not verified as a running window.

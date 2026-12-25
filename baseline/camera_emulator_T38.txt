@@ -1,0 +1,12 @@
+T38 (2026-12-24T05:47:38Z): camera_without_blood (demo app io.nava.camera.demo) run on the Android emulator, new shared canvas + engine.
+Method: ONNX Runtime v1.22.0 rebuilt for x86_64 with a patched copy of scripts/build_onnxruntime.sh (ABI only; the repo script is untouched). Demo built with abiFilters x86_64 (temporary edit, reverted), :demo:assembleDebug BUILD SUCCESSFUL. Installed on AVD simpleclock_test (x86_64, Android 37.2, host GPU), CAMERA + RECORD_AUDIO granted, launched.
+Observed:
+ - the process stays alive; libcamera_recorder.so loads; "vk_canvas: Renderer ready (1080x2272)"; HdrCameraSession created; the Vulkan compute device is found (Goldfish GFXStream on the RTX 3050).
+ - screen: live preview of the emulated camera scene, overlay buttons FAST and VIDEO with their text (drawn through the new TextCanvas / RasterFont path), white shutter.
+ - tapping VIDEO switches mode: red shutter, the right button reads PHOTO.
+ - no crash of the app in logcat (the only fatal in the log is the emulator's own UWB vendor service: "failed to open the serial device").
+NOT done / declared:
+ - BEFORE capture: impossible. The commit before the change (5b4ebe6^) does not compile with its own pinned nested app_shell (app.hh: 'override' on non-virtual onAppBackgrounded) nor with later standalone app_shell revisions (set_window, aassetManager missing). So there is no pixel count for this app; the count in point 4 of the goal is declared missing for it.
+ - OBSERVATION left unexplained: in VIDEO mode a blank dark rounded rectangle shows where FAST was (same colour as the buttons, no label). draw_video_mode draws no such chip; whether it is old behaviour or a regression of this change cannot be told without a working old build.
+ - Not tested: RAW pipeline (emulator has no RAW capability), recording a file, still capture, the ONNX model on a real sensor, arm64 devices. The AAR for arm64 builds (T33) but was not run.
+ - x86_64 demo APK is a test build, not a user package; the arm64 package of this library is the AAR.

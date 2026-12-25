@@ -1,0 +1,9 @@
+T17 final app comparison (2026-12-23T21:50:26Z); Release builds, engine = working tree after T16.
+Matrix_Player (matrix_ui_capture, 26 captures): 25 byte-identical to the pre-T9 pinned engine run; 1 differs
+  (32-audio-settings): only the text of an audio device name in a 126x30 px box ("E2251" vs "HDMI 0"); two runs of the
+  current engine are identical to each other. Cause is the machine's audio device list, not the engine (not proven by
+  a controlled run: stated as the explanation consistent with the evidence).
+Klend-ario (klend_ario_capture, 6 scenes): 6/6 byte-identical to the pre-T9 run.
+Manito (6 stills, --res 854x480): current engine vs engine at commit 101f1ef (T10, i.e. after T9): 4/4 re-rendered stills identical.
+  Versus the saved pre-T9 hashes, 4 of 6 differ (FibonacciShort_4, GraphDemo_3.75, QuadraticFormula_2/_6); this difference is
+  already present with the T9 engine, so it comes from T9 (FreeType removal), not from T14-T16.

@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem,amssymb}
+\newcommand{\hecho}{$\boxtimes$}
+\newcommand{\pend}{$\square$}
+\newcommand{\nohecho}{$\boxminus$}
+\title{Plan: pruebas formales en Lean y manuales APA 7 (orquestado)}
+\date{Creado 2026-12-24T06:37:25Z (peticion del autor, 2026-12-24)}
+\begin{document}\maketitle
+
+\section*{Que se pidio}
+(1) Documentar todo muy bien con LaTeX en estilo APA 7 (clase \texttt{apa7x}, carpeta \texttt{latexApaSeveTemplate}). (2) Optimizar formulas A/B \emph{demostrando} que la version nueva equivale a la vieja o cumple una cota, con el lenguaje Lean. (3) Hacerlo orquestando muchos agentes.
+
+\section*{Reglas para todos los agentes (obligatorias)}
+\begin{itemize}[nosep]
+  \item Espanol con el autor; codigo, comentarios e identificadores en ingles; docs de trabajo en \texttt{.tex}.
+  \item Los manuales APA siguen \texttt{latexApaSeveTemplate/docs/ai-guide.tex} (secciones 1 a 3 primero): partir de \texttt{scripts/new-paper.sh long en <carpeta>}, \texttt{\textbackslash DocumentMetadata} en la primera linea, sin espaciado manual, citar solo con biblatex, \texttt{latexmk} sin avisos.
+  \item Un trabajador solo edita los archivos que le tocan. \textbf{Los trabajadores no hacen commit ni push.} Commit solo del orquestador, con \texttt{git\_wrapper commit}, repo por repo, con el arbol sin otros cambios. Sin push sin orden del autor.
+  \item Lean: ningun \texttt{sorry}, ningun \texttt{axiom} nuevo; cada archivo termina con \texttt{\#print axioms} y solo se admiten \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. \texttt{lake build} debe pasar.
+  \item Honestidad: Lean demuestra el \emph{modelo matematico}, no el C++. Cada teorema dice en su comentario que funcion de C++ modela y que prueba diferencial (hash, ctest) cubre la distancia entre ambos. Una formula solo se reemplaza en el producto si hay teorema \emph{y} los hashes del bake coinciden (o el cambio de pixeles se declara).
+  \item Nada de terceros en el producto: Mathlib, si se usa, vive solo en el arbol de pruebas.
+  \item Tras cada tarea: evento en \texttt{generar.py}, \texttt{docs/01}, \texttt{docs/05}/\texttt{07}, \texttt{python3 -I tools/cierre.py}, \texttt{clangd-ready} si cambio CMake.
+\end{itemize}
+
+\section*{Decisiones mias (reversibles)}
+\begin{enumerate}[nosep]
+  \item Proyecto Lean en \texttt{vulkan\_font\_engine/proofs/} (lake, Lean 4.37.1 del sistema), \textbf{solo biblioteca estandar} en la fase 1. Mathlib (varios GB) solo en la fase 2, descargado a \texttt{/home/nerio/pkg\_t30/lean}, nunca a \texttt{/tmp}.
+  \item Un manual APA \texttt{mode=long}, ingles, en \texttt{docs/manual/} de cada repo tocado (regla 12 de \texttt{UPGRADE\_ROADMAP}); el del motor lleva un capitulo de verificacion formal que cita cada teorema.
+  \item Hasta 6 trabajadores a la vez, siempre en archivos distintos; un revisor distinto del autor de cada tarea.
+\end{enumerate}
+
+\section*{Ola 0: preparacion (la hace el orquestador, en serie)}
+\begin{description}[leftmargin=*]
+\item[\hecho{} W0.1] Guardar los mensajes del autor desde T30 en \texttt{docs/02}, con eventos en la linea de tiempo; corregir \texttt{SUMMARY.tex}, \texttt{CLAUDE.md}, \texttt{docs/01} (como continuar''), \texttt{CLAUDE.md} del canvas y \texttt{SUMMARY.tex} de la raiz (ver memoria \texttt{rules-i-broke-audit-2026-12-24}). \emph{Evidencia: docs/02 hasta el mensaje 45, generar.py da 72 eventos, cierre.py ok (commit 5864369).}
+\item[\hecho{} W0.2] Crear \texttt{proofs/} con \texttt{lakefile}, un teorema de prueba y \texttt{lake build} verde; script \texttt{tools/lean\_check.sh} (sin \texttt{sorry}, \texttt{\#print axioms}); registrarlo en \texttt{ctest}. \emph{Evidencia: lake build verde; lean\_check.sh con mutaciones (sorry y native\_decide fallan, rc=1); registrado como ctest vfe\_lean\_proofs (0,17 s).}
+\item[\hecho{} W0.3] Intentar \texttt{clangd-ready ensure}; entrada en \texttt{vk\_compute/docs/08\_registro.tex}; nota de determinismo de \texttt{--parte} en \texttt{docs/01}. \emph{Evidencia: clangd-ready ensure se corto a los 1200 s (rc=124), declarado en docs/01 (Bloqueos); vk\_compute/docs/08\_registro.tex tiene sus filas; nota de --parte en docs/01.}
+\end{description}
+
+\section*{Ola 1: Lean, fase 1 (biblioteca estandar; 3 trabajadores en paralelo)}
+\begin{description}[leftmargin=*]
+\item[\hecho{} L1] \texttt{CellKey.lean}: empaquetar/desempaquetar la clave de celda (\texttt{cell\_key.hh}, campo de fase de 4 bits, maximo 16) es identidad; ninguna fase de 0 a 7 desborda. Modelo: \texttt{BitVec}. Prueba diferencial: \texttt{cell\_key\_test}. \emph{Evidencia: proofs/VfeProofs/CellKey.lean, 11 teoremas, lake env lean rc=0, solo propext/Classical.choice/Quot.sound; revisor R1: aceptado con notas.}
+\item[\hecho{} L2] \texttt{FixedAccum.lean}: la acumulacion de area en enteros de punto fijo (16 bits de fraccion) no depende del orden de las aristas (suma de \texttt{Int} conmutativa y asociativa), por tanto el reparto en hilos de GPU con atomicos es determinista; cota de no-desborde de 32 bits para el tope de celda declarado. Prueba diferencial: \texttt{bake\_bench} (hashes), \texttt{vfe\_baker\_check}. \emph{Evidencia: FixedAccum.lean, 19 teoremas; cota exacta 8\,421\,375 de desbordamiento int32; revisor R1: aceptado con notas; hallazgo en docs/01.}
+\item[\hecho{} L3] \texttt{ResolveRow.lean}: la resolucion por fila que salta ceros (T13) es igual a la suma corrida ingenua; \texttt{floor}/\texttt{ceil} sin libm igual al de referencia en el rango usado. \emph{Es el caso A/B modelo:} version vieja, version nueva, teorema de igualdad. Prueba diferencial: hashes de T13 (iguales antes y despues). \emph{Evidencia: ResolveRow.lean, 15 teoremas; A=B de T13 para toda fila; hashes de bake\_bench T13 iguales; revisor R1: aceptado.}
+\end{description}
+
+\section*{Ola 2: Lean, fase 2 (Mathlib; despues de que W0.2 y la ola 1 pasen)}
+\begin{description}[leftmargin=*]
+\item[\hecho{} L4] Error de colocacion con $P$ fases: $|x-\mathrm{round}(Px)/P|\le 1/(2P)$; tabla para $P=3,4,8,16$ contra las cifras medidas en T21/T27/T29. \emph{Evidencia: proofs\_real/VfeReal/PhasePlacement.lean (error $\le 1/(2P)$, justa; tabla P=3,4,8,16), ctest vfe\_lean\_proofs\_real.}
+\item[\hecho{} L5] Aplanado: con $n=\lceil\sqrt{d/\varepsilon}\rceil$ la desviacion de una cuadratica es $\le\varepsilon$ (constante exacta en el teorema); decide si 1/2048 es el optimo A/B frente a 1/512. \emph{Evidencia: Flatten.lean; HALLAZGO: el comentario de glyph\_raster.cc:203 es falso por factor 2 (garantia real 2 tol); la constante 3/4 de las cubicas es correcta.}
+\item[\hecho{} L6] Mezcla en luz lineal: cota del error del byte sRGB final con cobertura de 8 contra 16 bits (cifras medidas: 6,6 contra 0,9 niveles). \emph{Evidencia: LinearBlend.lean; cota 1/510 y 1/131070; el 0,88 medido a 16 bits viene del error de cobertura del motor; el tramo de potencia de sRGB queda como hipotesis.}
+\item[\hecho{} L7 (PARCIAL)] (investigacion, puede fallar y se declara) Union por devanado no nulo: un barrido por losas sobre intervalos reemplaza contornos solapados por su union. \emph{Evidencia: proofs/VfeProofs/UnionWinding.lean compila y esta importado; tools/lean_check.sh imprime 33 lineas de axiomas; teoremas sweep_telescope, union_indicator, union_is_intervals, union_winding_01, union_idempotent, sweepFrom_sorted, accum_bounded. PARCIAL: solo el barrido de una losa con aristas rectas; NO probado: curvas y aplanado, particion en losas, filtro grueso y deteccion exacta, redondeo float, aristas inclinadas, union entre losas; accum_bounded es solo ilustracion aritmetica y no la cota del acumulador real. Revision independiente: aceptar con notas (empates en x dependen del orden; direccion generalizada a cualquier entero).}
+\end{description}
+
+\section*{Ola 1 en paralelo: manuales APA (hasta 3 mas a la vez)}
+Un trabajador por repo; archivos propios: \texttt{docs/manual/**} de ese repo. Contenido minimo: que es, como se compila e instala (usuario no tecnico, paquete \texttt{.zst}), arquitectura, API publica, como se prueba, \emph{carpetas compartidas del T30}, cambios de pixeles declarados, registro de cambios.
+\begin{description}[leftmargin=*]
+\item[\hecho{} M1] \texttt{vulkan\_font\_engine} (nuevo; con el capitulo de verificacion formal al terminar L1--L3). \emph{Evidencia: docs/manual, 93 paginas, latexmk sin avisos (grep vacio), 8 capitulos; catalogo de 28 pruebas y tools/check\_test\_catalog.py (ok y fallo probados), registrado como vfe\_catalog\_check.}
+\item[\nohecho{} M2] \texttt{Manito} (nuevo; Exacto por defecto, \texttt{--plain-text}, determinismo de \texttt{--parte}). \emph{Declarado NO hecho: manual de app, fuera de la meta E1--E5 de esta noche.}
+\item[\nohecho{} M3] \texttt{streamer} (carpeta \texttt{streamer\_C}; nuevo). \emph{Declarado NO hecho: manual de app, fuera de la meta E1--E5 de esta noche.}
+\item[\nohecho{} M4] Actualizar: \texttt{Vk\_Canvas\_Lb\_LAW}, \texttt{vk\_compute}, \texttt{Matrix\_Player}, \texttt{audio\_recorder}, \texttt{imgDito}, \texttt{interactiveMap}, \texttt{Klend-ario}, \texttt{simpleClock}, \texttt{Teleprompter\_Vk}, \texttt{VideoPlayer}, \texttt{whisper\_ui\_cpp}, \texttt{camera-phone-desktop} (12 trabajadores, de 3 en 3). \emph{Declarado NO hecho: manual de app, fuera de la meta E1--E5 de esta noche.}
+\end{description}
+
+\section*{Ola 3: revision y cierre (orquestador y revisores)}
+\begin{description}[leftmargin=*]
+\item[\hecho{} R1] Revisor Lean independiente: \texttt{lake build}, sin \texttt{sorry}, axiomas permitidos, el teorema dice lo que el comentario afirma. \emph{Evidencia: pkg\_t30/e1/review\_R1\_lean.md: CellKey y FixedAccum aceptados con notas, ResolveRow aceptado; desbordamiento confirmado.}
+\item[\hecho{} R2] Revisor APA: \texttt{latexmk} sin avisos, sin referencias indefinidas, reglas de \texttt{ai-guide} cumplidas. \emph{Evidencia: pkg\_t30/review\_R2\_apa.md; motor, audio, archivos y vk\_compute aceptados (con notas ya corregidas); el del canvas fue rechazado, se corrigieron los Overfull y los numeros, y y el aviso de etiquetas se arreglo (apendices con \texttt{\textbackslash input}).}
+\item[\hecho{} R3] Orquestador: revisar cada diff, commit por repo con \texttt{git\_wrapper}, \texttt{cierre.py} ok, \texttt{SUMMARY.tex}. \textbf{Push solo si el autor lo ordena.} \emph{Evidencia: commits locales (sin push) de nava, sin trailers: motor 3b7169b, canvas 5b75e55, vk\_compute 8a5862f, E3 y E4 en sus copias de pkg\_t30; cierre.py ok; SUMMARY.tex actualizado.}
+\end{description}
+
+\section*{PRIORIDAD NOCTURNA (2026-12-24T06:42:03Z, orden del autor): los motores, uno por uno}
+El autor estara fuera toda la noche y no podra tocar nada. Orden: \textbf{E1} motor de fuentes (\texttt{vulkan\_font\_engine}), \textbf{E2} canvas (\texttt{Vk\_Canvas\_Lb\_LAW}), \textbf{E3} audio (\texttt{audio\_engine}), \textbf{E4} archivos (\texttt{archive\_engine}), \textbf{E5} computo Vulkan (\texttt{vk\_compute}). Los manuales de las apps (M1--M4) quedan DESPUES de los cinco motores.
+\subsection*{Que significa ``terminado'' para un motor (las cuatro piezas)}
+\begin{enumerate}[nosep]
+  \item \textbf{Manual APA 7} en \texttt{docs/manual/} del motor (\texttt{apa7x}, \texttt{mode=long}, ingles): arquitectura, API publica, como compilar e instalar, decisiones y limites, registro de cambios. \texttt{latexmk} sin avisos.
+  \item \textbf{Catalogo de pruebas} (capitulo del manual): UNA entrada por cada prueba de \texttt{ctest} y por cada herramienta de medicion: que comprueba, contra que oraculo, comando exacto, resultado esperado y resultado de la ultima corrida con hora UTC. Un script \texttt{tools/check\_test\_catalog.py} falla si una prueba de \texttt{ctest} no esta en el catalogo (asi el catalogo no se queda atras).
+  \item \textbf{Corrida completa} de todas las pruebas, guardada en \texttt{docs/baseline/} con fecha y maquina; las que se saltan (rc=77) se listan como saltadas, nunca como pasadas. Huecos de cobertura encontrados: prueba nueva, o declarados.
+  \item \textbf{Teoremas en Lean} de las formulas del motor que lo permitan (candidatas abajo), con la regla de honestidad de este documento.
+\end{enumerate}
+\subsection*{Candidatas a Lean por motor}
+\begin{itemize}[nosep]
+  \item E1: L1--L7 de arriba.
+  \item E2: matematica de \texttt{layout} (\texttt{clampScroll}, \texttt{dock*}: resultados dentro del contenedor, conservacion de area), \texttt{AnimatedFloat} (se detiene exactamente en el destino, sin sobrepaso), mezcla de color.
+  \item E3, E4: se identifican en la corrida; se prueba lo que sea aritmetica pura (por ejemplo sumas de comprobacion, conversion de formatos de muestra). No se promete mas.
+  \item E5: la aritmetica de 64 bits propia (\texttt{shaders/include/vkc}, 64 bits con piezas de 32): suma, producto y comparacion exactos. Es el mejor candidato de todo el trabajo.
+\end{itemize}
+\subsection*{Protecciones de la noche (obligatorias)}
+\begin{itemize}[nosep]
+  \item \textbf{Sin push} y sin tocar remotos. Commits solo del orquestador con \texttt{git\_wrapper}, repo por repo, arbol sin otros cambios.
+  \item \textbf{No tocar} \texttt{Matrix\_Player/framework/audio\_engine}: tiene trabajo del autor sin guardar (\texttt{CMakeLists.txt} modificado y \texttt{backends/nava/} sin seguimiento). Para E3 se lee y se mide ahi, y los cambios van solo a archivos nuevos de \texttt{docs/} en una copia de trabajo fuera del arbol (\texttt{/home/nerio/pkg\_t30/e3}); el autor decide al volver como se une.
+  \item \textbf{Hallazgo a declarar, no a arreglar de noche:} \texttt{audio\_engine} y \texttt{archive\_engine} estan copiados dentro de varias apps (contado el 2026-12-24 con find: \texttt{audio\_engine} en 5 checkouts, \texttt{archive\_engine} en 6) (Matrix\_Player, VideoPlayer, simpleClock, whisper\_ui\_cpp, audio\_recorder, imgDito, Klend-ario, Manito); es el mismo problema de copias que se resolvio para canvas, motor y \texttt{vk\_compute}. Unificarlas es una meta aparte.
+  \item Matar procesos solo por el PID lanzado por nosotros (nunca \texttt{pkill}). Compilar en \texttt{/home/nerio/pkg\_t30}, no en \texttt{/tmp} (7,7~GB, 55\,\% usado). Cada trabajador borra sus arboles de compilacion al terminar.
+  \item Maximo 6 trabajadores a la vez; un revisor distinto del autor de cada tarea; lo que no termine se declara en \texttt{docs/01} (Bloqueos), nunca se marca hecho sin evidencia.
+\end{itemize}
+\subsection*{Tareas}
+\begin{description}[leftmargin=*]
+\item[\hecho{} E1] Motor de fuentes: W0.1--W0.3, L1--L3, manual M1 con catalogo y capitulo de verificacion formal, corrida completa; despues L4--L7 (Mathlib). \emph{Evidencia: ctest 28/28 (docs/baseline/ctest\_E1.txt, 97,46 s, 0 saltadas); manual 97 paginas sin avisos; catalogo con check\_test\_catalog.py; Lean L1--L6 revisados; L7 parcial (ver arriba).}
+\item[\hecho{} E2] Canvas: inventario de pruebas (\texttt{tools/audit.sh}, 52 de \texttt{ctest}), manual actualizado (ya existe, 89 paginas, anterior al T30), catalogo de pruebas, teoremas de \texttt{layout} y \texttt{AnimatedFloat}. \emph{Evidencia (commit 5b75e55 del canvas): 54 pruebas, 53 pasan y 1 falla declarada (canvas\_scene\_hash, hashes de 2026-12-19; docs/baseline/ctest\_E2.txt (53 pruebas) y ctest\_E2\_run6.txt (54), ambos en el repo del canvas); manual 117--120 paginas con catalogo y apendice de verificacion formal, sin Overfull ni avisos de apa7x; sin ningun aviso tras cambiar \texttt{\textbackslash include} por \texttt{\textbackslash input} en los apendices (el aviso "Label(s) may have changed" venia de ahi); 32 teoremas Lean revisados, aceptados con notas.}
+\item[\hecho{} E3] Audio: inventario (75\,000 lineas, 35 archivos de prueba), catalogo, manual desde la copia de trabajo protegida. \emph{Evidencia (copia /home/nerio/pkg\_t30/e3/audio\_engine, sin tocar Matrix\_Player): 4 pruebas reales (no 35) mas 2 meta, 6/6 (docs/baseline/ctest\_E3.txt); manual 53 paginas sin avisos; 40 teoremas Lean (Requantize, RingBuffer, UsbPack, SbcPack), revisor: aceptado con notas.}
+\item[\hecho{} E4] Archivos: inventario (3\,900 lineas, 5 pruebas), catalogo, manual. \emph{Evidencia (copia /home/nerio/pkg\_t30/e4/archive\_engine): 9/9 (docs/baseline/ctest\_E4.txt); manual 48 paginas sin avisos; Lean Sanitize, Base64, MD5, ChunkRange, Paths; 7 hallazgos reproducidos por el revisor, entre ellos escritura fuera del destino por enlace simbolico (seguridad, sin corregir).}
+\item[\hecho{} E5] \texttt{vk\_compute}: catalogo de sus 14 pruebas, manual al dia, teoremas de la aritmetica de 64 bits, entrada en \texttt{docs/08\_registro.tex}. \emph{Evidencia: 16/16 (docs/baseline/ctest\_E5.txt); manual 51 paginas sin avisos; 44 teoremas Lean (Int128, Random, Phase, Dispatch), revisor: aceptado con notas; docs/08\_registro.tex actualizado.}
+\end{description}
+\end{document}

@@ -1,0 +1,16 @@
+T13 BEFORE (commit 75e6573, Release -O2, single thread, i7-11800H), 2026-12-23T22:23:29Z
+us are per code point (3 subpixel phases each). hash = FNV-1a of geometry, advance and every coverage byte.
+# bake_bench /home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf: 319 code points x 3 phases
+   px |  load us  emit us raster us total us |   px/glyph | hash
+   12 |     1.53     3.63      8.22    13.38 |         67 | 5252dbf5db68eecc
+   24 |     1.51     4.17     12.81    18.49 |        235 | 5d854943d4bc6188
+   48 |     1.52     5.73     22.91    30.16 |        896 | 057060e68afb5589
+  120 |     1.53     8.86     62.91    73.30 |       5409 | 86ccd4930c7b345c
+# combined hash 48a2396964acb4ed
+# bake_bench /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf: 317 code points x 3 phases
+   px |  load us  emit us raster us total us |   px/glyph | hash
+   12 |     0.61     2.17      4.31     7.10 |         67 | 12dbf79aef51296e
+   24 |     0.61     2.35      7.33    10.29 |        238 | 57e2a91adbabb9a8
+   48 |     0.62     2.59     14.60    17.80 |        887 | dea933904449ae48
+  120 |     0.62     3.02     48.28    51.92 |       5353 | 60d4f4e6ef402160
+# combined hash a022b8a4a164f0ae

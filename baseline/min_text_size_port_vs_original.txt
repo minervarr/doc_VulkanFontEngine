@@ -1,0 +1,64 @@
+# min_text_size: port (FreeType + engine area rasterizer) vs original (msdfgen, tag mtsdf-final) 2026-12-23T18:19:41Z
+# per font: thinnestStrokeEm / minReadableSizePx (0.5px criterion, 512px/em)
+MATCH FandolBraille-Display.otf | orig: No ink found in any charset glyph: Klend-ario/assets/fonts/fandol/FandolBraille-Display.otf  | port: No ink found in any charset glyph: Klend-ario/assets/fonts/fandol/FandolBraille-Display.otf 
+MATCH FandolBraille-Regular.otf | orig: No ink found in any charset glyph: Klend-ario/assets/fonts/fandol/FandolBraille-Regular.otf  | port: No ink found in any charset glyph: Klend-ario/assets/fonts/fandol/FandolBraille-Regular.otf 
+DIFF FandolFang-Regular.otf | orig: thinnestStrokeEm = 0.033203  15.06px  | port: thinnestStrokeEm = 0.054688  9.14px 
+DIFF FandolHei-Bold.otf | orig: thinnestStrokeEm = 0.031250  16.00px  | port: thinnestStrokeEm = 0.064453  7.76px 
+DIFF FandolHei-Regular.otf | orig: thinnestStrokeEm = 0.031250  16.00px  | port: thinnestStrokeEm = 0.054688  9.14px 
+DIFF FandolKai-Regular.otf | orig: thinnestStrokeEm = 0.029297  17.07px  | port: thinnestStrokeEm = 0.025391  19.69px 
+DIFF FandolSong-Bold.otf | orig: thinnestStrokeEm = 0.033203  15.06px  | port: thinnestStrokeEm = 0.041016  12.19px 
+DIFF FandolSong-Regular.otf | orig: thinnestStrokeEm = 0.029297  17.07px  | port: thinnestStrokeEm = 0.025391  19.69px 
+MATCH ui.otf | orig: thinnestStrokeEm = 0.031250  16.00px  | port: thinnestStrokeEm = 0.031250  16.00px 
+MATCH NewCM08-BookItalic.otf | orig: thinnestStrokeEm = 0.039062  12.80px  | port: thinnestStrokeEm = 0.039062  12.80px 
+MATCH NewCM08-Book.otf | orig: thinnestStrokeEm = 0.039062  12.80px  | port: thinnestStrokeEm = 0.039062  12.80px 
+DIFF NewCM08Devanagari-Book.otf | orig: thinnestStrokeEm = 0.037109  13.47px  | port: thinnestStrokeEm = 0.035156  14.22px 
+DIFF NewCM08Devanagari-Regular.otf | orig: thinnestStrokeEm = 0.037109  13.47px  | port: thinnestStrokeEm = 0.035156  14.22px 
+MATCH NewCM08-Italic.otf | orig: thinnestStrokeEm = 0.033203  15.06px  | port: thinnestStrokeEm = 0.033203  15.06px 
+MATCH NewCM08-Regular.otf | orig: thinnestStrokeEm = 0.033203  15.06px  | port: thinnestStrokeEm = 0.033203  15.06px 
+MATCH NewCM10-BoldItalic.otf | orig: thinnestStrokeEm = 0.044922  11.13px  | port: thinnestStrokeEm = 0.044922  11.13px 
+MATCH NewCM10-Bold.otf | orig: thinnestStrokeEm = 0.044922  11.13px  | port: thinnestStrokeEm = 0.044922  11.13px 
+MATCH NewCM10-BookItalic.otf | orig: thinnestStrokeEm = 0.037109  13.47px  | port: thinnestStrokeEm = 0.037109  13.47px 
+MATCH NewCM10-Book.otf | orig: thinnestStrokeEm = 0.035156  14.22px  | port: thinnestStrokeEm = 0.035156  14.22px 
+DIFF NewCM10Devanagari-Bold.otf | orig: thinnestStrokeEm = 0.048828  10.24px  | port: thinnestStrokeEm = 0.044922  11.13px 
+DIFF NewCM10Devanagari-Book.otf | orig: thinnestStrokeEm = 0.031250  16.00px  | port: thinnestStrokeEm = 0.027344  18.29px 
+DIFF NewCM10Devanagari-Regular.otf | orig: thinnestStrokeEm = 0.031250  16.00px  | port: thinnestStrokeEm = 0.027344  18.29px 
+MATCH NewCM10-Italic.otf | orig: thinnestStrokeEm = 0.029297  17.07px  | port: thinnestStrokeEm = 0.029297  17.07px 
+MATCH NewCM10-Regular.otf | orig: thinnestStrokeEm = 0.027344  18.29px  | port: thinnestStrokeEm = 0.027344  18.29px 
+MATCH NewCMMath-Bold.otf | orig: thinnestStrokeEm = 0.044922  11.13px  | port: thinnestStrokeEm = 0.044922  11.13px 
+MATCH NewCMMath-Book.otf | orig: thinnestStrokeEm = 0.035156  14.22px  | port: thinnestStrokeEm = 0.035156  14.22px 
+MATCH NewCMMath-Regular.otf | orig: thinnestStrokeEm = 0.027344  18.29px  | port: thinnestStrokeEm = 0.027344  18.29px 
+MATCH NewCMMono10-BoldOblique.otf | orig: thinnestStrokeEm = 0.066406  7.53px  | port: thinnestStrokeEm = 0.066406  7.53px 
+MATCH NewCMMono10-Bold.otf | orig: thinnestStrokeEm = 0.066406  7.53px  | port: thinnestStrokeEm = 0.066406  7.53px 
+MATCH NewCMMono10-BookItalic.otf | orig: thinnestStrokeEm = 0.062500  8.00px  | port: thinnestStrokeEm = 0.062500  8.00px 
+MATCH NewCMMono10-Book.otf | orig: thinnestStrokeEm = 0.062500  8.00px  | port: thinnestStrokeEm = 0.062500  8.00px 
+MATCH NewCMMono10-Italic.otf | orig: thinnestStrokeEm = 0.056641  8.83px  | port: thinnestStrokeEm = 0.056641  8.83px 
+MATCH NewCMMono10-Regular.otf | orig: thinnestStrokeEm = 0.054688  9.14px  | port: thinnestStrokeEm = 0.054688  9.14px 
+MATCH NewCMSans08-BookOblique.otf | orig: thinnestStrokeEm = 0.054688  9.14px  | port: thinnestStrokeEm = 0.054688  9.14px 
+MATCH NewCMSans08-Book.otf | orig: thinnestStrokeEm = 0.054688  9.14px  | port: thinnestStrokeEm = 0.054688  9.14px 
+MATCH NewCMSans08-Oblique.otf | orig: thinnestStrokeEm = 0.048828  10.24px  | port: thinnestStrokeEm = 0.048828  10.24px 
+MATCH NewCMSans08-Regular.otf | orig: thinnestStrokeEm = 0.048828  10.24px  | port: thinnestStrokeEm = 0.048828  10.24px 
+MATCH NewCMSans10-BoldOblique.otf | orig: thinnestStrokeEm = 0.066406  7.53px  | port: thinnestStrokeEm = 0.066406  7.53px 
+MATCH NewCMSans10-Bold.otf | orig: thinnestStrokeEm = 0.070312  7.11px  | port: thinnestStrokeEm = 0.070312  7.11px 
+MATCH NewCMSans10-BookOblique.otf | orig: thinnestStrokeEm = 0.050781  9.85px  | port: thinnestStrokeEm = 0.050781  9.85px 
+DIFF NewCMSans10-Book.otf | orig: thinnestStrokeEm = 0.050781  9.85px  | port: thinnestStrokeEm = 0.052734  9.48px 
+MATCH NewCMSans10-Oblique.otf | orig: thinnestStrokeEm = 0.042969  11.64px  | port: thinnestStrokeEm = 0.042969  11.64px 
+MATCH NewCMSans10-Regular.otf | orig: thinnestStrokeEm = 0.044922  11.13px  | port: thinnestStrokeEm = 0.044922  11.13px 
+MATCH NewCMSansMath-Regular.otf | orig: thinnestStrokeEm = 0.054688  9.14px  | port: thinnestStrokeEm = 0.054688  9.14px 
+MATCH NewCMUncial08-Bold.otf | orig: thinnestStrokeEm = 0.050781  9.85px  | port: thinnestStrokeEm = 0.050781  9.85px 
+DIFF NewCMUncial08-Book.otf | orig: thinnestStrokeEm = 0.048828  10.24px  | port: thinnestStrokeEm = 0.042969  11.64px 
+DIFF NewCMUncial08-Regular.otf | orig: thinnestStrokeEm = 0.041016  12.19px  | port: thinnestStrokeEm = 0.035156  14.22px 
+DIFF NewCMUncial10-Bold.otf | orig: thinnestStrokeEm = 0.050781  9.85px  | port: thinnestStrokeEm = 0.044922  11.13px 
+DIFF NewCMUncial10-Book.otf | orig: thinnestStrokeEm = 0.042969  11.64px  | port: thinnestStrokeEm = 0.037109  13.47px 
+DIFF NewCMUncial10-Regular.otf | orig: thinnestStrokeEm = 0.035156  14.22px  | port: thinnestStrokeEm = 0.029297  17.07px 
+
+# DIFF causes (verified per font with fontTools, charset = 198 codepoints):
+#  (a) 16 of the 17 DIFF fonts lack part of the charset (Fandol 121/198, Devanagari 99/198,
+#      Uncial 87-89/198). The original drew the .notdef box for each missing codepoint
+#      (it reported 197 "glyphs with ink" with only 121 in the cmap); the port measures
+#      only glyphs the font has, which is what the engine draws (a missing codepoint falls
+#      back to another face, never to a box). No app passes such a font to this tool.
+#  (b) 1 DIFF font (NewCMSans10-Book, full coverage): 0.050781 vs 0.052734 em at 512 px/em
+#      = ONE raster pixel (26/512 vs 27/512), from sampling alignment (pixel-centre point
+#      sampling vs exact area). At 1024 and 2048 px/em both give 0.051758, identical.
+# Every face the apps actually pass (NewCM10-Book/Regular/Bold/Italic, NewCMMono10-Regular,
+# ui.otf) is MATCH, and the --emit-header output for the app set is byte-identical.

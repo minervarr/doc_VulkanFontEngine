@@ -1,0 +1,56 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Introduction}
+
+\section{What the Engine Is}
+\texttt{vulkan\_font\_engine} is a text and font engine written for the author's C++ graphical interfaces. It reads OpenType and TrueType files \parencite{microsoftopentype}, builds the glyph outlines, lays text out, and turns outlines into coverage values (the fraction of each pixel that a glyph covers). Coverage is produced on the CPU or, through the compute layer \texttt{vk\_compute}, on the graphics processing unit (GPU) with Vulkan \parencite{khronosvulkan}.
+
+Since task T9 (2026-12-23) FreeType is no longer part of the product. The table reader (\texttt{sfnt}), the \texttt{glyf} and CFF outline readers, the scaling arithmetic, the variable-font code (T15) and the OpenType layout code (T14) are first-party code. FreeType and HarfBuzz survive only as test oracles: the tests compare the engine with them and the product does not link them. MTSDF and MSDF text, which the engine used before, were removed on 2026-12-23 by the author's order (messages 6 and 7), and the code remains in git history under the tag \texttt{mtsdf-final}.
+
+The engine has two text paths. \emph{Sharp} bakes glyphs once into a cached atlas (\texttt{RasterFont}, with \texttt{GlyphBaker} for baking on the GPU) and is the default for static interface text. \emph{Exact} transforms the outline cache with any matrix and fills it with analytic coverage on the CPU or the GPU; it is the default of the Manito application since 2026-12-24 (tasks T35 and T37). The Architecture chapter describes both paths.
+
+\section{The Author's Goal}
+The goal is stated in the project roadmap (\texttt{docs/03\_meta\_refaccion.tex}) and in \texttt{CLAUDE.md}: the most faithful text engine possible to the OTF and TTF files, entirely first party, and fast through caching and the GPU, never by lowering quality. Two consequences follow, and every chapter of this manual relies on them.
+\begin{itemize}
+  \item Quality comes before speed. Speed is obtained from caches (glyph outlines, baked atlases, curves kept in GPU memory) and from the GPU, and it is never obtained by a cheaper approximation of the picture.
+  \item Fidelity is measured, not asserted. The reference for an ``exact'' pixel is no longer ``the same as FreeType''. Since message 17 and message 18 of the author (2026-12-23) it is an own reference in double precision (\texttt{tools/fidelity}) that starts from unscaled font units, and every error in this manual is a maximum error against that reference, in units of 1/255, unless the text says otherwise. A perfect 8-bit result cannot go below 0.5 on this scale (\texttt{docs/baseline/fidelity\_final\_T23.txt}).
+\end{itemize}
+
+\section{Who Uses It}
+The engine is a library. Its users are the author's applications and the canvas framework that draws for them.
+\begin{itemize}
+  \item The canvas framework \texttt{Vk\_Canvas\_Lb\_LAW} draws interface text with the engine's atlas (Sharp) and routes rotated or scaled text to Exact. It is the only direct client of the library.
+  \item Eleven applications, plus \texttt{clipforge}, build against one shared copy of the engine, the canvas and \texttt{vk\_compute} (T30, 2026-12-24). Examples are Manito, Matrix\_Player, Klend-ario, VideoPlayer and whisper\_ui\_cpp. Manito is the application that uses the Exact path by default.
+  \item A PDF reader is planned by the author as a later goal. It is not part of this work.
+\end{itemize}
+Because the three folders live once, side by side, an application cloned alone no longer builds: it needs its sibling folders (declared in T30).
+
+\section{The Quality Rule}
+Every change that can alter a pixel follows one rule, taken from the author's working rules in \texttt{CLAUDE.md}.
+The rule reads: ``an optimisation must give the same pixels, or a measured and declared error.''
+In practice an optimisation is accepted only with a byte-identical hash of the output (the tool \texttt{tools/bake\_bench} hashes every byte of a bake; task T13 is the model case, where the hashes before and after are equal). A change that does alter pixels is accepted only when it is measured, the number is written down and the change is listed as a declared pixel change. Chapter~\ref{chap:decisions} lists every such change with its numbers, and each one can be reverted by a constant or a flag (\texttt{RasterTuning::freetypeParity()}, \texttt{--plain-text}).
+
+\section{The One-Copy Rule for vk\_compute}
+The author decided in message 9 (2026-12-23) that \texttt{vk\_compute} exists exactly once in any project that uses the engine, as a sibling folder, and that the engine never carries it as a submodule. The engine declares what it needs and does not bring it. The program creates the GPU device once and hands it to the engine (\texttt{vkc::import\_device}); the engine never creates an instance or a device of its own. The warning is repeated in \texttt{docs/00\_LEER\_PRIMERO\_vk\_compute.tex}. If \texttt{vk\_compute} is missing, the engine still works through its CPU path and prints a clear message. The CMake rules that enforce the single copy (none, one inside the engine, two different copies, the same copy twice) are tested by \texttt{vfe\_vkc\_discovery\_test} (T12).
+
+\section{How to Read This Manual}
+The chapters can be read in order, but each answers one question, so a reader can go straight to it. Table~\ref{tab:chapter-map} gives the map.
+
+\begin{apatable}{Chapter Map of the Manual}{tab:chapter-map}
+  \begin{tabular}{@{}lL{4.9in}@{}}
+    \toprule
+    \stubhead{Chapter} & Question it answers \\
+    \midrule
+    Introduction & What is the engine, what does the author want from it, which rules bind every change? \\
+    Architecture & How are the modules arranged, and what do the Sharp and Exact paths do? \\
+    Public Interface & Which classes and functions can a host program call? \\
+    Building and Testing & How is the engine built and tested, with and without a GPU? \\
+    Test Catalogue & What does each test check, against which oracle, and what was its last result? \\
+    Decisions and Limits & Who decided what, which pixels changed on purpose, how large are the measured errors, and what was not done? \\
+    Formal Verification & Which arithmetic facts are proved in Lean, and how far does each proof reach? \\
+    Changelog & In which order did the 39 tasks happen, and where is the evidence? \\
+    \bottomrule
+  \end{tabular}
+  \tablenote{The Lean 4 proofs \parencite{demoura2021lean4} prove a mathematical model of a C++ function. Differential tests cover the distance between the model and the code.}
+\end{apatable}
+
+Three conventions apply to the whole manual. Errors are in units of 1/255 of coverage, as defined above. Times are in UTC and come from the evidence lines of \texttt{docs/05\_plan\_de\_ejecucion.tex} and from the timeline \texttt{docs/08\_linea\_de\_tiempo/cronologia.csv}. Every number comes with the file under \texttt{docs/baseline/} where it was recorded, and nothing was added that those files do not contain. Where something was not verified, the text says so.

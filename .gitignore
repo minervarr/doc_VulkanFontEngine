@@ -1,0 +1,10 @@
+# LaTeX / latexmk output
+manual/build/
+build/
+*.aux
+*.log
+*.pdf
+# Lean (lake) build output
+.lake/
+**/.lake/
+.DS_Store

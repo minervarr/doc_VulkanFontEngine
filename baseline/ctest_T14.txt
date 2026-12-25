@@ -1,0 +1,6 @@
+100% tests passed out of 13
+
+Label Time Summary:
+unit    = 271.30 sec*proc (13 tests)
+
+Total Test time (real) = 271.31 sec

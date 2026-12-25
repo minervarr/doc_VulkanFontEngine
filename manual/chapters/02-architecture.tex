@@ -1,0 +1,147 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Architecture}
+
+This chapter describes how the engine is built and why it is built that way. It names the three build targets and what each one links, follows a glyph from the bytes of a font file to the pixels of a coverage image, explains the two text paths that the engine offers, and records the rules that every part of the code must obey: one platform seam, one copy of the \texttt{vk\_compute} library, and no third-party code in the product. The last section lists the current default values with the source file that defines each one. Every statement refers to the code as it stands in this repository; the public classes themselves are described one by one in the next chapter.
+
+\section{Purpose and Layering}
+
+The engine turns the outlines of an OpenType or TrueType font into coverage images (8-bit, or optionally 16-bit, values that say how much of each pixel a glyph covers). The goal that drives every decision is fidelity to the font file: a faithful reference comes first, and an optimization is accepted only when it produces the same pixels or a measured and declared error bound. The engine is first party, which means that the product reads the font tables, builds the outlines, shapes the text, and fills the glyphs with its own code. The only outside dependencies are the Vulkan application programming interface \parencite{khronosvulkan} on the GPU side and, for the optional exact path, the author's own \texttt{vk\_compute} library.
+
+The code is split into three static libraries, declared in \texttt{core/CMakeLists.txt}. The split follows one rule: a library may depend on the ones below it, never on the ones above it, and the lowest one must not know that a GPU exists. Table~\ref{tab:targets} lists the targets, and Figure~\ref{fig:layers} shows how they sit on one another.
+
+\begin{apatable}{Build Targets of the Engine and What Each One Links}{tab:targets}
+\begin{tabular}{@{}lL{1.55in}L{1.4in}L{1.85in}@{}}
+\toprule
+\stubhead{Target} & Sources (main ones) & Links & Notes \\
+\midrule
+\texttt{font\_core} & \texttt{sfnt.cc}, \texttt{glyph\_outline.cc}, \texttt{cff\_outline.cc}, \texttt{variation.cc}, \texttt{gpos\_kern.cc}, \texttt{shaper.cc}, \texttt{glyph\_raster.cc}, \texttt{raster\_font.cc}, \texttt{outline\_cache.cc}, \texttt{font.cc}, \texttt{curve\_prims.cc} & Nothing third party. On Android only: the system \texttt{android} and \texttt{log} libraries. & Static library, CPU only. No source includes a Vulkan header. \\
+\addlinespace
+\texttt{font\_gpu} & \texttt{gpu\_util.cc}, \texttt{glyph\_baker.cc} & \texttt{font\_core} (public) and \texttt{Vulkan::Vulkan} (public, outside Android; on Android the Vulkan headers come from the NDK sysroot). & Static library. The Vulkan handles are private to \texttt{GlyphBaker}. \\
+\addlinespace
+\texttt{font\_exact} & \texttt{exact\_gpu.cc} & \texttt{font\_core} (public). With vk\_compute found: \texttt{vkc} (private) and the definition \texttt{VKC\_AVAILABLE}. & Static library, \texttt{EXCLUDE\_FROM\_ALL}: it is built only when a program links it. Without vk\_compute it still works, on the CPU. \\
+\addlinespace
+Test executables & One \texttt{tests/*.cc} file each, plus only the sources it needs. & FreeType (the oracle) for most of them; HarfBuzz for \texttt{shaper\_test}. & Debug builds only, never linked into the product. \\
+\bottomrule
+\end{tabular}
+\tablenote{CPU = central processing unit. Sources are in \texttt{core/}. The Vulkan link of \texttt{font\_gpu} sits under \texttt{find\_package(Vulkan)}, which \texttt{font\_core} never sees.}
+\end{apatable}
+
+\begin{apafigure}{Layers of the Engine and Their Dependencies}{fig:layers}[A layered diagram. At the top, the host program, which supplies the asset reader and the Vulkan or vk_compute device. Below it, two boxes side by side: font_exact, optional, linking vk_compute, on the left, and font_gpu, linking Vulkan, on the right. Both have arrows pointing down to a wide box at the bottom, font_core, which has no Vulkan and contains the font readers, the shaper, the glyph rasterizer, the raster font cache and the outline cache. A dashed box under font_core shows FreeType and HarfBuzz, used only by the tests.]
+\figuregraphic{\figurefont\begin{tikzpicture}[
+    box/.style={draw, align=center, inner sep=4pt, minimum height=0.9cm},
+    arr/.style={-{Stealth[length=2.4mm]}, thick}]
+  \node[box, text width=14.6cm] (host) at (0,5.6) {Host program (canvas, applications): provides \texttt{vfe::AssetReader}\\and the Vulkan device or the \texttt{vkc::Device}};
+  \node[box, text width=6.9cm] (exact) at (-3.85,3.5) {\textbf{font\_exact} (optional)\\\texttt{exact::Rasterizer}\\links \texttt{vkc} (one copy)};
+  \node[box, text width=6.9cm] (gpu) at (3.85,3.5) {\textbf{font\_gpu}\\\texttt{GlyphBaker}, \texttt{gpu\_util}\\links Vulkan};
+  \node[box, text width=14.6cm] (core) at (0,0.9) {\textbf{font\_core} (CPU only, no Vulkan, nothing third party)\\sfnt reader, glyf and CFF outlines, variations, shaper, GPOS kerning\\\texttt{RasterFace}, \texttt{RasterFont} (Sharp), \texttt{OutlineCache} (Exact base)};
+  \node[box, dashed, text width=14.6cm] (oracle) at (0,-1.2) {Tests only: FreeType and HarfBuzz as oracles};
+  \draw[arr] (host.south) ++(-3.85,0) -- (exact.north);
+  \draw[arr] (host.south) ++(3.85,0) -- (gpu.north);
+  \draw[arr] (exact.south) -- ++(0,-0.55) -| ([xshift=-3.85cm]core.north);
+  \draw[arr] (gpu.south) -- ++(0,-0.55) -| ([xshift=3.85cm]core.north);
+  \draw[arr, dashed] (oracle.north) -- (core.south);
+\end{tikzpicture}}
+\figurenote{Arrows point from a layer to the layer it depends on. The dashed arrow marks a dependency that exists only in the test builds.}
+\end{apafigure}
+
+Two consequences of this layering are checked by the build and not left to discipline. First, \texttt{font\_core} compiles without any Vulkan include path, so a CPU-only tool, a test or an offline exporter can link it on a machine that has no GPU driver. Second, \texttt{font\_exact} is the only target that can see \texttt{vk\_compute}, and it sees it only through the single-copy rule described later in this chapter.
+
+\section{From Font Bytes to Pixels}
+
+A glyph travels through the same stages whichever text path draws it. Table~\ref{tab:stages} names each stage, the code that performs it, and what it hands to the next one.
+
+\begin{apatable}{Stages From Font Bytes to Coverage}{tab:stages}
+\begin{tabular}{@{}lL{1.8in}L{1.6in}L{1.55in}@{}}
+\toprule
+\stubhead{Stage} & Code & Input and output & What it guarantees \\
+\midrule
+1. Container & \texttt{sfnt::Font::parse} & Bytes in; table directory, \texttt{head}, \texttt{hhea}, \texttt{hmtx}, \texttt{OS/2}, \texttt{cmap} and \texttt{name} out. & Every read is bounds-checked; a truncated or lying table gives \texttt{false} or glyph 0, never an out-of-bounds read. \\
+\addlinespace
+2. Outline & \texttt{sfnt::loadOutline} (\texttt{glyf} and CFF) & Glyph id in; points and contour ends out, in font units or in 26.6 pixels. & Same point layout as an unhinted FreeType load; hard limits on depth, points and work. \\
+\addlinespace
+3. Variation & \texttt{sfnt::VarFont} & One design-space position in; point and advance deltas applied during stage 2. & TrueType outlines only; unsupported features are reported, never drawn wrong. \\
+\addlinespace
+4. Face & \texttt{vfe::RasterFace} & Code point and pixel size in; a scaled outline, flattened to \texttt{AreaEdge} lines in cell-local pixels, out. & Unhinted; the cell is the whole-pixel box of the control points. \\
+\addlinespace
+5. Coverage & \texttt{areaRasterize} on the CPU, or \texttt{GlyphBaker} on the GPU & Edges in; 8-bit (or 16-bit) coverage out. & Exact signed area in fixed point, so the result does not depend on the order of the additions. \\
+\addlinespace
+6. Placement & \texttt{RasterFont} (atlas pages), or the exact path (\texttt{exact::Rasterizer}) & Coverage in; an atlas cell, or coverage bytes or a device address, out. & The atlas layout depends only on the order of the requests. \\
+\bottomrule
+\end{tabular}
+\tablenote{The code is declared in \texttt{sfnt.hh}, \texttt{glyph\_outline.hh}, \texttt{variation.hh}, \texttt{glyph\_raster.hh} and \texttt{area\_raster.hh}. Variation is optional and applies only to TrueType outlines. The shaper (\texttt{shaper.hh}) works beside this chain: it turns code points into glyph ids with advances and offsets, but it is not yet connected to \texttt{RasterFont}, which still maps one code point to one glyph and applies pair kerning from \texttt{gpos\_kern.hh}.}
+\end{apatable}
+
+Stage 4 deserves a closer look because most of the engine's fidelity is decided there. The face loads the outline at a scale that is finer than FreeType's: the pixel size is shifted left by the number of extra bits, so the outline is kept on a grid of 1/1024 pixel instead of 1/64 pixel. It then walks the contours with a function that reproduces the decomposition of FreeType's \texttt{FT\_Outline\_Decompose}, replaces each quadratic or cubic curve by straight lines whose distance from the curve stays below 1/2048 pixel, closes every contour, and, when the glyph has overlapping contours, replaces them by their union before the area is accumulated. A subpixel shift of the whole outline, in eighths of a pixel, can be applied before the box is measured, which is how the atlas holds several horizontal phases of the same glyph.
+
+\section{The Two Text Paths}
+
+The engine offers two explicit text paths. They share stages 1 to 3 and differ in what is cached and in when the pixels are produced.
+
+\subsection{Sharp}
+
+Sharp is \texttt{RasterFont}, with \texttt{GlyphBaker} as its optional GPU half. It rasterizes each glyph once for each combination of style, integer pixel size, horizontal phase and code point, and stores the coverage in an atlas made of pages of 4096 by 1024 texels. A host draws text by asking for a quad for each glyph; the font only looks up cells, and it never bakes during layout. The lookups that fail are recorded as misses and baked at the start of the next frame, so a new size appears one frame late and never again. Sharp is the default of the canvas for live interface text, where the same sizes are drawn over and over and a texture lookup is the cheapest possible work for each frame.
+
+\subsection{Exact}
+
+Exact keeps no pixels. \texttt{OutlineCache} decomposes each glyph once into contours in em units, and a consumer transforms them with any two-dimensional affine matrix (size, rotation, shear, y flip) and fills them with analytic coverage. The class \texttt{exact::Rasterizer} in \texttt{font\_exact} does the filling for batches of cells: it flattens the curves with the same rule as Sharp and accumulates the same exact area, on the GPU through \texttt{vk\_compute} when a device is given and on the CPU otherwise. The CPU model gives the same bytes as Sharp for the same geometry, and the GPU result stays within 1/255 of the CPU model (see \texttt{core/exact\_gpu.hh}). Exact positions a glyph at its true pen position and not at one of eight phases, so it is the path for rotated or scaled text and for offline export.
+
+\subsection{When Each Path Is Used}
+
+The rule of thumb that the project's notes give is the following: use Sharp for static live text and use Exact for rotated or scaled text, for offline export, and for the Manito program, which uses it by default (an option turns it off). Text that is animated by being re-rendered continuously belongs to neither rule; static text should never be rendered continuously to animate it. Both paths read the same kerning table from \texttt{gpos\_kern}, so a line has the same advances in either path. The decision belongs to the host; the engine does not choose between the paths by itself.
+
+\section{The Platform Seam}
+
+The engine reaches the operating system through one interface only, \texttt{vfe::AssetReader} in \texttt{core/asset\_reader.hh}. It has a single virtual method, \texttt{read(path, out)}, which fills a byte vector with the asset at a relative path such as \texttt{fonts/font.otf} and returns whether it succeeded. A host implements it with whatever its platform offers; the Android backend of the canvas framework uses the packaged assets. The header also ships \texttt{vfe::FileByteReader}, a plain file-system implementation for desktop hosts and offline tools, which treats the path as UTF-8 (and converts it to UTF-16 on Windows so that non-ASCII names open correctly).
+
+The type lives in the namespace \texttt{vfe} on purpose: a host that also links a canvas library with its own global \texttt{AssetReader} then sees two distinct types and adapts between them with a thin wrapper. The core never includes a platform software development kit header, and the engine never creates a Vulkan instance, surface, swapchain or device. Hosts pass the handles in, as \texttt{VkDevice} and \texttt{VkPhysicalDevice} to \texttt{GlyphBaker::init} and as a \texttt{vkc::Device} to \texttt{exact::Rasterizer::initGpu}. Both classes also use the seam to read their compiled shaders, which are looked up under the prefix \texttt{shaders/}.
+
+\section{One Copy of vk\_compute}
+
+The exact path needs the author's \texttt{vk\_compute} library, and the rule is that this library exists once in a program. Two copies would give two incompatible \texttt{vkc::Device} types, duplicated symbols and two GPU contexts. The rule is therefore enforced by the build and not by convention. The file \texttt{cmake/VfeVkCompute.cmake} implements it:
+
+\begin{itemize}
+  \item A copy of vk\_compute inside the engine tree (\texttt{vk\_compute}, \texttt{third\_party/vk\_compute} or \texttt{external/vk\_compute}) stops the configuration with a fatal error that names the path.
+  \item Two different copies, one already added by the program and one found by the engine, stop the configuration with a fatal error that names both.
+  \item When no copy exists the configuration continues, prints a status line, and \texttt{font\_exact} runs on the CPU; with \texttt{VFE\_REQUIRE\_GPU=ON} the missing copy is a fatal error instead.
+\end{itemize}
+
+The copy is expected as a sibling folder of the engine, or wherever \texttt{VFE\_VKC\_DIR} points, or already added by the program before the engine. The option \texttt{VFE\_WITH\_VKC} turns the use on: it defaults to on in the engine's own build and to off for a program that adds \texttt{core/} as a subdirectory, so that program keeps control of what enters its build. It is never used on Android. The program creates or imports the device once, for example with \texttt{vkc::import\_device}, and passes it to \texttt{initGpu}; the engine never makes its own. Without a device, or in a build without vk\_compute, every call still works on the CPU, and \texttt{Rasterizer::backend()} says which backend is active, so nothing degrades silently. The full rationale is in \texttt{docs/00\_LEER\_PRIMERO\_vk\_compute.tex}. That file was written before the connection existed and still says that the engine does not use vk\_compute; the build files and \texttt{exact\_gpu.cc} show that it does, and this manual follows them.
+
+\section{First-Party Policy}
+
+The product contains no third-party code. The font container, the glyf and CFF outline interpreters, the variation tables, the OpenType layout engine (GSUB and GPOS), the kerning extractor, the rasterizers and the caches were all written for this engine. FreeType was removed from the product and survives only as a test oracle: the Debug test executables link it so that the first-party code can be compared with it point by point or pixel by pixel, and it is built only in that configuration. HarfBuzz plays the same role for the shaper, found through \texttt{pkg-config}, and the test is simply not built when HarfBuzz is absent. The distance-field text pipeline (MSDF and MTSDF) was removed from the code on 2026-12-23 because its approximate edges did not meet the fidelity goal; it remains in the git tag \texttt{mtsdf-final}.
+
+A practical consequence is that the font readers are written to survive hostile input, since they parse bytes that the program did not produce. Every read goes through a bounds-checked view, recursion depth, operand stacks, point counts and total work are capped, and a malformed table yields a failure result and not a crash. The OpenType format itself is the one defined by \textcite{microsoftopentype}.
+
+\section{Current Defaults}
+
+The quality settings below are the values that ship today. Table~\ref{tab:defaults} gives each one with the source file that defines it, so that a reader can check the claim in the code.
+
+\begin{apatable}{Default Values of the Rasterization Settings}{tab:defaults}
+\begin{tabular}{@{}lL{1.7in}L{2.4in}@{}}
+\toprule
+\stubhead{Setting} & Default & Defined in \\
+\midrule
+Horizontal subpixel phases & 8 (the key field holds up to 16). Used for sizes up to 48 px; larger sizes use one phase. & \texttt{cellkey::kPhaseCount} in \texttt{cell\_key.hh}; \texttt{RasterFont::kMaxPhasedPx} in \texttt{raster\_font.hh} \\
+\addlinespace
+Outline grid & 1/1024 px (\texttt{geomBits} = 4 extra bits beyond 26.6) & \texttt{RasterTuning::geomBits} in \texttt{raster\_tuning.hh} \\
+\addlinespace
+Flattening tolerance, Sharp & 1/2048 px, at most 1024 steps per curve & \texttt{RasterTuning::flatTol} in \texttt{raster\_tuning.hh}; the step cap in \texttt{glyph\_raster.cc} \\
+\addlinespace
+Flattening tolerance, Exact & 1/2048 px, at most 1024 steps & \texttt{exact\_cov.hh}, through the build macros \texttt{VFE\_EXACT\_TOL\_DENOM} and \texttt{VFE\_EXACT\_MAX\_STEPS} \\
+\addlinespace
+Adaptive flattening & Off (uniform subdivision) & \texttt{RasterTuning::adaptive} in \texttt{raster\_tuning.hh} \\
+\addlinespace
+Union of overlapping contours & On & \texttt{RasterTuning::unionOverlaps} in \texttt{raster\_tuning.hh}; the algorithm is in \texttt{area\_union.hh} \\
+\addlinespace
+16-bit coverage (R16) & Off; 8-bit coverage. It can be turned on only before anything is baked. & \texttt{RasterFont::setCoverage16} in \texttt{raster\_font.hh} \\
+\addlinespace
+Atlas page & 4096 by 1024 texels, 1 texel of transparent padding & \texttt{RasterFont::kPageW}, \texttt{kPageH}, \texttt{kPad} in \texttt{raster\_font.hh} \\
+\addlinespace
+Largest cell & 512 px for a cached cell; 4096 px for \texttt{RasterFace} & \texttt{cellkey::kMaxCellPx} in \texttt{cell\_key.hh}; \texttt{RasterFace::kMaxRenderPx} in \texttt{glyph\_raster.hh} \\
+\bottomrule
+\end{tabular}
+\tablenote{The function \texttt{RasterTuning::freetypeParity()} returns the behavior from before the fidelity work: a grid of 1/64 px, flattening at 1/128 px, and no union of overlapping contours. The tests that are defined as agreeing with FreeType select it. Set the tuning values before any bake, from one thread, and leave them alone while baking.}
+\end{apatable}
+
+The tuning object is a process-wide variable returned by \texttt{rasterTuning()}, so a change affects every face. The values are the result of measurements against a double-precision area reference that does not use FreeType; they are recorded with their evidence under \texttt{docs/baseline/}. Returning to the old behavior is a declared and reversible step, never a silent one.

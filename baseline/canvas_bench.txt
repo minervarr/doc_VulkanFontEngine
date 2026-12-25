@@ -1,0 +1,101 @@
+# canvas_bench 2026-12-23T18:06:23Z Release, canvas commit 99d5c9b (tag mtsdf-final)
+	deviceType         = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU
+	deviceName         = Intel(R) UHD Graphics (TGL GT1)
+	deviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+	deviceName         = NVIDIA GeForce RTX 3050 Laptop GPU
+## run 1
+I/vk_canvas: Device: Intel(R) UHD Graphics (TGL GT1) (integrated), queue family 0
+I/vk_canvas: Swapchain: surface advertises 4 format/colorspace pairs
+I/vk_canvas:   [0] format=37 colorspace=0
+I/vk_canvas:   [1] format=44 colorspace=0
+I/vk_canvas:   [2] format=43 colorspace=0
+I/vk_canvas:   [3] format=50 colorspace=0
+I/vk_canvas: Swapchain: target=SdrSrgb encode=Srgb fmt=37 colorspace=0 hdr=0
+I/vk_canvas: Text composite: sRGB view fmt=43 (linear blend)
+I/vk_canvas: Swapchain present mode=2 (vsync-paced), images=4
+I/vk_canvas: Swapchain extent=1920x1080 currentExtent=4294967295x4294967295 currentTransform=0x1 preTransform=0x1
+I/OverlayRasterizer: OverlayRasterizer ready (1920x1080, resources on demand)
+I/ImageLayer: ImageLayer ready
+I/vk_canvas: SDF shape pipeline ready
+I/vk_canvas: Renderer ready (1920x1080)
+device: Intel(R) UHD Graphics (TGL GT1), 1920x1080, map=on, iters=200
+I/Raster: Raster: baked 1710 cells (1710 total) at 6 sizes — 1 pages (4.0 MB) in 4 ms
+I/vk_canvas_text: MSDF pipeline ready (atlas 4096x1024, pxRange 0.0)
+scene: 4800 curve records, 1316 shape quads, 3393 glyph quads, 7 images
+I/OverlayRasterizer: OverlayRasterizer resources allocated (1920x1080)
+sync:
+  record(cpu)    p50    0.427  p95    0.984  mean    0.515 ms
+  draw(cpu)      p50    0.210  p95    0.318  mean    0.227 ms
+  idle->done     p50  220.616  p95  303.966  mean  234.501 ms
+  frame          p50  221.226  p95  304.736  mean  235.243 ms
+pipe:
+  interval       p50  209.100  p95  216.469  mean  208.817 ms
+redraw:
+  interval       p50  208.011  p95  210.986  mean  206.989 ms
+text (320 strings):
+  centered       p50    0.246  p95    0.261  mean    0.248 ms
+  text@x         p50    0.203  p95    0.215  mean    0.204 ms
+## run 2
+I/vk_canvas: Device: Intel(R) UHD Graphics (TGL GT1) (integrated), queue family 0
+I/vk_canvas: Swapchain: surface advertises 4 format/colorspace pairs
+I/vk_canvas:   [0] format=37 colorspace=0
+I/vk_canvas:   [1] format=44 colorspace=0
+I/vk_canvas:   [2] format=43 colorspace=0
+I/vk_canvas:   [3] format=50 colorspace=0
+I/vk_canvas: Swapchain: target=SdrSrgb encode=Srgb fmt=37 colorspace=0 hdr=0
+I/vk_canvas: Text composite: sRGB view fmt=43 (linear blend)
+I/vk_canvas: Swapchain present mode=2 (vsync-paced), images=4
+I/vk_canvas: Swapchain extent=1920x1080 currentExtent=4294967295x4294967295 currentTransform=0x1 preTransform=0x1
+I/OverlayRasterizer: OverlayRasterizer ready (1920x1080, resources on demand)
+I/ImageLayer: ImageLayer ready
+I/vk_canvas: SDF shape pipeline ready
+I/vk_canvas: Renderer ready (1920x1080)
+device: Intel(R) UHD Graphics (TGL GT1), 1920x1080, map=on, iters=200
+I/Raster: Raster: baked 1710 cells (1710 total) at 6 sizes — 1 pages (4.0 MB) in 4 ms
+I/vk_canvas_text: MSDF pipeline ready (atlas 4096x1024, pxRange 0.0)
+scene: 4800 curve records, 1316 shape quads, 3393 glyph quads, 7 images
+I/OverlayRasterizer: OverlayRasterizer resources allocated (1920x1080)
+sync:
+  record(cpu)    p50    0.421  p95    0.761  mean    0.470 ms
+  draw(cpu)      p50    0.201  p95    0.274  mean    0.214 ms
+  idle->done     p50  208.604  p95  216.617  mean  209.205 ms
+  frame          p50  209.234  p95  217.366  mean  209.889 ms
+pipe:
+  interval       p50  208.782  p95  215.761  mean  208.350 ms
+redraw:
+  interval       p50  208.233  p95  210.747  mean  207.152 ms
+text (320 strings):
+  centered       p50    0.245  p95    0.275  mean    0.253 ms
+  text@x         p50    0.204  p95    0.222  mean    0.207 ms
+## run 3
+I/vk_canvas: Device: Intel(R) UHD Graphics (TGL GT1) (integrated), queue family 0
+I/vk_canvas: Swapchain: surface advertises 4 format/colorspace pairs
+I/vk_canvas:   [0] format=37 colorspace=0
+I/vk_canvas:   [1] format=44 colorspace=0
+I/vk_canvas:   [2] format=43 colorspace=0
+I/vk_canvas:   [3] format=50 colorspace=0
+I/vk_canvas: Swapchain: target=SdrSrgb encode=Srgb fmt=37 colorspace=0 hdr=0
+I/vk_canvas: Text composite: sRGB view fmt=43 (linear blend)
+I/vk_canvas: Swapchain present mode=2 (vsync-paced), images=4
+I/vk_canvas: Swapchain extent=1920x1080 currentExtent=4294967295x4294967295 currentTransform=0x1 preTransform=0x1
+I/OverlayRasterizer: OverlayRasterizer ready (1920x1080, resources on demand)
+I/ImageLayer: ImageLayer ready
+I/vk_canvas: SDF shape pipeline ready
+I/vk_canvas: Renderer ready (1920x1080)
+device: Intel(R) UHD Graphics (TGL GT1), 1920x1080, map=on, iters=200
+I/Raster: Raster: baked 1710 cells (1710 total) at 6 sizes — 1 pages (4.0 MB) in 4 ms
+I/vk_canvas_text: MSDF pipeline ready (atlas 4096x1024, pxRange 0.0)
+scene: 4800 curve records, 1316 shape quads, 3393 glyph quads, 7 images
+I/OverlayRasterizer: OverlayRasterizer resources allocated (1920x1080)
+sync:
+  record(cpu)    p50    0.429  p95    0.590  mean    0.460 ms
+  draw(cpu)      p50    0.206  p95    0.263  mean    0.214 ms
+  idle->done     p50  208.799  p95  215.180  mean  209.067 ms
+  frame          p50  209.427  p95  215.906  mean  209.740 ms
+pipe:
+  interval       p50  208.812  p95  216.451  mean  208.641 ms
+redraw:
+  interval       p50  209.124  p95  249.944  mean  214.365 ms
+text (320 strings):
+  centered       p50    0.263  p95    0.299  mean    0.269 ms
+  text@x         p50    0.218  p95    0.238  mean    0.222 ms

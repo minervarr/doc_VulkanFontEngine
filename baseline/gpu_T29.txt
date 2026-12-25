@@ -1,0 +1,19 @@
+# T29 (2026-12-24): lo que quedaba por ejecutar en GPU, medido
+## 1. Atlas R16 en el canvas, en GPU real (text_r16_probe, Intel UHD TGL GT1, ruta real shader+swapchain headless)
+8-bit vs 16-bit atlas on the GPU: 102400 pixels, differing 476, worst channel difference 2, mean 0.0048, differences above 12: 0, ink pixels 1069
+(NVIDIA RTX 3050: la sonda sale 77 -- el proveedor headless del canvas no ve esa GPU con VK_LOADER_DRIVERS_SELECT; NO verificado en la RTX.)
+## 2. GlyphBaker (bake GPU) con glifos solapados, contra la CPU (baker_check, InterVariable, 40 px, 14 glifos, 6 con contornos unidos)
+Intel UHD:   worst difference 0/255 (solapados 0/255)
+RTX 3050:    worst difference 0/255 (solapados 0/255)
+## 3. Fases 3 / 4 / 8 (NewCM, peor error de colocacion /255 en un x arbitrario, media), fidelity --phase-study
+px 12: N=3 48.4/6.34  N=4 34.5/4.84  N=8 18.0/2.54
+px 24: N=3 50.2/5.91  N=4 37.5/4.52  N=8 19.4/2.37
+px 48: N=3 50.2/4.03  N=4 37.2/3.08  N=8 19.3/1.61
+px 120:N=3 48.0/1.90  N=4 37.6/1.45  N=8 19.3/0.76
+## Coste del bake (us por codepoint, todas las fases; bake_bench, 12/24/48/120 px)
+Inter SemiBold  N=3 20.8/27.8/42.7/88.8   N=4 26.2/35.6/54.5/116.5   N=8 47.2/66.0/103.6/225.6
+NewCM           N=3 47.8/66.8/94.8/174.6  N=4 63.2/88.1/129.8/234.7  N=8 117.5/167.6/249.9/455.1
+(bake_bench tenia kPh=3 fijo hasta T29; ahora usa kPhaseCount.)
+## Pruebas tras el cambio
+motor ctest 23/23 (incluye vfe_baker_check), canvas ctest 51/51 (incluye text_r16_probe).
+raster_font_test: el limite inferior 0.15 estaba escrito para tercios; ahora 0.6*paso (paso 0.125).

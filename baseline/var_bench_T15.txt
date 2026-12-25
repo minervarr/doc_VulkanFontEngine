@@ -1,0 +1,1 @@
+24px, 3000 glyphs: first-party default 0.59 us, first-party variable 1.46 us, FreeType variable 1.09 us (ratio var/FT 1.34x)

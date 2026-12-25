@@ -1,0 +1,55 @@
+# fuzz_test 300000 mutants, seed 20261223 (ASan+UBSan, Debug), 2026-12-23T19:06:11Z
+adversary refused: tt composite fan-out bomb        by 'too many components' (peak 337514 B)
+adversary refused: tt composite loops               by 'composite nesting too deep' (peak 8872 B)
+adversary refused: cff self-recursive subr          by 'subroutines nested too deep' (peak 8913 B)
+adversary refused: cff exponential subr fan-out     by 'charstring too long' (peak 8913 B)
+adversary refused: cff seac naming itself           by 'nested seac' (peak 8882 B)
+adversary refused: cff 100 stems                    by 'too many stems' (peak 8882 B)
+adversary refused: cff operand stack overflow       by 'operand stack overflow' (peak 8913 B)
+fuzz_test: seed=20261223 iterations=300000 seeds=18 (2 synthetic + 16 real)
+  mutants run: 300007, parsed: 91434, glyph loads tried: 731472, accepted: 582660
+  worst time per mutant: 0.0025 s (limit 2.0 s)
+  worst peak live memory per mutant: 10645176 B (limit 67108864 B)
+  largest single allocation: 65534 B (limit 16777216 B)
+  refusal reasons seen:
+       10058  CFF INDEX malformed
+        1118  CFF has no Top DICT
+         828  CharStrings INDEX missing
+         410  Private DICT malformed
+        1492  Top DICT malformed
+           1  add
+          13  call operand
+          13  callsubr without Subrs
+          14  component args truncated
+           1  component matrix truncated
+         799  component point index out of range
+           8  component scale truncated
+           7  component truncated
+         920  composite nesting too deep
+         764  contours not ascending
+          12  endPts truncated
+         127  flag repeat overruns
+           1  flag repeat truncated
+          98  flags truncated
+           1  flex operands
+          55  glyph header truncated
+        7697  glyph id out of range
+       18893  glyph outside CharStrings
+       11740  glyph outside loca/glyf
+         192  instructions past glyph
+         250  no supported outline table (glyf/CFF)
+       92616  not a CFF1 table
+         120  operand stack overflow
+         138  rmoveto operands
+           6  seac component not found
+         225  subroutine index out of range
+          14  subroutines nested too deep
+          34  too many points
+           3  truncated escape
+           3  truncated number
+          10  unsupported escape operator
+         106  unsupported operator
+           1  vmoveto operands
+          17  x coordinates truncated
+           7  y coordinates truncated
+fuzz_test: ok

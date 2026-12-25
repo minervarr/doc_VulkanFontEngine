@@ -1,0 +1,33 @@
+# ctest E1 start=2026-12-24T07:22:10Z host=Linux 7.3.8-arch1-1 x86_64 cpu=11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz GPUs=RTX 3050 Laptop + Intel UHD TGL GT1 commit=5864369+uncommitted(T40-night) fonts=/opt/matrix_player/fonts varfonts=/usr/share/fonts/Adwaita:equal-earth-atlas fonts
+# skipped (rc=77): none in this run (0). Tests with rc=77 would be listed below as Skipped, never as Passed.
+ 1/28 Test #19: vfe_face_compare_test ............   Passed   49.63 sec
+ 2/28 Test #25: vfe_fidelity_gate_cff ............   Passed   63.00 sec
+ 3/28 Test #16: vfe_outline_compare_test .........   Passed   15.11 sec
+ 4/28 Test #15: vfe_sfnt_test ....................   Passed   11.24 sec
+ 5/28 Test #18: vfe_fuzz_test ....................   Passed    9.66 sec
+ 6/28 Test #21: vfe_shaper_test ..................   Passed    8.08 sec
+ 7/28 Test #20: vfe_var_compare_test .............   Passed    8.28 sec
+ 8/28 Test  #8: vfe_area_raster_test .............   Passed    1.68 sec
+ 9/28 Test  #2: vfe_vkc_discovery_test ...........   Passed    1.54 sec
+10/28 Test #22: vfe_exact_proto_test .............   Passed    0.41 sec
+11/28 Test #23: vfe_exact_vkc_test ...............   Passed    4.11 sec
+12/28 Test #11: vfe_raster_font_test .............   Passed    0.48 sec
+13/28 Test  #7: vfe_glyph_raster_test ............   Passed    0.13 sec
+14/28 Test #27: vfe_baker_check ..................   Passed    0.08 sec
+15/28 Test #28: vfe_r16_check ....................   Passed    0.08 sec
+16/28 Test #10: vfe_wide_math_test ...............   Passed    0.41 sec
+17/28 Test  #6: vfe_gpos_kern_test ...............   Passed    0.07 sec
+18/28 Test  #5: vfe_catalog_check ................   Passed    0.03 sec
+19/28 Test  #1: vfe_shaders_spirv_valid ..........   Passed    0.03 sec
+20/28 Test #14: vfe_outline_cache_test ...........   Passed    0.02 sec
+21/28 Test #17: vfe_outline_synth_test ...........   Passed    0.00 sec
+22/28 Test #13: vfe_shelf_packer_test ............   Passed    0.00 sec
+23/28 Test #12: vfe_cell_key_test ................   Passed    0.00 sec
+24/28 Test #24: vfe_fidelity_selftest ............   Passed    0.00 sec
+25/28 Test  #9: vfe_area_union_test ..............   Passed    0.00 sec
+26/28 Test  #3: vfe_lean_proofs ..................   Passed    1.67 sec
+27/28 Test #26: vfe_fidelity_gate_truetype .......   Passed   93.92 sec
+28/28 Test  #4: vfe_lean_proofs_real .............   Passed   10.28 sec
+100% tests passed out of 28
+Total Test time (real) =  97.46 sec
+rc=0

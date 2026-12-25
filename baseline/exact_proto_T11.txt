@@ -1,0 +1,229 @@
+T11 exact_proto, 2026-12-23T22:06:09Z. Shaders built by the root CMake (exact_* with -fp-mode precise), flattening tolerance 1/128 px (= Sharp).
+Text: 27 glyphs (Latin, accents, symbols). Error columns are in 1/255 levels; rounding a byte alone costs up to 0.5.
+Matrix paths build the cell from the transformed control box; Sharp comparisons use the same cell when the box agrees.
+
+######## FONT 1: NewCM10-Regular.otf (CFF, cubics), checks + bench
+reference self-test (rectangle with known areas): worst error 0 /255
+font /home/nerio/code/minervarr/Matrix_Player/assets/fonts/newcomputermodern/NewCM10-Regular.otf, 2 Vulkan device(s)
+
+#### device 0: Intel(R) UHD Graphics (TGL GT1) (timestamp period 52.08 ns, valid bits 36)
+
+== CHECKS on Intel(R) UHD Graphics (TGL GT1) ==
+[Sharp points,  12 px] glyphs=27 pixels=1712 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 0, max 0/255, mean 0.00000
+    GPU       vs CPU   : differing bytes 0, max 0/255
+[Sharp points,  24 px] glyphs=27 pixels=6027 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 1, max 1/255, mean 0.00017
+    GPU       vs CPU   : differing bytes 1, max 1/255
+[Sharp points, 120 px] glyphs=27 pixels=137520 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 14, max 1/255, mean 0.00010
+    GPU       vs CPU   : differing bytes 14, max 1/255
+[scale only         0.0 deg  12 px phase(0.00,0.00)] glyphs=27 pixels=1728
+    vs double reference: CPU model max 1.614 mean 0.2837 | GPU max 1.614 mean 0.2837  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 25, other 2; differing bytes 619 of 1552, max 4/255, mean 0.5296
+[scale only         0.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6055
+    vs double reference: CPU model max 1.746 mean 0.2028 | GPU max 1.746 mean 0.2030  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 1, max 1/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 25, other 2; differing bytes 1197 of 5467, max 3/255, mean 0.2669
+[scale only         0.0 deg 120 px phase(0.00,0.00)] glyphs=27 pixels=137520
+    vs double reference: CPU model max 2.067 mean 0.0542 | GPU max 2.067 mean 0.0542  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 13, max 1/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 7706 of 137520, max 3/255, mean 0.0691
+[scale+phase 1/3    0.0 deg  24 px phase(0.33,0.00)] glyphs=27 pixels=5871
+    vs double reference: CPU model max 1.790 mean 0.2088 | GPU max 1.790 mean 0.2089  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 1, max 1/255
+[rot 15            15.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=9164
+    vs double reference: CPU model max 2.005 mean 0.1389 | GPU max 2.005 mean 0.1389  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 1, max 1/255
+[rot 45            45.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=12194
+    vs double reference: CPU model max 2.103 mean 0.1054 | GPU max 2.103 mean 0.1053  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 1, max 1/255
+[rot 90            90.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6186
+    vs double reference: CPU model max 1.746 mean 0.1985 | GPU max 1.746 mean 0.1985  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 45            45.0 deg 120 px phase(0.10,0.90)] glyphs=27 pixels=285246
+    vs double reference: CPU model max 2.099 mean 0.0277 | GPU max 2.099 mean 0.0276  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 15, max 1/255
+[rot 15            15.0 deg  12 px phase(0.70,0.30)] glyphs=27 pixels=2559
+    vs double reference: CPU model max 1.702 mean 0.1854 | GPU max 1.702 mean 0.1854  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+
+== BENCH on Intel(R) UHD Graphics (TGL GT1) (GPU ms per frame, median of 7 after 2 warm-ups; matrix: rot 20 deg) ==
+glyphs    px | batches   edges |  flatten     area  resolve  GPU tot |   wall ms | CPU model ms
+   100    12 |       1   14072 |    0.068    0.196    0.028    0.292 |     0.657 | 1.1
+  1000    12 |       1  145570 |    0.508    1.699    0.198    2.405 |     3.317 | 11.1
+  5000    12 |       1  727733 |    1.146    3.789    0.433    5.314 |     7.107 | 55.6
+   100    24 |       1   19162 |    0.090    0.222    0.074    0.392 |     0.859 | 1.6
+  1000    24 |       1  198462 |    0.628    1.607    0.577    2.801 |     3.920 | 16.6
+  5000    24 |       1  992152 |    1.397    3.015    1.112    5.677 |     7.988 | 83.3
+   100   120 |       1   40588 |    0.052    0.165    0.515    0.730 |     1.816 | 7.4
+  1000   120 |       1  421130 |    0.521    1.124    5.380    7.009 |    13.790 | 74.6
+  5000   120 |       3 2105373 |    2.635    6.369   27.390   36.381 |    68.621 | 373.8
+
+#### device 1: NVIDIA GeForce RTX 3050 Laptop GPU (timestamp period 1.00 ns, valid bits 64)
+
+== CHECKS on NVIDIA GeForce RTX 3050 Laptop GPU ==
+[Sharp points,  12 px] glyphs=27 pixels=1712 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 0, max 0/255, mean 0.00000
+    GPU       vs CPU   : differing bytes 0, max 0/255
+[Sharp points,  24 px] glyphs=27 pixels=6027 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 0, max 0/255, mean 0.00000
+    GPU       vs CPU   : differing bytes 0, max 0/255
+[Sharp points, 120 px] glyphs=27 pixels=137520 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 6, max 1/255, mean 0.00004
+    GPU       vs CPU   : differing bytes 6, max 1/255
+[scale only         0.0 deg  12 px phase(0.00,0.00)] glyphs=27 pixels=1728
+    vs double reference: CPU model max 1.614 mean 0.2837 | GPU max 1.614 mean 0.2837  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 25, other 2; differing bytes 619 of 1552, max 4/255, mean 0.5296
+[scale only         0.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6055
+    vs double reference: CPU model max 1.746 mean 0.2028 | GPU max 1.746 mean 0.2029  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 2, max 1/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 25, other 2; differing bytes 1198 of 5467, max 3/255, mean 0.2671
+[scale only         0.0 deg 120 px phase(0.00,0.00)] glyphs=27 pixels=137520
+    vs double reference: CPU model max 2.067 mean 0.0542 | GPU max 2.067 mean 0.0542  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 9, max 1/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 7707 of 137520, max 3/255, mean 0.0691
+[scale+phase 1/3    0.0 deg  24 px phase(0.33,0.00)] glyphs=27 pixels=5871
+    vs double reference: CPU model max 1.790 mean 0.2088 | GPU max 1.790 mean 0.2090  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 2, max 1/255
+[rot 15            15.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=9164
+    vs double reference: CPU model max 2.005 mean 0.1389 | GPU max 2.005 mean 0.1389  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 1, max 1/255
+[rot 45            45.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=12194
+    vs double reference: CPU model max 2.103 mean 0.1054 | GPU max 2.103 mean 0.1053  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 1, max 1/255
+[rot 90            90.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6186
+    vs double reference: CPU model max 1.746 mean 0.1985 | GPU max 1.746 mean 0.1986  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 1, max 1/255
+[rot 45            45.0 deg 120 px phase(0.10,0.90)] glyphs=27 pixels=285246
+    vs double reference: CPU model max 2.099 mean 0.0277 | GPU max 2.099 mean 0.0277  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 13, max 1/255
+[rot 15            15.0 deg  12 px phase(0.70,0.30)] glyphs=27 pixels=2559
+    vs double reference: CPU model max 1.702 mean 0.1854 | GPU max 1.702 mean 0.1854  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+
+== BENCH on NVIDIA GeForce RTX 3050 Laptop GPU (GPU ms per frame, median of 7 after 2 warm-ups; matrix: rot 20 deg) ==
+glyphs    px | batches   edges |  flatten     area  resolve  GPU tot |   wall ms | CPU model ms
+   100    12 |       1   14072 |    0.023    0.016    0.002    0.041 |     0.482 | 1.1
+  1000    12 |       1  145570 |    0.157    0.057    0.009    0.225 |     3.833 | 11.1
+  5000    12 |       1  727733 |    0.638    0.239    0.040    0.941 |    18.425 | 55.4
+   100    24 |       1   19162 |    0.026    0.024    0.003    0.052 |     0.520 | 1.6
+  1000    24 |       1  198462 |    0.175    0.091    0.023    0.287 |     3.943 | 16.8
+  5000    24 |       1  992152 |    0.646    0.380    0.069    1.103 |    18.619 | 82.8
+   100   120 |       1   40588 |    0.036    0.081    0.069    0.185 |     0.717 | 7.2
+  1000   120 |       1  421130 |    0.279    0.355    0.867    1.493 |     5.428 | 74.3
+  5000   120 |       3 2105373 |    1.028    1.628    4.363    7.024 |    25.998 | 370.0
+
+######## FONT 2: InterVariable.ttf default instance (TrueType, quadratics), checks
+reference self-test (rectangle with known areas): worst error 0 /255
+font /home/nerio/code/minervarr/interactiveMap/assets/fonts/InterVariable.ttf, 2 Vulkan device(s)
+
+#### device 0: Intel(R) UHD Graphics (TGL GT1) (timestamp period 52.08 ns, valid bits 36)
+
+== CHECKS on Intel(R) UHD Graphics (TGL GT1) ==
+[Sharp points,  12 px] glyphs=27 pixels=1815 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 0, max 0/255, mean 0.00000
+    GPU       vs CPU   : differing bytes 0, max 0/255
+[Sharp points,  24 px] glyphs=27 pixels=6299 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 0, max 0/255, mean 0.00000
+    GPU       vs CPU   : differing bytes 0, max 0/255
+[Sharp points, 120 px] glyphs=27 pixels=142679 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 2, max 1/255, mean 0.00001
+    GPU       vs CPU   : differing bytes 2, max 1/255
+[scale only         0.0 deg  12 px phase(0.00,0.00)] glyphs=27 pixels=1815
+    vs double reference: CPU model max 3.627 mean 0.5684 | GPU max 3.627 mean 0.5684  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 803 of 1815, max 4/255, mean 0.5592
+[scale only         0.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6299
+    vs double reference: CPU model max 3.461 mean 0.3881 | GPU max 3.461 mean 0.3881  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 1539 of 6299, max 4/255, mean 0.3591
+[scale only         0.0 deg 120 px phase(0.00,0.00)] glyphs=27 pixels=142679
+    vs double reference: CPU model max 4.293 mean 0.1000 | GPU max 4.293 mean 0.1000  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 2, max 1/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 9033 of 142679, max 13/255, mean 0.1324
+[scale+phase 1/3    0.0 deg  24 px phase(0.33,0.00)] glyphs=27 pixels=6428
+    vs double reference: CPU model max 3.619 mean 0.3789 | GPU max 3.619 mean 0.3789  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 15            15.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=9928
+    vs double reference: CPU model max 3.629 mean 0.2560 | GPU max 3.629 mean 0.2560  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 45            45.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=13078
+    vs double reference: CPU model max 3.495 mean 0.1975 | GPU max 3.495 mean 0.1975  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 90            90.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6446
+    vs double reference: CPU model max 3.461 mean 0.3791 | GPU max 3.461 mean 0.3791  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 45            45.0 deg 120 px phase(0.10,0.90)] glyphs=27 pixels=304760
+    vs double reference: CPU model max 4.321 mean 0.0480 | GPU max 4.321 mean 0.0480  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 5, max 1/255
+[rot 15            15.0 deg  12 px phase(0.70,0.30)] glyphs=27 pixels=2703
+    vs double reference: CPU model max 4.277 mean 0.3898 | GPU max 4.277 mean 0.3898  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+
+#### device 1: NVIDIA GeForce RTX 3050 Laptop GPU (timestamp period 1.00 ns, valid bits 64)
+
+== CHECKS on NVIDIA GeForce RTX 3050 Laptop GPU ==
+[Sharp points,  12 px] glyphs=27 pixels=1815 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 0, max 0/255, mean 0.00000
+    GPU       vs CPU   : differing bytes 0, max 0/255
+[Sharp points,  24 px] glyphs=27 pixels=6299 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 0, max 0/255, mean 0.00000
+    GPU       vs CPU   : differing bytes 0, max 0/255
+[Sharp points, 120 px] glyphs=27 pixels=142679 cell-geometry-mismatch=0
+    CPU model vs Sharp : differing bytes 0, max 0/255
+    GPU       vs Sharp : differing bytes 4, max 1/255, mean 0.00003
+    GPU       vs CPU   : differing bytes 4, max 1/255
+[scale only         0.0 deg  12 px phase(0.00,0.00)] glyphs=27 pixels=1815
+    vs double reference: CPU model max 3.627 mean 0.5684 | GPU max 3.627 mean 0.5684  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 803 of 1815, max 4/255, mean 0.5592
+[scale only         0.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6299
+    vs double reference: CPU model max 3.461 mean 0.3881 | GPU max 3.461 mean 0.3881  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 1539 of 6299, max 4/255, mean 0.3591
+[scale only         0.0 deg 120 px phase(0.00,0.00)] glyphs=27 pixels=142679
+    vs double reference: CPU model max 4.293 mean 0.1000 | GPU max 4.293 mean 0.1000  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+    vs Sharp bytes (26.6-quantized input vs unrounded font units): same-size cells 27, other 0; differing bytes 9031 of 142679, max 13/255, mean 0.1324
+[scale+phase 1/3    0.0 deg  24 px phase(0.33,0.00)] glyphs=27 pixels=6428
+    vs double reference: CPU model max 3.619 mean 0.3789 | GPU max 3.619 mean 0.3789  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 15            15.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=9928
+    vs double reference: CPU model max 3.629 mean 0.2560 | GPU max 3.629 mean 0.2560  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 45            45.0 deg  24 px phase(0.25,0.50)] glyphs=27 pixels=13078
+    vs double reference: CPU model max 3.495 mean 0.1975 | GPU max 3.495 mean 0.1975  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 90            90.0 deg  24 px phase(0.00,0.00)] glyphs=27 pixels=6446
+    vs double reference: CPU model max 3.461 mean 0.3791 | GPU max 3.461 mean 0.3791  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+[rot 45            45.0 deg 120 px phase(0.10,0.90)] glyphs=27 pixels=304760
+    vs double reference: CPU model max 4.321 mean 0.0480 | GPU max 4.321 mean 0.0480  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 2, max 1/255
+[rot 15            15.0 deg  12 px phase(0.70,0.30)] glyphs=27 pixels=2703
+    vs double reference: CPU model max 4.277 mean 0.3898 | GPU max 4.277 mean 0.3898  (/255; rounding to a byte alone is 0.5)
+    GPU vs CPU model: differing bytes 0, max 0/255
+
+######## ctest gate (exact_proto --assert, font 1):
+    GPU vs CPU model: differing bytes 0, max 0/255
+all assertions passed on 2 device(s)
+
+######## EXPERIMENT: finer flattening tolerance (Inter, CPU model == GPU to 1/255; worst error over the 9 matrix cases vs double reference; RTX 3050 GPU ms, 5000 glyphs 24 px, rot 20 deg)
+tol 1/128 : max error 4.321/255 ; edges 420683 ; GPU 1.01 ms (RTX), 4.49 ms (Intel)
+tol 1/512 : max error 1.350/255 ; edges 751632 ; GPU 1.06 ms (RTX), 4.36 ms (Intel)
+tol 1/2048: max error 0.627/255 ; edges 1401518; GPU 1.51 ms (RTX), 7.20 ms (Intel, 2 batches)
+(the 256-step cap per curve still applies, as in Sharp; it limits very large curves)
