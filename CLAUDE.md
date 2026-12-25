@@ -1,31 +1,31 @@
 # CLAUDE.md
 
 > SPLIT LAYOUT (2026-12-25). vulkan_font_engine is now THREE sibling repositories, none inside another:
-> `src_VulkanFontEngine` (engine only: root CMakeLists, `core/`, `shaders_src/`, `cmake/VfeShaders.cmake`, `cmake/VfeVkCompute.cmake`, LICENSE, plus the host tool `tools/min_text_size` that APPS build at configure time and the FreeType submodule `third_party/freetype` that this tool and the tests use; FreeType is never linked into font_core/font_gpu),
-> `test_VulkanFontEngine` (tests, tools/benchmarks, test fonts, the top-level CMakeLists that builds and registers every test),
-> `doc_VulkanFontEngine` (this one: .tex docs, manual, Lean proofs, baselines, timeline, README, SUMMARY.tex, this CLAUDE.md).
-> Build and test: `cmake -S test_VulkanFontEngine -B build -DVFE_TEST_FONTS_DIR=/path/to/fonts [-DVFE_TEST_VARFONTS_DIR=/dir1:/dir2] && cmake --build build && ctest --test-dir build`.
-> Variables (sibling defaults): `VFE_SRC_DIR`, `VFE_DOC_DIR`, `VFE_VKC_DIR` (the sibling `src_VkCompute`; vk_compute is NOT inside any of the three).
+> `src-vulkan-font-engine` (engine only: root CMakeLists, `core/`, `shaders_src/`, `cmake/VfeShaders.cmake`, `cmake/VfeVkCompute.cmake`, LICENSE, plus the host tool `tools/min_text_size` that APPS build at configure time and the FreeType submodule `third_party/freetype` that this tool and the tests use; FreeType is never linked into font_core/font_gpu),
+> `test-vulkan-font-engine` (tests, tools/benchmarks, test fonts, the top-level CMakeLists that builds and registers every test),
+> `doc-vulkan-font-engine` (this one: .tex docs, manual, Lean proofs, baselines, timeline, README, SUMMARY.tex, this CLAUDE.md).
+> Build and test: `cmake -S test-vulkan-font-engine -B build -DVFE_TEST_FONTS_DIR=/path/to/fonts [-DVFE_TEST_VARFONTS_DIR=/dir1:/dir2] && cmake --build build && ctest --test-dir build`.
+> Variables (sibling defaults): `VFE_SRC_DIR`, `VFE_DOC_DIR`, `VFE_VKC_DIR` (the sibling `src-vulkan-compute-engine`; vk_compute is NOT inside any of the three).
 > OLD path -> NEW location (the text below still uses the OLD paths, historical):
 >
 > | old path | new location |
 > |---|---|
-> | `docs/*.tex`, `docs/08_linea_de_tiempo/`, `docs/baseline/`, `docs/manual/` | `doc_VulkanFontEngine/` root (`01_*.tex`, `08_linea_de_tiempo/`, `baseline/`, `manual/`) |
-> | `proofs/`, `proofs_real/`, `SUMMARY.tex`, `README.md`, `CLAUDE.md` | `doc_VulkanFontEngine/` |
-> | `tools/cierre.py` | `doc_VulkanFontEngine/tools/cierre.py` (run `python3 -I tools/cierre.py` from doc_; it reads the code repos next to it) |
-> | `docs/08_linea_de_tiempo/generar.py` | `doc_VulkanFontEngine/08_linea_de_tiempo/generar.py` |
-> | `core/*.cc *.hh`, `core/CMakeLists.txt` (libraries only) | `src_VulkanFontEngine/core/` |
-> | `shaders_src/`, `cmake/VfeShaders.cmake`, `cmake/VfeVkCompute.cmake`, `LICENSE`, root `CMakeLists.txt` (library + shaders part) | `src_VulkanFontEngine/` |
-> | `core/tests/*` (except ft_oracle.hh) | `test_VulkanFontEngine/tests/` (their `#include "../x.hh"` became `#include "x.hh"`) |
-> | `core/CMakeLists.txt` test section and root test registration | `test_VulkanFontEngine/CMakeLists.txt` |
-> | `tools/min_text_size` (host tool used by apps: `app_shell_generate_min_text_size`), with `core/tests/ft_oracle.hh` next to it | `src_VulkanFontEngine/tools/min_text_size/` (same relative path as before; `ft_oracle.hh` has ONE copy, test_ includes it from there) |
-> | `tools/{exact_proto,bake_bench,fidelity,baker_check,r16_check,coverage_test}`, `tools/check_test_catalog.py`, `tools/lean_check.sh` | `test_VulkanFontEngine/tools/` |
-> | `cmake/ValidateSpv.cmake`, `cmake/test_vkc_discovery.cmake` | `test_VulkanFontEngine/cmake/` |
-> | `assets/fonts/latinmodern/` | `test_VulkanFontEngine/assets/` |
-> | `third_party/freetype` (submodule, SHA 5336c0d) | `src_VulkanFontEngine/third_party/freetype` (the only copy; test_ uses `${VFE_SRC_DIR}/third_party/freetype`) |
+> | `docs/*.tex`, `docs/08_linea_de_tiempo/`, `docs/baseline/`, `docs/manual/` | `doc-vulkan-font-engine/` root (`01_*.tex`, `08_linea_de_tiempo/`, `baseline/`, `manual/`) |
+> | `proofs/`, `proofs_real/`, `SUMMARY.tex`, `README.md`, `CLAUDE.md` | `doc-vulkan-font-engine/` |
+> | `tools/cierre.py` | `doc-vulkan-font-engine/tools/cierre.py` (run `python3 -I tools/cierre.py` from doc_; it reads the code repos next to it) |
+> | `docs/08_linea_de_tiempo/generar.py` | `doc-vulkan-font-engine/08_linea_de_tiempo/generar.py` |
+> | `core/*.cc *.hh`, `core/CMakeLists.txt` (libraries only) | `src-vulkan-font-engine/core/` |
+> | `shaders_src/`, `cmake/VfeShaders.cmake`, `cmake/VfeVkCompute.cmake`, `LICENSE`, root `CMakeLists.txt` (library + shaders part) | `src-vulkan-font-engine/` |
+> | `core/tests/*` (except ft_oracle.hh) | `test-vulkan-font-engine/tests/` (their `#include "../x.hh"` became `#include "x.hh"`) |
+> | `core/CMakeLists.txt` test section and root test registration | `test-vulkan-font-engine/CMakeLists.txt` |
+> | `tools/min_text_size` (host tool used by apps: `app_shell_generate_min_text_size`), with `core/tests/ft_oracle.hh` next to it | `src-vulkan-font-engine/tools/min_text_size/` (same relative path as before; `ft_oracle.hh` has ONE copy, test_ includes it from there) |
+> | `tools/{exact_proto,bake_bench,fidelity,baker_check,r16_check,coverage_test}`, `tools/check_test_catalog.py`, `tools/lean_check.sh` | `test-vulkan-font-engine/tools/` |
+> | `cmake/ValidateSpv.cmake`, `cmake/test_vkc_discovery.cmake` | `test-vulkan-font-engine/cmake/` |
+> | `assets/fonts/latinmodern/` | `test-vulkan-font-engine/assets/` |
+> | `third_party/freetype` (submodule, SHA 5336c0d) | `src-vulkan-font-engine/third_party/freetype` (the only copy; test_ uses `${VFE_SRC_DIR}/third_party/freetype`) |
 > | `.clangd`, `compile_commands.json` (machine-generated, absolute paths) | not carried over: run `clangd-ready ensure` in each repo |
 >
-> Not versioned in the original and not carried: nothing. This file lives here because the author's workflow needs it; src_VulkanFontEngine stays minimal on purpose.
+> Not versioned in the original and not carried: nothing. This file lives here because the author's workflow needs it; src-vulkan-font-engine stays minimal on purpose.
 > The `vfe_catalog_check` test reads `manual/chapters/05-test-catalogue.tex` of this repo and `vfe_lean_proofs*` build `proofs/` and `proofs_real/` here (via `VFE_DOC_DIR`).
 
 > # ⚠️ ATENCIÓN — LEER ANTES DE INTEGRAR ⚠️
