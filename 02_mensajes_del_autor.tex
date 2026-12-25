@@ -515,4 +515,25 @@ Acaba ya con todo joder
 acaba todo tonto, acaso no puedes hacerlo_
 \end{Verbatim}
 
+\section*{Mensaje 82 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+aun no acabo lo que te he ordenado al inicio de todo, revisa
+\end{Verbatim}
+
+\section*{Mensaje 83 (sin hora registrada; texto pegado, meta del proyecto de los aud\'ifonos Sony)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+decompilar y documentar todo lo alcanzable con acceso al celular (adb) y al audifono WH-1000XM4 (88:C9:E8:97:82:FD), siguiendo docs_roadmap/plan8.tex, y dejar todo lo que la app oficial lee o escribe tipado y probado en C, con comandos en app_sonyCli y un paquete pacman nuevo.
+
+Empieza leyendo docs_roadmap/plan8.tex, CLAUDE.md, la memoria (project-plan8-phone-decompile.md) y docs_book/16_goal6Report.tex. Las reglas de las metas 6 y 7 siguen (script de retencion de PipeWire, bytes crudos sin editar, leer-escribir-leer-restaurar, nunca firmware, restablecer de fabrica, lista de emparejados ni nombre del aparato). No preguntes si hacer una prueba: hazla. Solo cuando haga falta que el autor toque la app del celular, dile exactamente un paso a la vez.
+
+FASES: P0 evidencia (hashes, capturas solo locales, restaurar al final el ajuste bluetooth_hci_log del celular); P1 las 41 bibliotecas nativas de work_device/*_m15_phone_apks/split_config.arm64_v8a.apk (primero libSCFCoreJNI, libUADNative, libaev2, libmini-runtime, libsai*, libbackupcrypto, libcloudmodelinfo, libiainfo, liblisteninghistory; las de terceros solo se identifican): hechos ELF, exports, JNI, strings, decompilacion con REA, enlace con el Java que las llama; un solo proceso pesado a la vez, comprobar MemAvailable antes; P2 clases Java sin fuente o con cuerpos perdidos que toquen el protocolo; P3 capturas por funcion con la app oficial (multipoint, bandas custom del ecualizador, idioma de la guia de voz, sonido adaptativo, auto-apagado, control por colocacion, reproduccion, NC/ambiente, DSEE), cada una leida con work_analysis/btsnoop_sony.py y comparada byte a byte con nuestros builders; P4 resolver por que el mismo multipoint (D8 D2 01 01) funciona desde la app y no desde la PC, y volver a medir las filas mal cerradas (reproduccion con musica sonando, EQ custom, idioma de voz, sonido adaptativo); P5 codigo C tipado con pruebas desde los bytes capturados, comandos en app_sonyCli, paquete con makePacman.sh probado en carpeta limpia; P6 informe, inventario de bibliotecas nativas, decisiones, linea de tiempo, traspaso, CLAUDE.md y memoria.
+
+CIERRE: cada fase hecha o declarada imposible con causa medida; cada biblioteca nativa propia listada con lo que hace o por que no se sabe; cada lectura o escritura de la app capturada tipada o listada como no entendida; informe docs_book nuevo (hecho / decidido por Claude (reversible) / no logrado / siguiente); paquete .pkg.tar.zst construido y probado. Nunca llames verificado a lo no observado en el aparato y contrastado con una segunda fuente. Documentacion en .tex en ingles, fechas ISO 8601 UTC con Z desde date -u, mensajes del autor textuales en 02_authorMessages
+\end{Verbatim}
+
+\section*{Mensaje 84 (sin hora registrada)}
+\begin{Verbatim}[breaklines=true,breaksymbol=,breakanywhere=true]
+¿qué hay con los trabajos que estan en privado cuando debens se publico?, ¿por qué no lo hiciste?, deja de ser idiota
+\end{Verbatim}
+
 \end{document}

@@ -126,6 +126,9 @@ Esta secci\'on corrige lo que la anterior dej\'o pendiente. Seguimiento: \texttt
 
 \textbf{Te toca a ti} (secci\'on 9 del mapa): nada obligatorio. La revisi\'on repositorio por repositorio la hice yo con \texttt{tools/revision\_repos.py} (117 repositorios, 0 problemas; 22 \texttt{src\_} sin \texttt{LICENSE}, que debes decidir t\'u); una lectura humana sigue siendo recomendable. Decidiste que el token actual se queda. Las copias de la llave nueva, de \texttt{bruno.jks} y de \texttt{libonnxruntime.so} las guard\'e yo en \texttt{/home/nerio/respaldo\_llaves} (permisos cerrados, fuera de los repositorios); gu\'ardalas tambi\'en en un disco externo, porque est\'an en el mismo disco. Las contrase\~nas antiguas de Streamer, CameraWithoutBlood y Matrix Player se consideran comprometidas.
 
+\section*{Publicaci\'on y paquetes (2026-12-25, mensajes 82 y 84)}
+Corrijo lo anterior: los repositorios \textbf{ya no est\'an todos en privado}. Por orden tuya se publicaron 104 repositorios nuevos (35 proyectos) y \texttt{fonts}. Siguen privados, por decisi\'on m\'ia y reversible: \texttt{ClockSamsungReversed}, \texttt{ReapjLgSpeaker}, \texttt{MatrixPlayer} y \texttt{KlendArio} (material decompilado, MAC del altavoz, historial con un fichero \texttt{yupi.sexo}, y dependencia entre ellos) y \texttt{test\_AudioEngine} (MAC). Los repositorios antiguos siguen en privado. Un clon an\'onimo de \texttt{src\_Streamer} con submodulos funciona. Los 23 \texttt{PKGBUILD} se construyeron con \texttt{makepkg} sin sudo desde GitHub (cuatro corregidos); los paquetes est\'an en \texttt{pkg\_t30/out\_split}. No se instalaron ni se probaron con el hardware.
+
 \section*{Te toca a ti}
 \begin{enumerate}
   \item Probar el APK arm64 de \texttt{camera\_without\_blood} en un dispositivo real: \texttt{/home/nerio/pkg\_t30/out/camera-demo-arm64-debug.apk}, y decirme si el rect\'angulo en blanco del modo video aparece.
