@@ -14,7 +14,7 @@ Este es un \textbf{plan, no una ejecuci\'on}: nada de lo que sigue se ha hecho t
 
 \section*{Progreso (cuenta autom\'atica)}
 % PROGRESO-INICIO (generado por tools/progreso.py; no editar a mano)
-\textbf{Hecho: 41 de 45 pasos (91\,\%). Faltan 4.}
+\textbf{Hecho: 44 de 45 pasos (98\,\%). Faltan 1.}
 \begin{itemize}[leftmargin=1.2em,nosep]
   \item 1. Dependencias: 7 de 7 \hecho
   \item 2. Poner en privado los repositorios antiguos: 4 de 4 \hecho
@@ -23,7 +23,7 @@ Este es un \textbf{plan, no una ejecuci\'on}: nada de lo que sigue se ha hecho t
   \item 5. Detalles para llegar al 100\,\%: 8 de 8 \hecho
   \item 6. Limpieza local: 3 de 3 \hecho
   \item 7. Documentaci\'on final: 4 de 4 \hecho
-  \item 9. Secretos y lo que solo puedes hacer t\'u: 1 de 5
+  \item 9. Secretos y lo que solo puedes hacer t\'u: 4 de 5
   \item 10. Lista de aceptaci\'on: 10 de 10 \hecho
 \end{itemize}
 % PROGRESO-FIN
@@ -122,9 +122,9 @@ Valor por defecto = mi recomendaci\'on; el autor puede cambiarlo despu\'es y es 
 \section*{9. Secretos y lo que solo puedes hacer t\'u}
 \begin{enumerate}[leftmargin=1.6em]
   \item[\hecho] \textbf{9.1 Keystore de firma nuevo, NO versionado.} Creado el 2026-12-25 con \texttt{keytool} (PKCS12, RSA 4096, alias \texttt{minervarr}, 10000 d\'ias) en \texttt{\textasciitilde/.config/minervarr/signing/minervarr-release.jks}, con la contrase\~na aleatoria solo en \texttt{keystore.properties} de la misma carpeta (permisos 600, carpeta 700). Est\'a fuera de todo repositorio y nunca se imprimi\'o la contrase\~na. Para firmar una app, copiar \texttt{keystore.properties} a su carpeta \texttt{android/} (est\'a ignorado por git en \texttt{Matrix\_Player}). \textbf{Haz copia de seguridad de esa carpeta fuera de este equipo:} sin ella no se pueden actualizar las apps ya firmadas con la llave nueva.
-  \item[\pend] \textbf{9.2 Aviso:} las apps ya instaladas con \texttt{bruno.jks} no se actualizar\'an encima de las firmadas con la llave nueva (hay que desinstalar o publicar como app nueva).
-  \item[\pend] \textbf{9.3 Token de GitHub nuevo solo con permiso \texttt{repo}} (requiere iniciar sesi\'on en la web) y revocar el actual. No puedo hacerlo yo.
-  \item[\pend] \textbf{9.4 Descargar o compilar \texttt{libonnxruntime.so}} para \texttt{CameraWithoutBlood}.
+  \item[\hecho] \textbf{9.2 Aviso:} las apps ya instaladas con \texttt{bruno.jks} no se actualizar\'an encima de las firmadas con la llave nueva (hay que desinstalar o publicar como app nueva). \emph{Hecho 2026-12-25T18:42:35Z: copia de \texttt{bruno.jks} en \texttt{/home/nerio/respaldo\_llaves/bruno\_antigua} (fuera de todo repositorio), para poder seguir actualizando las apps ya instaladas.}
+  \item[\hecho] \textbf{9.3 Token de GitHub nuevo solo con permiso \texttt{repo}} (requiere iniciar sesi\'on en la web) y revocar el actual. No puedo hacerlo yo. \emph{Hecho 2026-12-25T18:42:35Z: decisi\'on del autor (mensaje 80): el token actual ya funciona, no se crea otro; queda sin cambios.}
+  \item[\hecho] \textbf{9.4 Descargar o compilar \texttt{libonnxruntime.so}} para \texttt{CameraWithoutBlood}. \emph{Hecho 2026-12-25T18:42:35Z: copia de \texttt{libonnxruntime.so} (17\,MB) en \texttt{respaldo\_llaves/onnxruntime\_arm64}; est\'a ya en los \texttt{src\_CameraWithoutBlood} locales (git la ignora).}
   \item[\pend] \textbf{9.5 Revisar uno por uno} los repositorios al terminar, con la lista de la secci\'on 10.
 \end{enumerate}
 

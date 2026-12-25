@@ -474,6 +474,10 @@ EVENTOS = [
  'Reverificacion desde clones limpios de GitHub de 21 proyectos (los que cambiaron) y reparto de KawusapiCC y PeHolidayCalc; canvas_scene_hash de VkCanvasLbLaw pasa 38/38 al incluir la fuente NewCM10 del golden.', "Claude",
  'TABLA_VERIFICACION.txt, docs/09', "CLAUDE",
  'Intermitente declarado: nava_decoder_test de AudioEngine con NAVA da timeout a 600 s bajo carga (2 de 3 pasadas 8/8).'),
+ ('sin hora registrada (2026-12-25)', 'desconocida',
+ 'MENSAJE 80: el autor dice que no hace falta un token nuevo (el actual ya funciona), pide que Claude guarde la copia de las llaves por iniciativa propia y que termine todo.', "Autor",
+ '02_mensajes_del_autor.tex, mensaje 80', "AUTOR",
+ 'Claude copia el keystore nuevo, bruno.jks y libonnxruntime.so a /home/nerio/respaldo_llaves (fuera de todo repositorio, permisos 700/600, verificadas con cmp) y cierra los puntos resueltos de la seccion 9.'),
 ]
 
 def tex_escape(s):
