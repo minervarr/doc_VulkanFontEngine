@@ -214,4 +214,15 @@ Subir todo lo hecho, porque el equipo se formatea, con el mensaje \texttt{todo a
   \item Unir la rama de auditor\'ia a \texttt{main}; mover las apps al motor \texttt{7531d96} (solo se suben las que compilen); sacar \texttt{audio\_engine} de dentro de \texttt{camera\_without\_blood}.
   \item El repositorio privado de Streamer que mencion\'o el autor no se toc\'o (no es accesible desde aqu\'i).
 \end{itemize}
+
+\section*{Reparto en tres repositorios: decisiones tomadas mientras el autor dorm\'ia (2026-12-25)}
+El autor pidi\'o no recibir preguntas (mensaje 68); se decidi\'o lo m\'as seguro y se declara.
+\begin{itemize}
+  \item \textbf{Repositorios ya publicados no se tocan.} Repuntar un subm\'odulo exige un segundo commit o \texttt{--force}; no se hizo. \texttt{regen\_atlas} y \texttt{reapj\_lgSpeaker} siguen en sus repositorios antiguos dentro de \texttt{CameraWithoutBlood} y \texttt{Matrix\_Player}.
+  \item \textbf{Un motor nunca dentro de otro.} \texttt{Clipforge} usa \texttt{audio\_recorder} como hermano (variable con valor por defecto \texttt{../src\_AudioRecorder}), porque \texttt{src\_AudioRecorder} ya lleva el motor de audio como subm\'odulo.
+  \item \textbf{Secretos.} \texttt{bruno.jks} y las contrase\~nas de firma en claro no entran; los \texttt{build.gradle} leen \texttt{keystore.properties} (ignorado). El binario \texttt{git\_wrapper} no entra en ning\'un repositorio.
+  \item \textbf{Windows fuera de alcance:} lo que exist\'ia se reparte tal cual. La carpeta \texttt{tools/ncnn/ncnn-20240410-windows-vs2022} de \texttt{CameraWithoutBlood} (390 archivos sin referencias) se quit\'o de \texttt{src\_}.
+  \item \textbf{Repositorio obsoleto \texttt{app\_shell}} no se divide: lo reemplaza \texttt{src\_VkCanvasLbLaw/app\_shell}.
+  \item \textbf{Permisos.} Se cambi\'o \texttt{settings.json} (modo \texttt{bypassPermissions}, lista de permitidos, \texttt{AskUserQuestion} denegado, gancho \texttt{PermissionRequest}) a petici\'on del autor; el di\'alogo del tel\'efono ven\'ia de un \texttt{rm -rf *} de un revisor, y se a\~nadi\'o una regla de borrado a las plantillas.
+\end{itemize}
 \end{document}
