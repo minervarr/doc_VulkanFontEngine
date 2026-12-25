@@ -582,6 +582,10 @@ EVENTOS = [
  'MENSAJE 105: El autor fija la meta con /goal.', 'Autor',
  '02_mensajes_del_autor.tex, mensaje 105', 'AUTOR',
  'Claude crea src/test/doc-sony-headphones y repos de plataforma, integra Sony en Matrix Player en una rama local, detecta LDAC/aptX, crea y monta los 7 repos de plataforma restantes.'),
+ ('sin hora registrada (2026-12-25)', 'desconocida',
+ 'CIERRE de la meta fijada con /goal (mensaje 105): resultado final de submodulos, Sony y verificacion.', 'Claude',
+ '02_mensajes_del_autor.tex, mensaje 105', 'CLAUDE',
+ 'Hecho: 44 submodulos propios al dia (ls-remote); clipforge reparado; 16 repos de plataforma creados y montados; Sony en 6 repos locales; Matrix Player con lectura, botones de ruido y EQ, y deteccion de codec LDAC/aptX; repos de prueba verificados con ctest; APK de simple-clock y video-player compilados. No verificado: la ventana en pantalla, escrituras en el XM4 en vivo, eleccion del codec de mayor calidad, Windows y el resto de Android; la rama sony-headphones de src-matrix-player quedo subida por accidente.'),
 ]
 
 def tex_escape(s):
