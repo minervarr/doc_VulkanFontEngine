@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+> UPDATE 2026-12-26 (refactor to the reference layout; wins over the table below where they differ): the engine sources are the ROOT of `src_VulkanFontEngine` (no `core/` folder; add `src_VulkanFontEngine` itself with `add_subdirectory`); `tools/min_text_size` and the FreeType submodule `third_party/freetype` now live in `test_VulkanFontEngine` (recipe: `MIN_TEXT_SIZE_RECIPE.tex`); `src_VulkanFontEngine/ESSENCE.tex` states what is essential. Everything below that says `core/` means the root of `src_VulkanFontEngine`.
+>
 > SPLIT LAYOUT (2026-12-25). vulkan_font_engine is now THREE sibling repositories, none inside another:
 > `src_VulkanFontEngine` (engine only: root CMakeLists, `core/`, `shaders_src/`, `cmake/VfeShaders.cmake`, `cmake/VfeVkCompute.cmake`, LICENSE, plus the host tool `tools/min_text_size` that APPS build at configure time and the FreeType submodule `third_party/freetype` that this tool and the tests use; FreeType is never linked into font_core/font_gpu),
 > `test_VulkanFontEngine` (tests, tools/benchmarks, test fonts, the top-level CMakeLists that builds and registers every test),

@@ -23,5 +23,5 @@ It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
 without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. See the GNU Affero General Public License for more details.
 
-Note: the bundled FreeType source (under `third_party/freetype/`) remains under
+Note: the FreeType source (submodule `third_party/freetype/` of `test_VulkanFontEngine`) remains under
 its own FreeType License (FTL) / GPLv2 terms, which are GPLv3-compatible.

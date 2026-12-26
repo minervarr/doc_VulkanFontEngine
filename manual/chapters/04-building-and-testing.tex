@@ -3,11 +3,11 @@
 
 This chapter explains how to build the engine on its own, how to run its tests, and how to read the result. It also states how a program that uses the engine must pull it into its own build. Every command below was checked against the root \texttt{CMakeLists.txt}, \texttt{core/CMakeLists.txt}, and the tool \texttt{CMakeLists.txt} files, and against the reference run described at the end of the chapter. Chapter~\ref{ch:catalogue} describes what each test checks.
 
-\textbf{Repository layout after the split.} The engine is kept in three sibling repositories, none inside another: \texttt{src\_VulkanFontEngine} (library, shaders, \texttt{cmake/}, \texttt{LICENSE}), \texttt{test\_VulkanFontEngine} (the tests, the tools, the test fonts, FreeType as the only submodule, and the top-level \texttt{CMakeLists.txt} that builds and registers everything), and \texttt{doc\_VulkanFontEngine} (this manual, the Lean proofs, the baselines). Where the text below says \texttt{tests/} it means \texttt{core/tests/} of the former single repository, now \texttt{test\_VulkanFontEngine/tests/}; \texttt{tools/} (except \texttt{tools/min\_text\_size}, the host tool that applications build, which stays in the engine repository) and \texttt{assets/} are in \texttt{test\_VulkanFontEngine}; \texttt{core/}, \texttt{shaders\_src/}, \texttt{tools/min\_text\_size}, the FreeType submodule \texttt{third\_party/freetype} and \texttt{cmake/VfeShaders.cmake} are in \texttt{src\_VulkanFontEngine}, and the root \texttt{CMakeLists.txt} is split between the two. The locations are cache variables with sibling defaults: \texttt{VFE\_SRC\_DIR}, \texttt{VFE\_DOC\_DIR}, and \texttt{VFE\_VKC\_DIR} (the sibling \texttt{src\_VkCompute}).
+\textbf{Repository layout after the split.} The engine is kept in three sibling repositories, none inside another: \texttt{src\_VulkanFontEngine} (library, shaders, \texttt{cmake/}, \texttt{LICENSE}), \texttt{test\_VulkanFontEngine} (the tests, the tools, the test fonts, FreeType as the only submodule, and the top-level \texttt{CMakeLists.txt} that builds and registers everything), and \texttt{doc\_VulkanFontEngine} (this manual, the Lean proofs, the baselines). Where the text below says \texttt{tests/} it means \texttt{core/tests/} of the former single repository, now \texttt{test\_VulkanFontEngine/tests/}; \texttt{tools/} (including \texttt{tools/min\_text\_size}, the host generator that applications build; it moved from the engine repository on 2026-12-26, see \texttt{MIN\_TEXT\_SIZE\_RECIPE.tex}) and \texttt{assets/} are in \texttt{test\_VulkanFontEngine}; \texttt{core/}, \texttt{shaders\_src/}, \texttt{tools/min\_text\_size}, the FreeType submodule \texttt{third\_party/freetype} and \texttt{cmake/VfeShaders.cmake} are in \texttt{src\_VulkanFontEngine}, and the root \texttt{CMakeLists.txt} is split between the two. The locations are cache variables with sibling defaults: \texttt{VFE\_SRC\_DIR}, \texttt{VFE\_DOC\_DIR}, and \texttt{VFE\_VKC\_DIR} (the sibling \texttt{src\_VkCompute}).
 
 \section{Prerequisites}
 
-The engine builds with a C++17 compiler and CMake 3.20 or newer. The product libraries have no third-party dependency: FreeType is compiled from \texttt{third\_party/} only for the Debug test programs, where it is the oracle that the first-party code is compared against. Table~\ref{tab:prereq} lists what else is needed and what happens when it is missing.
+The engine builds with a C++17 compiler and CMake 3.20 or newer. The product libraries have no third-party dependency: FreeType is compiled from \texttt{test\_VulkanFontEngine/third\_party/} only for the Debug test programs, where it is the oracle that the first-party code is compared against. Table~\ref{tab:prereq} lists what else is needed and what happens when it is missing.
 
 \begin{apatable}{Prerequisites and What Happens Without Them}{tab:prereq}
   \begin{tabular}{@{}L{2.1in}L{1.9in}L{1.9in}@{}}
@@ -87,14 +87,14 @@ The reference run is stored in \texttt{docs/baseline/ctest\_E1.txt}. Its header 
 
 \section{Using the Engine From a Program}
 
-A program does not use the root \texttt{CMakeLists.txt}. It adds the \texttt{core} folder as a subdirectory and links the library it needs by name: \texttt{font\_core} for the CPU path, which has no Vulkan dependency, and \texttt{font\_gpu} for the Vulkan baker. The library \texttt{font\_exact}, which rasterizes glyphs at any matrix, is built only when something links it.
+Since 2026-12-26 the engine sources are the root of \texttt{src\_VulkanFontEngine} (the \texttt{core/} folder no longer exists). A program adds that folder as a subdirectory (as a subdirectory it builds neither the shaders nor the vk\_compute link unless asked with \texttt{-DVFE\_BUILD\_SHADERS=ON} or \texttt{-DVFE\_WITH\_VKC=ON}) and links the library it needs by name: \texttt{font\_core} for the CPU path, which has no Vulkan dependency, and \texttt{font\_gpu} for the Vulkan baker. The library \texttt{font\_exact}, which rasterizes glyphs at any matrix, is built only when something links it.
 
 \begin{verbatim}
 set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/vulkan_font_engine"
     CACHE PATH "vulkan_font_engine checkout (shared)")
 set(VKC_DIR "${MINERVARR_ROOT}/vk_compute"
     CACHE PATH "vk_compute checkout (shared, optional)")
-add_subdirectory(${FONT_ENGINE_DIR}/core font_engine)
+add_subdirectory(${FONT_ENGINE_DIR} font_engine)
 target_link_libraries(my_app PRIVATE font_core font_gpu)
 \end{verbatim}
 
