@@ -594,6 +594,22 @@ EVENTOS = [
  'MENSAJE 107: El autor dice que los dos funcionan bien, descarta Windows (dejarlo como estructura incompleta) y pide que no se le pregunte mas.', 'Autor',
  '02_mensajes_del_autor.tex, mensaje 107', 'AUTOR',
  'Claude deja Windows como estructura incompleta sin borrar lo avanzado, lo documenta en los ESTRUCTURA.tex y no vuelve a preguntar.'),
+ ('sin hora registrada (2026-12-26)', 'desconocida',
+ 'MENSAJE 108: El autor pide compilar y verificar que el menu se abre; el resto se ve luego con el equipo.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 108', 'AUTOR',
+ 'Claude compila Matrix Player y comprueba con una captura que el menu izquierdo y la pestana Albums se muestran.'),
+ ('sin hora registrada (2026-12-26)', 'desconocida',
+ 'MENSAJE 109: El autor pide revisar todos los motores, documentar cada uno en LaTeX con APA y auditoria, verificar las matematicas con Lean y optimizar con los mismos resultados.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 109', 'AUTOR',
+ 'Claude interpreta Glean como Lean 4, lo declara y revisa el estado de los seis motores.'),
+ ('sin hora registrada (2026-12-26)', 'desconocida',
+ 'MENSAJE 110: El autor pide que Claude revise primero y proponga una meta que cumplira trabajando.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 110', 'AUTOR',
+ 'Claude redacta la meta de seis puntos: auditoria, Lean, prueba cruzada, optimizacion, documento APA y registro.'),
+ ('sin hora registrada (2026-12-26)', 'desconocida',
+ 'MENSAJE 111: El autor fija la meta (/goal) de auditar, documentar y verificar los 6 motores sin preguntas, con herramientas locales y gratuitas.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 111', 'AUTOR',
+ 'Claude trabaja motor por motor: archive, epub, audio, canvas, compute y font; cada uno con Lean sin sorry, prueba cruzada, benchmark y documento APA; publica con git_wrapper sin force.'),
 ]
 
 def tex_escape(s):
