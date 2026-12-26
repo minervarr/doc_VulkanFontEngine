@@ -610,6 +610,10 @@ EVENTOS = [
  'MENSAJE 111: El autor fija la meta (/goal) de auditar, documentar y verificar los 6 motores sin preguntas, con herramientas locales y gratuitas.', 'Autor',
  '02_mensajes_del_autor.tex, mensaje 111', 'AUTOR',
  'Claude trabaja motor por motor: archive, epub, audio, canvas, compute y font; cada uno con Lean sin sorry, prueba cruzada, benchmark y documento APA; publica con git_wrapper sin force.'),
+ ('2026-12-26 02:58 UTC', 'desconocida',
+ 'MENSAJE 112: El autor fija la meta (/goal) de un informe de viabilidad GPU de los 6 motores, con formula en Lean 4, version GPU y verificacion de resultados iguales, en 12 horas.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 112', 'AUTOR',
+ 'Claude mide, implementa y verifica: paridad exacta GPU del rasterizador de fuentes y salto del LCG de audio; el resto se descarta con medidas.'),
 ]
 
 def tex_escape(s):
