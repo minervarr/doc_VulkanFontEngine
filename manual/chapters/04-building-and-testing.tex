@@ -34,7 +34,7 @@ The test fonts are not part of the repository. The directory given in \texttt{VF
 The build starts from the test repository, which adds the engine as a subproject. From the directory that holds the three siblings, the complete cycle is the following.
 
 \begin{verbatim}
-cmake -S test-vulkan-font-engine -B build \
+cmake -S test_VulkanFontEngine -B build \
       -DVFE_TEST_FONTS_DIR=/path/to/fonts \
       -DVFE_TEST_VARFONTS_DIR=/dir1:/dir2
 cmake --build build

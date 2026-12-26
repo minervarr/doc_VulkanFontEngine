@@ -14,10 +14,10 @@ Lean 4 proofs of the step count, the integer division divSmall for all 524,800 p
 \begin{document}
 \maketitle
 \section{Where Things Are}
-The engine lives in three repositories: src-vulkan-font-engine (the essential code), test-vulkan-font-engine (tests, Lean proofs, benchmarks, optional GPU components) and doc-vulkan-font-engine (this repository: documents). In this repository: GPU\_*.tex is the GPU viability report (APA 7); GPU\_INVENTARIO.csv lists every function of the engine with file, line and class; AUDITORIA\_*.tex is the mathematical audit; manual/ is the engine manual with its test catalogue.
-\section{Repository src-vulkan-font-engine}
+The engine lives in three repositories: src_VulkanFontEngine (the essential code), test_VulkanFontEngine (tests, Lean proofs, benchmarks, optional GPU components) and doc_VulkanFontEngine (this repository: documents). In this repository: GPU\_*.tex is the GPU viability report (APA 7); GPU\_INVENTARIO.csv lists every function of the engine with file, line and class; AUDITORIA\_*.tex is the mathematical audit; manual/ is the engine manual with its test catalogue.
+\section{Repository src_VulkanFontEngine}
 \subsection{Commits of the session}
-\begin{apatable}{Commits of src-vulkan-font-engine}{tab:src}
+\begin{apatable}{Commits of src_VulkanFontEngine}{tab:src}
 \footnotesize
 \begin{tabular}{@{}p{1.3cm}p{1.9cm}p{11.4cm}@{}}\toprule
 \textbf{Commit} & \textbf{Date} & \textbf{Message} \\ \midrule
@@ -43,9 +43,9 @@ The engine lives in three repositories: src-vulkan-font-engine (the essential co
 \item \texttt{shaders\_src/\allowbreak{}exact\_flatten.slang}
 \item \texttt{shaders\_src/\allowbreak{}exact\_flatten\_vkc.slang}
 \end{itemize}
-\section{Repository test-vulkan-font-engine}
+\section{Repository test_VulkanFontEngine}
 \subsection{Commits of the session}
-\begin{apatable}{Commits of test-vulkan-font-engine}{tab:test}
+\begin{apatable}{Commits of test_VulkanFontEngine}{tab:test}
 \footnotesize
 \begin{tabular}{@{}p{1.3cm}p{1.9cm}p{11.4cm}@{}}\toprule
 \textbf{Commit} & \textbf{Date} & \textbf{Message} \\ \midrule
@@ -74,9 +74,9 @@ The engine lives in three repositories: src-vulkan-font-engine (the essential co
 \item \texttt{tools/\allowbreak{}exact\_proto/\allowbreak{}CMakeLists.txt}
 \item \texttt{tools/\allowbreak{}exact\_proto/\allowbreak{}exact\_vkc\_test.cc}
 \end{itemize}
-\section{Repository doc-vulkan-font-engine}
+\section{Repository doc_VulkanFontEngine}
 \subsection{Commits of the session}
-\begin{apatable}{Commits of doc-vulkan-font-engine}{tab:doc}
+\begin{apatable}{Commits of doc_VulkanFontEngine}{tab:doc}
 \footnotesize
 \begin{tabular}{@{}p{1.3cm}p{1.9cm}p{11.4cm}@{}}\toprule
 \textbf{Commit} & \textbf{Date} & \textbf{Message} \\ \midrule
@@ -113,7 +113,7 @@ The engine lives in three repositories: src-vulkan-font-engine (the essential co
 \item \texttt{manual/\allowbreak{}chapters/\allowbreak{}05-test-catalogue.tex}
 \end{itemize}
 \section{How to Reproduce}
-Build and run from a build directory under /home/nerio/pkg\_t30 (never in /tmp): \texttt{cmake -S test-vulkan-font-engine -B build \&\& cmake --build build \&\& ctest --test-dir build}. The optional GPU tests need the sibling src-vulkan-compute-engine and glslc (or slangc for the font engine); they skip with exit code 77 without a Vulkan device. The Lean proofs are in test-vulkan-font-engine/lean (\texttt{lake build}); they contain no sorry.
+Build and run from a build directory under /home/nerio/pkg\_t30 (never in /tmp): \texttt{cmake -S test_VulkanFontEngine -B build \&\& cmake --build build \&\& ctest --test-dir build}. The optional GPU tests need the sibling src_VkCompute and glslc (or slangc for the font engine); they skip with exit code 77 without a Vulkan device. The Lean proofs are in test_VulkanFontEngine/lean (\texttt{lake build}); they contain no sorry.
 \section{What Is Proved and What Is Not}
 Proved: statements about exact models (integers, bit-vectors, lists), stated in the comments of each Lean file. Not proved: IEEE-754 behaviour of the real float code, that each C++ or shader equals its Lean model (the tests compare them on the inputs listed in the test catalogue), driver behaviour, and any device other than the two tested.
 \section{Decisions}

@@ -27,7 +27,7 @@ Edge parameter e/n & VIABLE; divSmall proved & All 524,800 pairs; hardware divis
 \end{apatable}
 \section{Result}
 Cost of exactness (cached-curve medians, ms; legacy then parity), for example Intel 18.92 to 22.98 and RTX 18.38 to 24.85 in one case; the choice is the host's, through shaderInt64.
-Proved in test-vulkan-font-engine/lean/FontProofs.lean without sorry: the nearest-mantissa property of divSmall for every $1\le e\le n\le 1024$ and the square-root predicate for $1\le k\le 1024$. Not proved: the general soft division (tested on 3.46 million pairs, 0 differences) and that the Slang code equals the model (vfe\_exact\_parity\_test and the byte-exact gate of vfe\_exact\_vkc\_test).
+Proved in test_VulkanFontEngine/lean/FontProofs.lean without sorry: the nearest-mantissa property of divSmall for every $1\le e\le n\le 1024$ and the square-root predicate for $1\le k\le 1024$. Not proved: the general soft division (tested on 3.46 million pairs, 0 differences) and that the Slang code equals the model (vfe\_exact\_parity\_test and the byte-exact gate of vfe\_exact\_vkc\_test).
 \section{Classification of Every Calculation}
 Each row is a calculation of the audit with its file and line. Intensity is the arithmetic per byte moved; the copy rates are those measured above.
 \begin{apatable}{Calculation-Level Classification}{tab:l}
