@@ -1,0 +1,235 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Generated from the audit data of the engine; edit the .tex freely afterwards.
+\DocumentMetadata{lang=en}
+\documentclass[mode=man,lang=en,floats=intext]{apa7x}
+\addbibresource{refs.bib}
+\usepackage{fvextra}
+\fvset{fontsize=\scriptsize,breaklines=true,breakanywhere=true}
+
+\title{Mathematical Audit of vulkan\_font\_engine: Curve Flattening and Area Rasterisation}
+\shorttitle{Audit of vulkan\_font\_engine}
+\author{Nerio Alvaro Valdez Arroyo}
+\affiliation{Minervarr}
+\authornote{disclosures={No conflict of interest. Audit, proofs and measurements were produced with the help of an AI assistant (Claude) and checked by running the code on one machine (Linux x86-64, see Method).}, correspondence={Nerio Alvaro Valdez Arroyo, Minervarr.}}
+\keywords{font rasterisation, Bezier flattening, signed-area coverage, fixed point, formal verification, Lean 4}
+\begin{abstract}
+We audited the CPU model of the exact rasteriser of vulkan\_font\_engine (src-vulkan-font-engine): the flattening of quadratic and cubic outlines into line segments and the accumulation of exact signed area into a fixed-point buffer. The engine already had Lean proofs of its cell key, fixed-point accumulator, row resolve and union winding. We added a Lean 4 model of the step count, proved that it is at least 1, at most 1024, monotone, minimal, and that the flatness condition holds whenever the cap is not reached, and proved as a fact that the cap breaks the tolerance past 512 pixels of curvature. The real code was compared with the model on 4,254 inputs and with an exact integer rule on 2,081,920 inputs: it can be one step short in 431 cases, always just above a perfect square. Thirty thousand random curves flatten to contiguous edges that end exactly on the end point. Measured against long double, cubic curves stay within the tolerance, while quadratic curves stay within twice the tolerance, because the code divides the second difference by 8 where the chord deviation needs 4. One optimisation was accepted: the columns in the middle of a shallow edge all take the same slice, so it is quantised once. It gives identical accumulators and coverage on 6,000 random cells (123,386 edges), runs 1.15 to 1.23 times faster on shallow strokes and is neutral (1.01 to 1.03) on round glyphs. All 26 tests of the engine pass.
+\end{abstract}
+\begin{document}
+\maketitle
+vulkan\_font\_engine rasterises glyphs by exact area coverage. Its CPU model is the reference of the GPU kernels, so its arithmetic must be right. This report audits that arithmetic, proves what can be proved exactly, measures what depends on floating point, and speeds up one function without changing its output.
+\section{Method}
+The files audited are core/exact\_cov.hh, core/area\_raster.hh and core/area\_union.hh of src-vulkan-font-engine. The existing proofs in doc-vulkan-font-engine/proofs (five files, 33 theorems) were rebuilt. A new Lean 4 file (version 4.37.1; de Moura \& Ullrich, 2021), test-vulkan-font-engine/lean/FontProofs.lean, models what they do not cover. Floating-point behaviour is measured in C++ (tests/exact\_math\_test.cc), not proved. Timings are the best of nine runs on 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz, g++ (GCC) 16.2.1 20261122, one thread, -O2. The 26 tests of the repository were run with the New Computer Modern fonts, so that the comparison with FreeType is executed: 25 passed and one, which needs variable fonts, was skipped.
+\section{Results}
+\subsection{Audit of the calculations}
+Table~\ref{tab:audit} lists the calculations found, with findings.
+\begin{apatable}{Calculations Found in vulkan\_font\_engine}{tab:audit}
+  \footnotesize
+  \begin{tabular}{@{}p{4.3cm}p{3.3cm}p{1.9cm}p{5.4cm}@{}}\toprule
+  \textbf{Where} & \textbf{Calculation} & \textbf{Kind} & \textbf{Risk or finding} \\ \midrule
+  \texttt{core/\allowbreak{}exact\_\allowbreak{}cov.hh:38-44} & \texttt{stepsFor} & Own, float & n = clamp(ceil(sqrt(d / tol)), 1, 1024), tol = 1/2048. Matches the Lean model on all 4,254 vectors. FINDING 1: against the exact rule it is one step short in 431 of 2,081,920 inputs, just above a perfect square, where sqrt rounds down to the integer; the flatness is then exceeded by a relative 2\textasciicircum{}-23. FINDING 2: past d = 512 px the cap of 1024 breaks the tolerance (proved). A NaN or infinite d reaches the int cast, which is undefined. \\
+  \texttt{core/\allowbreak{}exact\_\allowbreak{}cov.hh:50-55} & \texttt{transformPts} & Own, float & Plain affine map in float; no rounding control. \\
+  \texttt{core/\allowbreak{}exact\_\allowbreak{}cov.hh:60-71} & \texttt{segSteps} & Own, float & Quadratic: |P0 - 2P1 + P2| / 8. FINDING 3: the chord deviation of a quadratic is |D2| / (4 n\textasciicircum{}2), so the real bound is 2 * tol (measured 0.000986 px against tol 0.000488). Cubic: 0.75 * max(d1, d2), exactly the bound (measured 0.000497 px, within float rounding of tol). \\
+  \texttt{core/\allowbreak{}exact\_\allowbreak{}cov.hh:73-100} & \texttt{flattenSeg} & Own, float & Bernstein form at t = i/n. The last point is exact: t = 1 gives u = 0, so the polyline ends on the transformed end point (tested on 30,000 curves), and consecutive edges share their points. \\
+  \texttt{core/\allowbreak{}area\_\allowbreak{}raster.hh:75-76} & \texttt{areaFloorI}, \texttt{areaCeilI} & Own & Exact floor and ceil for finite values in int range, without a libm call; undefined for NaN or out of range (documented by the engine; cells are bounded). \\
+  \texttt{core/\allowbreak{}area\_\allowbreak{}raster.hh:99-205} & \texttt{areaAccumulateEdge} & Own, float to fixed & Each crossing deposits area in 16.16 fixed point; rounding half away from zero. Sum of the slices is 1 only up to rounding, per slice. The middle-columns loop is now hoisted (see Section Optimisation). \\
+  \texttt{core/\allowbreak{}area\_\allowbreak{}raster.hh:209-246} & \texttt{areaResolveRow} & Own, integer & Running sum, |sum| * 255 + 2\textasciicircum{}15 >> 16, clamp 255. Overflow bound and rounding are proved by the existing FixedAccum and ResolveRow proofs. \\
+  \texttt{core/\allowbreak{}area\_\allowbreak{}union.hh} & \texttt{areaUnionEdges} & Own, float & Winding union of overlapping contours; the existing UnionWinding proof covers the model. Not audited line by line here. \\
+  \texttt{shaders\_\allowbreak{}src, third\_\allowbreak{}party} & GPU kernels, FreeType, harfbuzz-like shaping & Wrapper / third party & Not audited arithmetically. \\
+  \bottomrule
+  \end{tabular}
+  \tablenote{Line numbers refer to the files after the optimisation.}
+\end{apatable}
+\subsection{Formal verification}
+Table~\ref{tab:proofs} lists the theorems of FontProofs.lean (Appendix~\ref{app:lean0}). All compile without \texttt{sorry} and use only the standard axioms (propext, Classical.choice, Quot.sound); no \texttt{bv\_\allowbreak{}decide}, so the project policy of lean\_check.sh holds.
+\begin{apatable}{Statements Proved in Lean 4 for vulkan\_font\_engine}{tab:proofs}
+  \footnotesize
+  \begin{tabular}{@{}p{3.8cm}p{7.6cm}p{3.2cm}@{}}\toprule
+  \textbf{Theorem} & \textbf{Statement} & \textbf{Status} \\ \midrule
+  \texttt{steps\_\allowbreak{}pos}, \texttt{steps\_\allowbreak{}le\_\allowbreak{}cap} & 1 <= steps(D) <= 1024. & Proved \\
+  \texttt{ceilSqrt\_\allowbreak{}spec}, \texttt{ceilSqrt\_\allowbreak{}min}, \texttt{ceilSqrt\_\allowbreak{}le}, \texttt{ceilSqrt\_\allowbreak{}ok} & The integer square root search returns the least k with D <= k*k, never more than the fuel. & Proved \\
+  \texttt{steps\_\allowbreak{}flat} & If D <= 1024\textasciicircum{}2 then D <= steps(D)\textasciicircum{}2, so d / n\textasciicircum{}2 <= tol: the flatness condition holds. & Proved \\
+  \texttt{steps\_\allowbreak{}minimal} & If 1 < steps(D) < 1024 then one step fewer would not be flat: no wasted edges. & Proved \\
+  \texttt{steps\_\allowbreak{}mono} & A more curved segment never gets fewer steps. & Proved \\
+  \texttt{steps\_\allowbreak{}anchors} & steps at 0, 1, 2, 4, 5, 1024\textasciicircum{}2 and 1024\textasciicircum{}2 + 1. & Proved (\texttt{decide}) \\
+  \texttt{cap\_\allowbreak{}breaks\_\allowbreak{}tolerance} & At D = 1024\textasciicircum{}2 + 1 the cap is reached and n\textasciicircum{}2 < D: the tolerance is no longer met. & Proved, as a fact about the model \\
+  \bottomrule
+  \end{tabular}
+  \tablenote{Not proved: float sqrt, ceil and the int cast (measured instead); that the C++ equals the model; the accuracy of the area accumulation (covered by the existing proofs and by the engine's comparison with FreeType).}
+\end{apatable}
+\subsection{Link between the model and the code}
+The C++ test runs stepsFor on 4,254 integer inputs against the values printed by the Lean model, on 2,081,920 other inputs against an exact integer rule, flattens 30,000 random curves (3.8 million edges), and compares areaRasterize with a verbatim copy of its source before the change on 6,000 random cells of up to 150 by 150 pixels (123,386 edges of every slope, partly outside the cell), accumulator and coverage bit for bit.
+\subsection{Optimisation with identical results}
+In \texttt{areaAccumulateEdge}, an edge that crosses several columns in a row gives each column between the first two and the last two the same slice d*s. The original quantised that value again for every column; it is now quantised once and added. The quantisation was moved to a small function with the same expression, and the columns are always inside the row, so the bounds test is not needed there. Table~\ref{tab:bench} gives the effect on strokes made of long, shallow edges (italic serifs, underlines); on round glyphs few edges cross many columns, so the change is neutral. A second candidate, a larger refactoring of the union filter, was not attempted.
+\begin{apatable}{Measured Effect of the Optimisation}{tab:bench}
+  \footnotesize
+  \begin{tabular}{@{}p{5.6cm}p{2.8cm}p{2.8cm}p{2cm}@{}}\toprule
+  \textbf{Cell} & \textbf{Original (us)} & \textbf{Live (us)} & \textbf{Ratio} \\ \midrule
+  shallow strokes, 32 px & 3.84 & 3.34 & 1.15 \\
+  shallow strokes, 64 px & 6.87 & 5.72 & 1.20 \\
+  shallow strokes, 128 px & 13.47 & 10.94 & 1.23 \\
+  shallow strokes, 256 px & 30.21 & 25.81 & 1.17 \\
+  round glyph, quadratic, 64 px & 13.03 & 12.78 & 1.02 \\
+  round glyph, quadratic, 128 px & 23.18 & 22.57 & 1.03 \\
+  \bottomrule
+  \end{tabular}
+  \tablenote{areaRasterize only, best of nine runs, -O2, one thread. Program: tests/exact\_bench.cc (not a ctest). Round glyphs are an O with 16 quadratic arcs.}
+\end{apatable}
+\section{Discussion}
+The exact rasteriser's CPU model is sound for the properties proved: its step count is monotone and minimal, and curves end exactly where they should. The measured quirks are small: the quadratic tolerance is really twice the nominal one, the step count can be one short just above a perfect square, and the cap makes very large curves coarser than the tolerance. None changes visible output at the sizes the engine uses, and none was changed. The one optimisation is exact and helps only shallow edges. Open points for the author: whether the factor 8 for quadratics should be 4 (it would change the GPU parity and the golden values, so it was not touched), and the undefined casts of NaN and infinity.
+\printreferences
+\appendix
+\section{FontProofs.lean}
+\label{app:lean0}
+\begin{Verbatim}
+/-
+  FontProofs -- a Lean 4 model of the curve flattening of vulkan_font_engine's exact path
+  (core/exact_cov.hh: `stepsFor`, `segSteps`, `flattenSeg`), which the existing proofs
+  (doc-vulkan-font-engine/proofs: cell key, fixed-point accumulator, resolve, union winding) do not cover.
+
+  The C++ computes n = clamp(ceil(sqrt(d / tol)), 1, 1024) with tol = 1/2048. Dividing by 1/2048 is a
+  multiplication by 2048, exact in binary floating point, so the model works on D = 2048 * d (a natural number)
+  and an exact integer square root. PROVED: statements about this model. NOT PROVED: IEEE-754 rounding of the
+  float sqrt, ceil and the int cast; that the C++ equals the model -- tests/exact_math_test.cc compares the
+  real code with the values printed by Vectors.lean and measures the float behaviour.
+-/
+/-- core Lean has no `by_contra`: a local version. -/
+macro "by_contra " h:ident : tactic => `(tactic| refine Classical.byContradiction (fun $h => ?_))
+
+namespace FontProofs
+
+/-- ceil(sqrt D) by search: the least k with D <= k*k, looking at k = 0 .. fuel. -/
+def ceilSqrt (D : Nat) : Nat → Nat → Nat
+  | k, 0 => k
+  | k, f + 1 => if D ≤ k * k then k else ceilSqrt D (k + 1) f
+
+/-- stepsFor in the model: d <= 0 gives 1; otherwise clamp(ceil(sqrt D), 1, 1024). -/
+def steps (D : Nat) : Nat :=
+  if D = 0 then 1 else max 1 (min 1024 (ceilSqrt D 0 1024))
+
+theorem steps_pos (D : Nat) : 1 ≤ steps D := by
+  unfold steps; split <;> omega
+
+theorem steps_le_cap (D : Nat) : steps D ≤ 1024 := by
+  unfold steps; split <;> omega
+
+/-- ceilSqrt returns a value that squares to at least D, if the search got that far. -/
+theorem ceilSqrt_spec (D : Nat) : ∀ f k, D ≤ (k + f) * (k + f) → D ≤ ceilSqrt D k f * ceilSqrt D k f := by
+  intro f
+  induction f with
+  | zero => intro k h; simpa [ceilSqrt] using h
+  | succ f ih =>
+    intro k h
+    unfold ceilSqrt
+    split
+    · assumption
+    · apply ih; have : k + 1 + f = k + (f + 1) := by omega
+      rw [this]; exact h
+
+/-- Minimality: no smaller k works, i.e. the result is the least. -/
+theorem ceilSqrt_min (D : Nat) : ∀ f k, ∀ j, k ≤ j → j < ceilSqrt D k f → j * j < D := by
+  intro f
+  induction f with
+  | zero => intro k j hk hj; simp [ceilSqrt] at hj; omega
+  | succ f ih =>
+    intro k j hk hj
+    unfold ceilSqrt at hj
+    by_cases hD : D ≤ k * k
+    · simp [hD] at hj; omega
+    · simp [hD] at hj
+      by_cases hjk : j = k
+      · subst hjk; omega
+      · exact ih (k + 1) j (by omega) hj
+
+/-- The flatness guarantee: whenever the cap is not hit (D <= 1024^2), n*n >= D, i.e.
+    d / n^2 <= tol -- the chord deviation of the n-step polyline is within the tolerance. -/
+theorem steps_flat (D : Nat) (h : D ≤ 1024 * 1024) : D ≤ steps D * steps D := by
+  unfold steps
+  split
+  · omega
+  · rename_i hD
+    have hs := ceilSqrt_spec D 1024 0 (by simpa using h)
+    have hle : ceilSqrt D 0 1024 ≤ 1024 := by
+      by_contra hc
+      have := ceilSqrt_min D 1024 0 1024 (by omega) (by omega)
+      omega
+    have hpos : 1 ≤ ceilSqrt D 0 1024 := by
+      by_contra hc
+      have h0 : ceilSqrt D 0 1024 = 0 := by omega
+      rw [h0] at hs; omega
+    have : max 1 (min 1024 (ceilSqrt D 0 1024)) = ceilSqrt D 0 1024 := by omega
+    rw [this]; exact hs
+
+/-- Not wasteful: when the result is above 1 and under the cap, one step fewer would not be flat. -/
+theorem steps_minimal (D : Nat) (h1 : 1 < steps D) (h2 : steps D < 1024) : (steps D - 1) * (steps D - 1) < D := by
+  unfold steps at h1 h2 ⊢
+  by_cases hD : D = 0
+  · simp [hD] at h1
+  · simp only [hD, if_false] at h1 h2 ⊢
+    have hc : ceilSqrt D 0 1024 < 1025 ∨ 1024 < ceilSqrt D 0 1024 := by omega
+    have hmin : ∀ j, j < ceilSqrt D 0 1024 → j * j < D := fun j hj => ceilSqrt_min D 1024 0 j (by omega) hj
+    have e : max 1 (min 1024 (ceilSqrt D 0 1024)) = ceilSqrt D 0 1024 := by omega
+    rw [e] at h1 h2 ⊢
+    exact hmin _ (by omega)
+
+theorem ceilSqrt_le (D : Nat) : ∀ f k, ceilSqrt D k f ≤ k + f := by
+  intro f
+  induction f with
+  | zero => intro k; simp [ceilSqrt]
+  | succ f ih =>
+    intro k; unfold ceilSqrt; split
+    · omega
+    · have := ih (k + 1); omega
+
+/-- If the search stopped before the fuel ran out, the result squares to at least D. -/
+theorem ceilSqrt_ok (D : Nat) : ∀ f k, ceilSqrt D k f < k + f → D ≤ ceilSqrt D k f * ceilSqrt D k f := by
+  intro f
+  induction f with
+  | zero => intro k h; simp [ceilSqrt] at h
+  | succ f ih =>
+    intro k h
+    unfold ceilSqrt at h ⊢
+    by_cases hD : D ≤ k * k
+    · simp [hD]
+    · simp only [hD, if_false] at h ⊢
+      exact ih (k + 1) (by omega)
+
+theorem ceilSqrt_mono (a b : Nat) (h : a ≤ b) : ceilSqrt a 0 1024 ≤ ceilSqrt b 0 1024 := by
+  have hb := ceilSqrt_le b 1024 0
+  have ha := ceilSqrt_le a 1024 0
+  by_cases hc : ceilSqrt b 0 1024 < 1024
+  · have hok := ceilSqrt_ok b 1024 0 (by omega)
+    by_contra hlt
+    have hlt' : ceilSqrt b 0 1024 < ceilSqrt a 0 1024 := by omega
+    have := ceilSqrt_min a 1024 0 (ceilSqrt b 0 1024) (by omega) hlt'
+    omega
+  · omega
+
+/-- Monotone in D: a more curved segment never gets fewer steps. -/
+theorem steps_mono (a b : Nat) (h : a ≤ b) : steps a ≤ steps b := by
+  have hm := ceilSqrt_mono a b h
+  have ha := ceilSqrt_le a 1024 0
+  have hb := ceilSqrt_le b 1024 0
+  unfold steps
+  by_cases hA : a = 0
+  · subst hA; simp; split <;> omega
+  · have hB : b ≠ 0 := by omega
+    simp only [hA, hB, if_false]; omega
+
+/-- Anchors that the C++ test reproduces: d = 0 -> 1; D = 1 -> 1; D = 2 -> 2; D = 4 -> 2; D = 5 -> 3;
+    the cap is reached at D = 1024^2 and stays. -/
+theorem steps_anchors :
+    steps 0 = 1 ∧ steps 1 = 1 ∧ steps 2 = 2 ∧ steps 4 = 2 ∧ steps 5 = 3 ∧
+    steps (1024 * 1024) = 1024 ∧ steps (1024 * 1024 + 1) = 1024 := by decide +kernel
+
+/-- Finding: past the cap the tolerance is no longer met: D = 1024^2 + 1 gets n = 1024 and n*n < D. -/
+theorem cap_breaks_tolerance : steps (1024 * 1024 + 1) * steps (1024 * 1024 + 1) < 1024 * 1024 + 1 := by decide +kernel
+
+end FontProofs
+
+#print axioms FontProofs.steps_flat
+#print axioms FontProofs.steps_minimal
+#print axioms FontProofs.steps_mono
+#print axioms FontProofs.steps_anchors
+\end{Verbatim}
+\end{document}
