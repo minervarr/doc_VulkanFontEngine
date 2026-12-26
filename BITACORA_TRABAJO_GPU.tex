@@ -21,27 +21,97 @@ The engine lives in three repositories: src-vulkan-font-engine (the essential co
 \footnotesize
 \begin{tabular}{@{}p{1.3cm}p{1.9cm}p{11.4cm}@{}}\toprule
 \textbf{Commit} & \textbf{Date} & \textbf{Message} \\ \midrule
+\texttt{db4d26f} & 2026-12-26 & areaAccumulateEdge: quantize the middle-column slice once (same bits, 1.15-1.23x on shallow strokes) \\
+\texttt{804f869} & 2026-12-26 & GPU parity kernels: integer division and exact step count make the flatten and area stages equal the CPU model byte for byte (needs shaderInt64; legacy kernels otherwise) \\
 \bottomrule
 \end{tabular}
 \end{apatable}
+\subsection{Files added}
+\begin{itemize}
+\item \texttt{shaders\_src/\allowbreak{}exact\_area\_vkc\_legacy.slang}
+\item \texttt{shaders\_src/\allowbreak{}exact\_flatten\_vkc\_legacy.slang}
+\item \texttt{shaders\_src/\allowbreak{}exact\_parity.slang}
+\item \texttt{shaders\_src/\allowbreak{}exact\_parity\_probe.slang}
+\end{itemize}
+\subsection{Files changed}
+\begin{itemize}
+\item \texttt{CMakeLists.txt}
+\item \texttt{core/\allowbreak{}area\_raster.hh}
+\item \texttt{core/\allowbreak{}exact\_gpu.cc}
+\item \texttt{shaders\_src/\allowbreak{}exact\_area.slang}
+\item \texttt{shaders\_src/\allowbreak{}exact\_area\_vkc.slang}
+\item \texttt{shaders\_src/\allowbreak{}exact\_flatten.slang}
+\item \texttt{shaders\_src/\allowbreak{}exact\_flatten\_vkc.slang}
+\end{itemize}
 \section{Repository test-vulkan-font-engine}
 \subsection{Commits of the session}
 \begin{apatable}{Commits of test-vulkan-font-engine}{tab:test}
 \footnotesize
 \begin{tabular}{@{}p{1.3cm}p{1.9cm}p{11.4cm}@{}}\toprule
 \textbf{Commit} & \textbf{Date} & \textbf{Message} \\ \midrule
+\texttt{3f2fef2} & 2026-12-26 & Lean model of stepsFor; exact\_math\_test, original-source oracle, benchmark \\
+\texttt{b2102d1} & 2026-12-26 & exact\_parity\_test, parity gate in exact\_vkc\_test (0 differing bytes), Lean proofs of the integer division and the sqrt predicate \\
 \bottomrule
 \end{tabular}
 \end{apatable}
+\subsection{Files added}
+\begin{itemize}
+\item \texttt{lean/\allowbreak{}.gitignore}
+\item \texttt{lean/\allowbreak{}FontProofs.lean}
+\item \texttt{lean/\allowbreak{}Vectors.lean}
+\item \texttt{lean/\allowbreak{}lake-manifest.json}
+\item \texttt{lean/\allowbreak{}lakefile.toml}
+\item \texttt{lean/\allowbreak{}lean-toolchain}
+\item \texttt{tests/\allowbreak{}area\_raster\_reference.hh}
+\item \texttt{tests/\allowbreak{}exact\_bench.cc}
+\item \texttt{tests/\allowbreak{}exact\_math\_test.cc}
+\item \texttt{tests/\allowbreak{}exact\_steps\_vectors.inc}
+\item \texttt{tools/\allowbreak{}exact\_proto/\allowbreak{}exact\_parity\_test.cc}
+\end{itemize}
+\subsection{Files changed}
+\begin{itemize}
+\item \texttt{CMakeLists.txt}
+\item \texttt{tools/\allowbreak{}exact\_proto/\allowbreak{}CMakeLists.txt}
+\item \texttt{tools/\allowbreak{}exact\_proto/\allowbreak{}exact\_vkc\_test.cc}
+\end{itemize}
 \section{Repository doc-vulkan-font-engine}
 \subsection{Commits of the session}
 \begin{apatable}{Commits of doc-vulkan-font-engine}{tab:doc}
 \footnotesize
 \begin{tabular}{@{}p{1.3cm}p{1.9cm}p{11.4cm}@{}}\toprule
 \textbf{Commit} & \textbf{Date} & \textbf{Message} \\ \midrule
+\texttt{bbb8849} & 2026-12-26 & Messages 106-107: Windows dropped, kept as incomplete structure \\
+\texttt{20aa6af} & 2026-12-26 & APA 7 audit report; test catalogue entry for exact\_math\_test \\
+\texttt{9c95058} & 2026-12-26 & Record messages 108-111 and timeline events (six-engine audit goal) \\
+\texttt{8328973} & 2026-12-26 & Test catalogue: exact\_parity\_test and the byte-exact gate \\
+\texttt{c1c2f7b} & 2026-12-26 & Record the GPU viability goal (message 112) in the timeline \\
+\texttt{fe9564f} & 2026-12-26 & GPU viability report (APA 7) \\
+\texttt{36a38dc} & 2026-12-26 & GPU report: calculation-level classification with file and line, byte-map proxy benchmark, epub verdict corrected \\
+\texttt{2763423} & 2026-12-26 & Record the author's messages 112-114 (GPU request, route, goal) \\
+\texttt{4194227} & 2026-12-26 & GPU inventory: every function of the engine with file, line and class; report section \\
+\texttt{6ce48fd} & 2026-12-26 & GPU inventory: 280 more loop functions reviewed by hand; EQ variants reclassified \\
+\texttt{cae0fc8} & 2026-12-26 & Record the author's messages 115-116 \\
+\texttt{8e497ec} & 2026-12-26 & GPU inventory: 122 scalar arithmetic helpers reviewed by hand (582 functions reviewed in all) \\
+\texttt{ea9de73} & 2026-12-26 & Work log of the 2026-12-26 session: commits, files, tests, proofs, decisions \\
 \bottomrule
 \end{tabular}
 \end{apatable}
+\subsection{Files added}
+\begin{itemize}
+\item \texttt{AUDITORIA\_VulkanFontEngine.tex}
+\item \texttt{BITACORA\_TRABAJO\_GPU.tex}
+\item \texttt{GPU\_INVENTARIO.csv}
+\item \texttt{GPU\_VulkanFontEngine.tex}
+\item \texttt{refs.bib}
+\end{itemize}
+\subsection{Files changed}
+\begin{itemize}
+\item \texttt{02\_mensajes\_del\_autor.tex}
+\item \texttt{08\_linea\_de\_tiempo/\allowbreak{}cronologia.csv}
+\item \texttt{08\_linea\_de\_tiempo/\allowbreak{}cronologia.tex}
+\item \texttt{08\_linea\_de\_tiempo/\allowbreak{}generar.py}
+\item \texttt{manual/\allowbreak{}chapters/\allowbreak{}05-test-catalogue.tex}
+\end{itemize}
 \section{How to Reproduce}
 Build and run from a build directory under /home/nerio/pkg\_t30 (never in /tmp): \texttt{cmake -S test-vulkan-font-engine -B build \&\& cmake --build build \&\& ctest --test-dir build}. The optional GPU tests need the sibling src-vulkan-compute-engine and glslc (or slangc for the font engine); they skip with exit code 77 without a Vulkan device. The Lean proofs are in test-vulkan-font-engine/lean (\texttt{lake build}); they contain no sorry.
 \section{What Is Proved and What Is Not}
