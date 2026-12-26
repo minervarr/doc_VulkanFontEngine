@@ -586,6 +586,14 @@ EVENTOS = [
  'CIERRE de la meta fijada con /goal (mensaje 105): resultado final de submodulos, Sony y verificacion.', 'Claude',
  '02_mensajes_del_autor.tex, mensaje 105', 'CLAUDE',
  'Hecho: 44 submodulos propios al dia (ls-remote); clipforge reparado; 16 repos de plataforma creados y montados; Sony en 6 repos locales; Matrix Player con lectura, botones de ruido y EQ, y deteccion de codec LDAC/aptX; repos de prueba verificados con ctest; APK de simple-clock, video-player, whisper-ui, image-editor, matrix-player y streamer compilados con Gradle y NDK. No verificado: la ventana en pantalla, escrituras en el XM4 en vivo, eleccion del codec de mayor calidad y Windows; la rama sony-headphones de src-matrix-player quedo subida por accidente.'),
+ ('sin hora registrada (2026-12-26)', 'desconocida',
+ 'MENSAJE 106: El autor pide continuar.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 106', 'AUTOR',
+ 'Claude deja preparada, sin ejecutar, la publicacion de los 6 repos de Sony y comprueba que el XM4 sigue desconectado.'),
+ ('sin hora registrada (2026-12-26)', 'desconocida',
+ 'MENSAJE 107: El autor dice que los dos funcionan bien, descarta Windows (dejarlo como estructura incompleta) y pide que no se le pregunte mas.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 107', 'AUTOR',
+ 'Claude deja Windows como estructura incompleta sin borrar lo avanzado, lo documenta en los ESTRUCTURA.tex y no vuelve a preguntar.'),
 ]
 
 def tex_escape(s):
