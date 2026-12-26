@@ -622,6 +622,14 @@ EVENTOS = [
  'MENSAJE 114: El autor fija la meta (/goal) de un informe de viabilidad GPU de los 6 motores, con formula en Lean 4, version GPU y verificacion de resultados iguales, en 12 horas.', 'Autor',
  '02_mensajes_del_autor.tex, mensaje 114', 'AUTOR',
  'Claude mide, implementa y verifica: paridad exacta GPU del rasterizador de fuentes y salto del LCG de audio; el resto se descarta con medidas.'),
+ ('2026-12-26 sin hora', 'desconocida',
+ 'MENSAJE 115: El autor ordena no esperar decisiones suyas ni hacerle preguntas: quedarse con lo que convenga y sea mas rapido, y siempre optimizar.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 115', 'AUTOR',
+ 'Claude decide solo: optimiza remuestreo de canvas, base64 de archive y decodificadores de epub con los mismos bits.'),
+ ('2026-12-26 sin hora', 'desconocida',
+ 'MENSAJE 116: El autor pide dejar de repetir lo mismo y solo documentar todo y optimizar todo.', 'Autor',
+ '02_mensajes_del_autor.tex, mensaje 116', 'AUTOR',
+ 'Claude deja de reportar lo pendiente, documenta cada optimizacion en su informe y sigue optimizando.'),
 ]
 
 def tex_escape(s):
